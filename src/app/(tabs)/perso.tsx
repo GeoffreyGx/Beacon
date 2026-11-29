@@ -110,7 +110,11 @@ export default function PersonalScreen() {
       <OptionSheet
         visible={pickerOpen}
         title={t('perso.timetable')}
-        options={(favoris ?? []).map((f) => ({ value: String(f.id), label: f.name, detail: f.defaut ? t('perso.default') : undefined }))}
+        options={(favoris ?? []).map((f) => ({
+          value: String(f.id),
+          label: f.name,
+          detail: f.defaut ? t('perso.default') : undefined,
+        }))}
         value={favori ? String(favori.id) : ''}
         onClose={() => setPickerOpen(false)}
         onSelect={(id) => {

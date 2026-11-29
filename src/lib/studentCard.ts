@@ -1,79 +1,44 @@
-// Digital student card. The data comes from the ENT, fetched headlessly with the
-// saved CAS credentials (entCard.ts) or, without them, through the ENT login
-// WebView (EntCardFetcher). It is cached on the device so the card shows offline:
-// text fields in SecureStore, the photo as a file in the app's document directory.
-// The card is saved and shown as soon as its data arrives; the photo is downloaded
-// in the background afterwards (its server is slow or sometimes down).
-import { fetch } from 'expo/fetch';
+// Digital student card. The university's mobile backend renders the card and its
+// barcode as images (mobileCard.ts), fetched headlessly with the saved CAS
+// credentials or, without them, with a ticket from the CAS login WebView
+// (components/CardLogin.tsx). Both images are cached as files in the app's
+// document directory so the card shows offline; the small index lives in SecureStore.
 import { File, Paths } from 'expo-file-system';
 import { InvalidCredentialsError } from './casLogin';
 import { getCredentials } from './credentials';
-import { fetchEntInfo } from './entCard';
+import { fetchMobileCard, fetchMobileCardWithTicket, type MobileCard } from './mobileCard';
 import { getJson, removeItem, setJson } from './storage';
 import { createStore } from './store';
 
-/** Raw response of https://ent.univ-avignon.fr/EtiquetteUserUapv/getInfoUser */
-export type EntInfoUser = {
-  uid: string;
-  nom: string;
-  prenom: string;
-  ine?: string;
-  dateNaissance?: string;
-  lieuNaissance?: string;
-  mel?: string;
-  diplomes?: { inscription?: { libelle: string; annee: string }[] };
-  supannAffectation?: string;
-  supannCodePopulation?: string;
-  photo_visible?: boolean;
-  photo_path?: string;
-};
+/** What is saved: image file names in the document directory. */
+type StoredCard = { card: string; barcode: string; hasPatch: boolean; fetchedAt: number };
 
 export type StudentCard = {
-  lastName: string;
-  firstName: string;
-  /** Student number ("n° AU"), e.g. 2701460. */
-  number: string;
-  ine: string;
-  /** ISO date (YYYY-MM-DD) or empty. */
-  birthDate: string;
-  /** Academic year as given by the ENT, e.g. "2026-2027". */
-  year: string;
-  /** file:// URI of the cached photo, or null. */
-  photoUri: string | null;
-  /** The ENT has a photo but it couldn't be downloaded (photo server down) and none was cached before. */
-  photoMissing?: boolean;
+  /** file:// URI of the card image. */
+  cardUri: string;
+  /** file:// URI of the barcode image. */
+  barcodeUri: string;
+  /** `hasPatch` from the backend (meaning unknown; kept for later). */
+  hasPatch: boolean;
   fetchedAt: number;
 };
 
-const KEY = 'student_card';
-/** Background download: generous, but the photo server sometimes doesn't answer at all. */
-const PHOTO_TIMEOUT_MS = 20_000;
-const photoFile = () => new File(Paths.document, 'student-photo.jpg');
-
-/** Barcode content: "90" followed by the student number. */
-export const barcodeValue = (card: StudentCard) => `90${card.number}`;
-
-/** "2026-2027" → "2026 - 2027"; falls back to the current academic year. */
-export function yearLabel(card: StudentCard) {
-  if (card.year) return card.year.replace(/\s*-\s*/, ' - ');
-  const now = new Date();
-  const start = now.getMonth() >= 8 ? now.getFullYear() : now.getFullYear() - 1;
-  return `${start} - ${start + 1}`;
-}
+const KEY = 'student_card_v2';
+/** Cache of the previous (ENT-based) card: text fields + photo. Removed on first load. */
+const LEGACY_KEY = 'student_card';
+const LEGACY_PHOTO = 'student-photo.jpg';
+const EXTENSIONS = ['jpg', 'png', 'gif', 'webp'] as const;
 
 type CardState = {
   /** undefined until the cache has been read. */
   card: StudentCard | null | undefined;
-  /** Fetching the card data. */
   refreshing: boolean;
-  /** Downloading the photo (after the data). */
-  photoLoading: boolean;
   error: string | null;
-  /** No usable saved credentials: the card can only be fetched through the ENT login page. */
+  /** No usable saved credentials: the card can only be fetched through the CAS login page. */
   needsLogin: boolean;
 };
 
-const store = createStore<CardState>({ card: undefined, refreshing: false, photoLoading: false, error: null, needsLogin: false });
+const store = createStore<CardState>({ card: undefined, refreshing: false, error: null, needsLogin: false });
 
 /** Card, refresh state and errors, shared by every screen. */
 export const useStudentCard = store.use;
@@ -84,127 +49,88 @@ let generation = 0;
 let loading: Promise<void> | null = null;
 let refreshing: Promise<void> | null = null;
 
-/** Card with its photo URI resolved for display (`v` busts the image cache when the photo changes). */
-function forDisplay(card: StudentCard, version = card.fetchedAt): StudentCard {
+function extension(b: Uint8Array): (typeof EXTENSIONS)[number] {
+  if (b[0] === 0x89) return 'png';
+  if (b[0] === 0x47) return 'gif';
+  if (b[0] === 0x52) return 'webp';
+  return 'jpg';
+}
+
+const imageFile = (name: string) => new File(Paths.document, name);
+
+function deleteFile(name: string) {
+  try {
+    const file = imageFile(name);
+    if (file.exists) file.delete();
+  } catch {
+    // Not there, or storage unavailable.
+  }
+}
+
+/** Card with its file URIs resolved for display, or null if a file is missing. */
+function forDisplay(stored: StoredCard): StudentCard | null {
   // The document directory path can change between app updates on iOS: resolve it again.
-  const file = photoFile();
-  return { ...card, photoUri: card.photoUri && file.exists ? `${file.uri}?v=${version}` : null };
+  const card = imageFile(stored.card);
+  const barcode = imageFile(stored.barcode);
+  if (!card.exists || !barcode.exists) return null;
+  // `v` busts the image cache: the file names stay the same across refreshes.
+  const v = `?v=${stored.fetchedAt}`;
+  return { cardUri: card.uri + v, barcodeUri: barcode.uri + v, hasPatch: stored.hasPatch, fetchedAt: stored.fetchedAt };
+}
+
+async function removeLegacyCache() {
+  try {
+    await removeItem(LEGACY_KEY);
+  } catch {}
+  deleteFile(LEGACY_PHOTO);
 }
 
 /** Reads the cached card into the store (once). */
 export function loadStudentCard(): Promise<void> {
-  loading ??= getJson<StudentCard>(KEY)
-    .then((card) => {
-      if (store.get().card === undefined) store.set({ card: card ? forDisplay(card) : null });
-    })
-    .catch(() => {
-      if (store.get().card === undefined) store.set({ card: null });
-    });
+  loading ??= (async () => {
+    void removeLegacyCache();
+    let card: StudentCard | null = null;
+    try {
+      const stored = await getJson<StoredCard>(KEY);
+      card = stored ? forDisplay(stored) : null;
+    } catch {}
+    if (store.get().card === undefined) store.set({ card });
+  })();
   return loading;
 }
 
-/** Saves the ENT response and shows it at once; the photo follows in the background. */
-export async function saveStudentCard(info: EntInfoUser): Promise<void> {
-  if (typeof info?.uid !== 'string' || !info.uid) throw new Error('getInfoUser: unexpected response');
-  const gen = generation;
-  const fetchedAt = Date.now();
-  const inscriptions = info.diplomes?.inscription ?? [];
-  const years = inscriptions.map((i) => i.annee?.trim()).filter(Boolean).sort();
-  const file = photoFile();
-  const photoUrl = info.photo_visible !== false ? info.photo_path : undefined;
+/** Writes `bytes` as `<base>.<ext>` (removing other extensions) and returns the file name. */
+async function writeImage(base: string, bytes: Uint8Array): Promise<string> {
+  const ext = extension(bytes);
+  for (const other of EXTENSIONS) if (other !== ext) deleteFile(`${base}.${other}`);
+  const name = `${base}.${ext}`;
+  await imageFile(name).write(bytes);
+  return name;
+}
 
-  const card: StudentCard = {
-    lastName: info.nom?.trim() ?? '',
-    firstName: info.prenom?.trim() ?? '',
-    number: info.uid.replace(/^\D+/, ''),
-    ine: info.ine?.trim() ?? '',
-    birthDate: info.dateNaissance?.trim() ?? '',
-    year: years.at(-1) ?? '',
-    // Until the new photo arrives, keep showing the previous one.
-    photoUri: photoUrl && file.exists ? file.uri : null,
-    photoMissing: false,
-    fetchedAt,
-  };
-  await setJson(KEY, card);
+async function saveStudentCard(data: MobileCard, gen: number): Promise<void> {
+  // Logged out meanwhile: never write the previous user's card back to disk.
   if (gen !== generation) return;
-  store.set({ card: forDisplay(card) });
-  if (photoUrl) void downloadPhoto(photoUrl, card, gen);
+  const stored: StoredCard = {
+    card: await writeImage('student-card', data.card),
+    barcode: await writeImage('student-barcode', data.barcode),
+    hasPatch: data.hasPatch,
+    fetchedAt: Date.now(),
+  };
+  if (gen !== generation) return;
+  await setJson(KEY, stored);
+  if (gen !== generation) return;
+  store.set({ card: forDisplay(stored), needsLogin: false });
 }
 
-let photoRequest = 0;
-
-/** The ENT may give the photo as http:// or as a path; always fetch it over https from a university host. */
-function photoHttpsUrl(raw: string): string {
-  const url = new URL(raw.trim(), 'https://ent.univ-avignon.fr/');
-  url.protocol = 'https:';
-  if (url.hostname !== 'univ-avignon.fr' && !url.hostname.endsWith('.univ-avignon.fr')) {
-    throw new Error(`photo host not allowed: ${url.hostname}`);
-  }
-  return url.toString();
-}
-
-/** JPEG, PNG, GIF or WebP signature. */
-function isImage(b: Uint8Array): boolean {
-  if (b.length < 12) return false;
-  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return true; // JPEG
-  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return true; // PNG
-  if (b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46) return true; // GIF
-  const ascii = (from: number, to: number) => String.fromCharCode(...b.subarray(from, to));
-  return ascii(0, 4) === 'RIFF' && ascii(8, 12) === 'WEBP';
-}
-
-async function downloadPhoto(url: string, card: StudentCard, gen: number) {
-  const request = ++photoRequest;
-  store.set({ photoLoading: true });
-  const file = photoFile();
-  let ok = false;
-  try {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), PHOTO_TIMEOUT_MS);
-    try {
-      const res = await fetch(photoHttpsUrl(url), { signal: ctrl.signal });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const bytes = await res.bytes();
-      // An error page served with 200 must not replace a good cached photo. Check the bytes,
-      // not the Content-Type: the photo server doesn't always label its images as image/*.
-      if (!isImage(bytes)) throw new Error(`not an image (${res.headers.get('content-type') ?? 'no content-type'})`);
-      // Logged out meanwhile: never write the previous user's photo back to disk.
-      if (gen !== generation) return;
-      await file.write(bytes);
-      ok = true;
-    } finally {
-      clearTimeout(timer);
-    }
-  } catch (e) {
-    // Photo server down: keep the previously cached photo, if any.
-    if (__DEV__) console.warn('[studentCard] photo download failed:', e instanceof Error ? e.message : e);
-  }
-  if (request !== photoRequest || gen !== generation) return; // superseded, or logged out
-  const updated: StudentCard = { ...card, photoUri: file.exists ? file.uri : null, photoMissing: !ok && !file.exists };
-  await setJson(KEY, updated);
-  if (request !== photoRequest || gen !== generation) return;
-  store.set({ card: forDisplay(updated, Date.now()), photoLoading: false });
-}
-
-/**
- * Fetches the card in the background with the saved CAS credentials. Without
- * usable credentials it sets `needsLogin` (the card screen then offers the ENT
- * login page). Concurrent calls share one fetch.
- */
-export function refreshStudentCard(): Promise<void> {
+/** Runs a fetch with the shared refresh state; concurrent calls share one fetch. */
+function run(fetchCard: () => Promise<MobileCard | null>): Promise<void> {
   refreshing ??= (async () => {
     const gen = generation;
     store.set({ refreshing: true, error: null });
     try {
-      const creds = await getCredentials();
-      if (!creds) {
-        store.set({ needsLogin: true });
-        return;
-      }
-      const info = await fetchEntInfo(creds);
-      if (gen !== generation) return;
-      await saveStudentCard(info);
-      store.set({ needsLogin: false });
+      const data = await fetchCard();
+      if (data) await saveStudentCard(data, gen);
     } catch (e) {
       if (gen !== generation) return;
       if (e instanceof InvalidCredentialsError) store.set({ needsLogin: true });
@@ -217,16 +143,31 @@ export function refreshStudentCard(): Promise<void> {
   return refreshing;
 }
 
+/**
+ * Fetches the card in the background with the saved CAS credentials. Without
+ * usable credentials it sets `needsLogin` (the card screen then offers the CAS
+ * login page).
+ */
+export function refreshStudentCard(): Promise<void> {
+  return run(async () => {
+    const creds = await getCredentials();
+    if (creds) return fetchMobileCard(creds);
+    store.set({ needsLogin: true });
+    return null;
+  });
+}
+
+/** Fetches the card with a CAS ticket for the backend-mobile service (from the login WebView). */
+export function refreshStudentCardWithTicket(ticket: string): Promise<void> {
+  return run(() => fetchMobileCardWithTicket(ticket));
+}
+
 /** Removes the cached card (on logout). */
 export async function clearStudentCard() {
   generation++;
   loading = Promise.resolve();
-  store.set({ card: null, refreshing: false, photoLoading: false, error: null, needsLogin: false });
+  store.set({ card: null, refreshing: false, error: null, needsLogin: false });
   await removeItem(KEY);
-  try {
-    const file = photoFile();
-    if (file.exists) file.delete();
-  } catch {
-    // Nothing cached, or storage unavailable.
-  }
+  for (const base of ['student-card', 'student-barcode']) for (const ext of EXTENSIONS) deleteFile(`${base}.${ext}`);
+  await removeLegacyCache();
 }

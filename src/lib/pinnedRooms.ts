@@ -29,7 +29,10 @@ function load() {
 
 function save(rooms: PinnedRoom[]) {
   store.set({ rooms });
-  setPref(PREF_KEY, JSON.stringify(rooms)).catch(() => {});
+  // Written once the saved list has been merged in (load): writing first would replace the saved pins.
+  load()
+    .then(() => setPref(PREF_KEY, JSON.stringify(store.get().rooms)))
+    .catch(() => {});
 }
 
 export function togglePinnedRoom(room: Pick<Salle, 'code' | 'name'>) {

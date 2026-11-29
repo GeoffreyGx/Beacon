@@ -35,7 +35,8 @@ const FLOWS: readonly string[] = ['FLUID', 'MODERATE', 'DENSE'];
 function parse(raw: LiveDataResponse): LibraryStatus {
   const status = raw.data?.status;
   const live = raw.data?.liveAttendance;
-  const occupancy = typeof live?.occupancy === 'number' && Number.isFinite(live.occupancy) ? Math.max(0, Math.round(live.occupancy)) : null;
+  const occupancy =
+    typeof live?.occupancy === 'number' && Number.isFinite(live.occupancy) ? Math.max(0, Math.round(live.occupancy)) : null;
   return {
     open: status?.isOpen === true,
     occupancy,

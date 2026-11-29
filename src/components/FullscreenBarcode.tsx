@@ -1,10 +1,9 @@
 // Full-screen barcode for scanners: white background, screen at max brightness
 // while it is shown (restored on close and whenever the app leaves the foreground).
-import { useEffect } from 'react';
-import { AppState, Modal, Platform, Pressable, StatusBar, Text, useWindowDimensions, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { AppState, Image, Modal, Platform, Pressable, StatusBar, Text, useWindowDimensions, View } from 'react-native';
 import * as Brightness from 'expo-brightness';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Barcode } from './Barcode';
 import { Icon } from './Icon';
 import { t } from '../lib/i18n';
 
@@ -36,22 +35,17 @@ export function useMaxBrightness(active: boolean) {
   }, [active]);
 }
 
-export function FullscreenBarcode({
-  value,
-  caption,
-  visible,
-  onClose,
-}: {
-  value: string;
-  caption?: string;
-  visible: boolean;
-  onClose: () => void;
-}) {
+/** The barcode image given by the university (`uri`), as large as fits, on white. */
+export function FullscreenBarcode({ uri, visible, onClose }: { uri: string; visible: boolean; onClose: () => void }) {
   useMaxBrightness(visible);
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  // Keep a quiet zone of at least 10 modules on each side (Code 128 is ~101 modules wide here).
-  const barWidth = Math.min(width - 64, 560);
+  // Width / height of the image, known once it has loaded.
+  const [ratio, setRatio] = useState(2.5);
+  // Keep a white quiet zone around the bars.
+  const maxW = Math.min(width - 64, 640);
+  const maxH = height - insets.top - insets.bottom - 160;
+  const imgW = Math.min(maxW, maxH * ratio);
 
   return (
     <Modal visible={visible} animationType="fade" presentationStyle="fullScreen" onRequestClose={onClose}>
@@ -60,14 +54,20 @@ export function FullscreenBarcode({
         onPress={onClose}
         accessibilityRole="button"
         accessibilityLabel={t('card.closeBarcode')}
-        style={{ flex: 1, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', gap: 20 }}
+        style={{ flex: 1, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}
       >
         <View style={{ position: 'absolute', top: insets.top + 12, right: insets.right + 16 }}>
           <Icon name="close-line" size={28} color="#6b7280" />
         </View>
-        {caption && <Text style={{ fontSize: 18, fontWeight: '700', color: '#111' }}>{caption}</Text>}
-        <Barcode value={value} width={barWidth} height={barWidth * 0.4} />
-        <Text style={{ fontSize: 22, letterSpacing: 3, color: '#111', fontVariant: ['tabular-nums'] }}>{value}</Text>
+        <Image
+          source={{ uri }}
+          style={{ width: imgW, height: imgW / ratio }}
+          resizeMode="contain"
+          onLoad={(e) => {
+            const { width: w, height: h } = e.nativeEvent.source;
+            if (w > 0 && h > 0) setRatio(w / h);
+          }}
+        />
         <Text style={{ fontSize: 13, color: '#6b7280', position: 'absolute', bottom: insets.bottom + 24 }}>
           {t('card.tapToClose')}
         </Text>

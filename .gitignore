@@ -6,7 +6,6 @@ node_modules/
 # Expo
 .expo/
 dist/
-web-build/
 expo-env.d.ts
 
 # Native
@@ -41,7 +40,14 @@ yarn-error.*
 /android
 
 # private agent notes (reverse-engineering details, personal setup)
-PRIVATE_AGENTS.md
+.claude/PRIVATE_CLAUDE.md
+.claude/settings.local.json
 
 # editor swap files
 *.swp
+
+# jest
+/coverage
+
+# personal copies of the mock API (tests/mock-api/README.md)
+tests/mock-api/local*.mockoon.json

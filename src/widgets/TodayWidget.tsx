@@ -13,7 +13,6 @@ import { t } from '../lib/i18n';
 
 type Item = { event: RoomEvent; day: string; start: number; end: number; subject: string; room?: string };
 
-
 const toItem = (event: RoomEvent): Item => {
   const s = parisParts(new Date(event.start));
   const e = parisParts(new Date(event.end));
@@ -47,7 +46,8 @@ export function TodayWidget() {
     // Skip all-day markers (holidays) in the list; they show as a note instead.
     const todays = items.filter((i) => i.day === today && i.end - i.start < 12 * 60);
     const upcoming = items.filter(
-      (i) => i.event.type !== 'Annulation' && i.end - i.start < 12 * 60 && (i.day > today || (i.day === today && i.start > nowMin)),
+      (i) =>
+        i.event.type !== 'Annulation' && i.end - i.start < 12 * 60 && (i.day > today || (i.day === today && i.start > nowMin)),
     );
     return { todays, next: upcoming[0] };
   }, [items, today, nowMin]);
@@ -57,7 +57,11 @@ export function TodayWidget() {
 
   const open = () => router.navigate('/perso');
 
-  const caption = selected && <Text style={styles.caption} numberOfLines={1}>{selected.name}</Text>;
+  const caption = selected && (
+    <Text style={styles.caption} numberOfLines={1}>
+      {selected.name}
+    </Text>
+  );
 
   if (todays.length === 0) {
     return (
@@ -80,7 +84,8 @@ export function TodayWidget() {
         const c = eventColors(colors, i.event.type);
         const cancelled = i.event.type === 'Annulation';
         const current = !cancelled && i.start <= nowMin && nowMin < i.end;
-        const isNext = next?.event === i.event && !todays.some((t) => t.event.type !== 'Annulation' && t.start <= nowMin && nowMin < t.end);
+        const isNext =
+          next?.event === i.event && !todays.some((t) => t.event.type !== 'Annulation' && t.start <= nowMin && nowMin < t.end);
         const done = !current && i.end <= nowMin;
         return (
           <Pressable
@@ -124,7 +129,9 @@ export function TodayWidget() {
 }
 
 const formatDelay = (min: number) =>
-  min < 60 ? t('duration.min', { m: min }) : t('duration.hours', { h: Math.floor(min / 60), mm: String(min % 60).padStart(2, '0') });
+  min < 60
+    ? t('duration.min', { m: min })
+    : t('duration.hours', { h: Math.floor(min / 60), mm: String(min % 60).padStart(2, '0') });
 
 const useStyles = makeStyles((c) => ({
   pad: { padding: 12 },

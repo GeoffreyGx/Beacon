@@ -225,6 +225,7 @@ export const en: Record<TranslationKey, string> = {
   'qr.validUntil': 'Valid until {time}',
   'qr.new': 'New code',
   'qr.present': 'Show this code at the checkout',
+  'qr.tapToClose': 'Tap here to close',
   'izly.signingIn': 'Signing in to Izly…',
   'izly.credentialsMissing': 'Credentials could not be read from the Izly page.',
   'izly.refused': 'Izly rejected your credentials, please sign in again.',
@@ -246,12 +247,9 @@ export const en: Record<TranslationKey, string> = {
   'card.fetchError': 'Could not fetch the card: {error}',
   'card.showBarcode': 'Show the barcode',
   'card.updated': 'Updated on {date} · available offline',
-  'card.signInEnt': 'Sign in to the ENT',
   'card.fetching': 'Fetching the card…',
-  'card.a11y': 'Student card of {name}, number {number}',
   'card.closeBarcode': 'Close the barcode',
   'card.tapToClose': 'Tap the screen to close',
-  'card.photoUnavailable': 'Photo unavailable: the university’s photo server isn’t responding. Refresh the card later to get it.',
 
   // Login
   'login.webTitle': 'Avignon ENT credentials',
@@ -272,7 +270,8 @@ export const en: Record<TranslationKey, string> = {
   'settings.debugLangHint': 'Forces the app language instead of the system one (until restart).',
   'settings.wipeData': 'Erase all data',
   'settings.wipeHint': 'Deletes everything on this device and on the Beacon server, then restarts the first-launch setup.',
-  'settings.wipeConfirm': 'Accounts, settings, caches and statistics will be deleted from this device and the server. This can’t be undone.',
+  'settings.wipeConfirm':
+    'Accounts, settings, caches and statistics will be deleted from this device and the server. This can’t be undone.',
   'settings.wipeAction': 'Erase everything',
   'settings.wipePending': 'The Beacon server can’t be reached: deleting the statistics will be retried on the next launch.',
   'settings.languageSystem': 'System',
@@ -304,17 +303,22 @@ export const en: Record<TranslationKey, string> = {
   'onboarding.featureRooms': 'Free rooms in real time',
   'onboarding.featureBus': 'Next buses and cafeteria attendance',
   'onboarding.featureIzly': 'Your Izly balance and QR code payment',
-  'onboarding.privacy': 'Beacon never collects your credentials: you type them on the university’s official page, then they stay in this device’s keychain. Everything stays on your phone: Beacon has no server and shares nothing.',
-  'onboarding.privacyAnalytics': 'Beacon never collects your credentials: you type them on the university’s official page, then they stay in this device’s keychain. Your data stays on your phone: only anonymous statistics (app and system version) are sent, and you can turn them off in Settings. Beacon also downloads its announcements from its server, without sending anything about you.',
+  'onboarding.privacy':
+    'Beacon never collects your credentials: you type them on the university’s official page, then they stay in this device’s keychain. Everything stays on your phone: Beacon has no server and shares nothing.',
+  'onboarding.privacyAnalytics':
+    'Beacon never collects your credentials: you type them on the university’s official page, then they stay in this device’s keychain. Your data stays on your phone: only anonymous statistics (app and system version) are sent, and you can turn them off in Settings. Beacon also downloads its announcements from its server, without sending anything about you.',
   'onboarding.izlyTitle': 'Izly',
-  'onboarding.izlyBody': 'Connect your Izly account to see your balance and transactions, and pay at the cafeteria with a QR code. It’s optional: you can also do it later in Settings.',
-  'onboarding.izlyPrivacy': 'Your Izly identifier and code are only sent to Izly and stay in this device’s keychain. Beacon never collects them.',
+  'onboarding.izlyBody':
+    'Connect your Izly account to see your balance and transactions, and pay at the cafeteria with a QR code. It’s optional: you can also do it later in Settings.',
+  'onboarding.izlyPrivacy':
+    'Your Izly identifier and code are only sent to Izly and stay in this device’s keychain. Beacon never collects them.',
   'onboarding.continue': 'Continue',
   'onboarding.skip': 'Skip',
   'onboarding.prefsTitle': 'Your preferences',
   'onboarding.prefsBody': 'Set Beacon up the way you like. Everything can be changed later in Settings.',
   'onboarding.locationTitle': 'Location',
-  'onboarding.locationBody': 'Only used when you tap “Locate me” in the Bus widget, to pick the nearest stop. Your location is never stored or sent.',
+  'onboarding.locationBody':
+    'Only used when you tap “Locate me” in the Bus widget, to pick the nearest stop. Your location is never stored or sent.',
   'onboarding.locationAllow': 'Allow location',
   'onboarding.locationGranted': 'Location allowed',
   'onboarding.locationDenied': 'Location denied. You can turn it on in the phone’s Settings.',
@@ -329,9 +333,11 @@ export const en: Record<TranslationKey, string> = {
   'settings.payLockHint': 'Face ID, Touch ID, fingerprint or device passcode before showing the payment QR code.',
   'settings.privacy': 'Privacy',
   'settings.analytics': 'Anonymous statistics',
-  'settings.analyticsHint': 'Once a day, Beacon sends a random identifier, the app version and the system version, to count its users. Nothing else: no account, timetable or location. Turning this off also deletes this data from the server.',
+  'settings.analyticsHint':
+    'Once a day, Beacon sends a random identifier, the app version and the system version, to count its users. Nothing else: no account, timetable or location. Turning this off also deletes this data from the server.',
   'update.title': 'Update available',
-  'update.message': 'Beacon {version} is available. It will be downloaded from GitHub (about {size} MB), then Android will offer to install it.',
+  'update.message':
+    'Beacon {version} is available. It will be downloaded from GitHub (about {size} MB), then Android will offer to install it.',
   'update.later': 'Later',
   'alerts.dismiss': 'Dismiss alert',
   'alerts.unverified': 'Unverified information, not provided by Avignon Université.',

@@ -32,11 +32,6 @@
       "blockedPermissions": ["android.permission.WRITE_SETTINGS"],
       "package": "com.geoffreygx.beacon"
     },
-    "web": {
-      "favicon": "./assets/favicon.png",
-      "output": "server",
-      "bundler": "metro"
-    },
     "plugins": [
       "expo-router",
       "expo-secure-store",
@@ -67,11 +62,6 @@
     ],
     "scheme": "beacon",
     "extra": {
-      "router": {
-        "asyncRoutes": {
-          "web": true
-        }
-      },
       "eas": {
         "projectId": "3c299c60-7d09-42b9-8cb0-362a0cfc11f0"
       }

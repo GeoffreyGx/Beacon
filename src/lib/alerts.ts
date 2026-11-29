@@ -92,7 +92,9 @@ function parseAlert(key: string, raw: unknown): Alert | null {
 
 async function readAlerts(manifest: Manifest | null): Promise<Alert[]> {
   if (!manifest) return [];
-  const names = Object.keys(manifest.files).filter((n) => FILE_RE.test(n)).sort();
+  const names = Object.keys(manifest.files)
+    .filter((n) => FILE_RE.test(n))
+    .sort();
   const alerts = await Promise.all(
     names.map(async (name) => parseAlert(`${name}@${manifest.files[name].sha256}`, await readContentJson<unknown>(name))),
   );

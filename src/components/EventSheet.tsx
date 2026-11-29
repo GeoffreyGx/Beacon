@@ -19,7 +19,11 @@ const FIELD_ICONS: Record<string, IconName> = {
 };
 
 export function EventSheet({ event, onClose }: { event: RoomEvent | null; onClose: () => void }) {
-  return <Sheet visible={!!event} onClose={onClose}>{event && <Details event={event} />}</Sheet>;
+  return (
+    <Sheet visible={!!event} onClose={onClose}>
+      {event && <Details event={event} />}
+    </Sheet>
+  );
 }
 
 function Details({ event }: { event: RoomEvent }) {

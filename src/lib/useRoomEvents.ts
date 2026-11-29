@@ -45,6 +45,7 @@ export function useRoomEvents(token: string, codes: string[], onUnauthorized: ()
               verifying.current = null;
             });
             if (!(await verifying.current)) {
+              if (cancelled) return; // another worker already reported it (or the effect ended)
               cancelled = true;
               onUnauthorized();
               return;

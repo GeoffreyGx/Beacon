@@ -6,7 +6,6 @@
 // A phone with no lock at all (no biometrics, no passcode) can't authenticate: the prompt is skipped
 // so those users can still pay. Mainly protects against someone using the phone while it's unlocked.
 import { useEffect } from 'react';
-import { Platform } from 'react-native';
 import * as LocalAuthentication from 'expo-local-authentication';
 import { t } from './i18n';
 import { getPref, setPref } from './prefs';
@@ -50,7 +49,6 @@ export function confirmPayment(): Promise<boolean> {
 }
 
 async function authenticate(): Promise<boolean> {
-  if (Platform.OS === 'web') return true;
   await load();
   if (!store.get().enabled) return true;
   try {

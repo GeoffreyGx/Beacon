@@ -61,7 +61,15 @@ export function BusSettings() {
   );
 }
 
-function Segmented<T extends string>({ options, value, onChange }: { options: readonly T[]; value: T; onChange: (v: T) => void }) {
+function Segmented<T extends string>({
+  options,
+  value,
+  onChange,
+}: {
+  options: readonly T[];
+  value: T;
+  onChange: (v: T) => void;
+}) {
   const styles = useStyles();
   return (
     <View style={styles.segmented} accessibilityRole="radiogroup">
@@ -75,7 +83,12 @@ function Segmented<T extends string>({ options, value, onChange }: { options: re
             accessibilityState={{ selected }}
             style={[styles.segment, selected && styles.segmentSelected]}
           >
-            <Text style={[styles.segmentText, selected && styles.segmentTextSelected]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+            <Text
+              style={[styles.segmentText, selected && styles.segmentTextSelected]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.8}
+            >
               {o}
             </Text>
           </Pressable>

@@ -11,13 +11,14 @@ import { CAS_LOGIN_URL, edt, extractTicket } from '../lib/edt';
 import { saveCredentials, type Credentials } from '../lib/credentials';
 import { useSession } from '../lib/sessionContext';
 import { refreshStudentCard } from '../lib/studentCard';
+import { apiUrl, pageHost } from '../lib/mockApi';
 import { allowOnly, newMessageNonce, postScript, trustedMessage } from '../lib/webview';
 import { makeStyles, useAppTheme } from '../lib/theme';
 
 // On the CAS page, mark the fields for password AutoFill and report what the user submits so it can be saved in the
 // Keychain (only once the login succeeds) for silent re-login later.
-const captureCredentials = (nonce: string) => `(function () {
-  if (location.hostname !== 'cas.univ-avignon.fr') return;
+const captureCredentials = (nonce: string, host: string) => `(function () {
+  if (location.hostname !== ${JSON.stringify(host)}) return;
   var post = ${postScript(nonce)};
   var form = document.querySelector('input[name="password"]') && document.querySelector('input[name="password"]').form;
   if (!form || form.__beacon) return;
@@ -79,9 +80,9 @@ export default function Login() {
   return (
     <View style={styles.flex}>
       <WebView
-        source={{ uri: CAS_LOGIN_URL }}
+        source={{ uri: apiUrl(CAS_LOGIN_URL) }} // the development mock API's page when it's on
         incognito // start from a clean CAS session each time
-        injectedJavaScript={captureCredentials(nonce)}
+        injectedJavaScript={captureCredentials(nonce, pageHost(CAS_LOGIN_URL))}
         onMessage={onMessage}
         onShouldStartLoadWithRequest={(req) => {
           const ticket = extractTicket(req.url);

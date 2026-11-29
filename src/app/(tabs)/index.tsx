@@ -88,14 +88,24 @@ export default function HomeScreen() {
                   <Text style={styles.cardTitle}>{w.title()}</Text>
                   {editing && (
                     <View style={styles.cardActions}>
-                      <SmallButton icon="arrow-up-s-line" label={t('home.widget.up')} disabled={index === 0} onPress={() => move(id, -1)} />
+                      <SmallButton
+                        icon="arrow-up-s-line"
+                        label={t('home.widget.up')}
+                        disabled={index === 0}
+                        onPress={() => move(id, -1)}
+                      />
                       <SmallButton
                         icon="arrow-down-s-line"
                         label={t('home.widget.down')}
                         disabled={index === ids.length - 1}
                         onPress={() => move(id, 1)}
                       />
-                      <SmallButton icon="close-line" label={t('home.widget.remove', { title: w.title() })} danger onPress={() => remove(id)} />
+                      <SmallButton
+                        icon="close-line"
+                        label={t('home.widget.remove', { title: w.title() })}
+                        danger
+                        onPress={() => remove(id)}
+                      />
                     </View>
                   )}
                 </View>
@@ -104,9 +114,7 @@ export default function HomeScreen() {
             );
           })}
 
-          {ids.length === 0 && !editing && (
-            <Text style={styles.hint}>{t('home.widget.empty')}</Text>
-          )}
+          {ids.length === 0 && !editing && <Text style={styles.hint}>{t('home.widget.empty')}</Text>}
 
           {editing && (
             <View style={styles.card}>
@@ -141,8 +149,14 @@ export default function HomeScreen() {
               accessibilityLabel={editing ? t('home.doneA11y') : t('home.editA11y')}
               style={[styles.footerButton, editing && styles.footerButtonActive]}
             >
-              <Icon name={editing ? 'check-line' : 'pencil-line'} size={18} color={editing ? colors.inverseText : colors.textSecondary} />
-              <Text style={[styles.footerText, editing && styles.footerTextActive]}>{editing ? t('home.done') : t('home.edit')}</Text>
+              <Icon
+                name={editing ? 'check-line' : 'pencil-line'}
+                size={18}
+                color={editing ? colors.inverseText : colors.textSecondary}
+              />
+              <Text style={[styles.footerText, editing && styles.footerTextActive]}>
+                {editing ? t('home.done') : t('home.edit')}
+              </Text>
             </Pressable>
             <Pressable
               onPress={() => router.push('/settings')}

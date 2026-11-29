@@ -1,6 +1,7 @@
 // Anonymous usage statistics, sent to the Beacon server (`beaconApi.ts`).
 //
-// At most once a day (on launch / when the app comes back to the foreground) the app sends a
+// At most once a day, plus once after each app update (on launch / when the app comes back to the
+// foreground), the app sends a
 // random install ID generated on this device, the app version/build, the platform and the OS
 // version: POST /v1/analytics/ping. Nothing else: no account, timetable or location, and the server
 // stores no IP address. Users can turn it off in Réglages → Confidentialité; turning it off asks the
@@ -109,21 +110,25 @@ async function sendPing() {
   try {
     await load();
     if (!store.get().enabled) return;
-    const day = todayKey();
-    if ((await getItem(LAST_PING_KEY)) === day) return;
+    const version = Constants.expoConfig?.version ?? '0.0.0';
+    const build = buildNumber();
+    // Day + version: an update installed after today's ping sends a new one, so the server sees
+    // the new version right away (it upserts the install and today's activity row).
+    const marker = `${todayKey()}|${version}|${build ?? ''}`;
+    if ((await getItem(LAST_PING_KEY)) === marker) return;
     const res = await beaconRequest('/v1/analytics/ping', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         id: await installId(),
-        version: Constants.expoConfig?.version ?? '0.0.0',
-        build: buildNumber(),
-        platform: Platform.OS === 'ios' || Platform.OS === 'android' || Platform.OS === 'web' ? Platform.OS : 'other',
+        version,
+        build,
+        platform: Platform.OS === 'ios' || Platform.OS === 'android' ? Platform.OS : 'other',
         os: String(Platform.Version),
       }),
     });
     // The user may have opted out while the request was in flight: don't mark the day as sent.
-    if (res.ok && store.get().enabled) await setItem(LAST_PING_KEY, day);
+    if (res.ok && store.get().enabled) await setItem(LAST_PING_KEY, marker);
   } catch {
     // Offline or server down: retried on the next launch / foreground.
   }

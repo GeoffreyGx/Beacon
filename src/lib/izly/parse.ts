@@ -85,8 +85,7 @@ export function parseOperations(html: string, kind: OperationKind): IzlyOperatio
 }
 
 /** Newest first. */
-export const sortOperations = (ops: IzlyOperation[]) =>
-  [...ops].sort((a, b) => (b.day + b.time).localeCompare(a.day + a.time));
+export const sortOperations = (ops: IzlyOperation[]) => [...ops].sort((a, b) => (b.day + b.time).localeCompare(a.day + a.time));
 
 /** Same formatting as Izly's counters.counter.js (Value is in cents; type 3 = euros). */
 export function formatCounter(c: RawCounter): IzlyCounter {
@@ -109,7 +108,10 @@ export function parisDateTime(s: string): number | null {
 export function errorText(body: string): string {
   try {
     const j = JSON.parse(body) as { Title?: string; ErrorMessage?: string; ErrorCode?: number; Code?: number };
-    const msg = [j.Title, j.ErrorMessage].filter(Boolean).map((x) => textOf(String(x))).join(' : ');
+    const msg = [j.Title, j.ErrorMessage]
+      .filter(Boolean)
+      .map((x) => textOf(String(x)))
+      .join(' : ');
     const code = j.ErrorCode ?? j.Code;
     return code != null ? `${msg} (code ${code})`.trim() : msg;
   } catch {

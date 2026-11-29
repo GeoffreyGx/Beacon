@@ -1,6 +1,5 @@
 // Small helpers for the sites we talk to without an API (CAS, Izly): cookies
-// handled by hand and values read from server-rendered HTML.
-// No react-native imports: also usable by the web server routes.
+// handled by hand and values read from server-rendered HTML. No react-native imports.
 
 /** Cookie name → value. */
 export type CookieJar = Record<string, string>;
@@ -49,7 +48,10 @@ export function decodeEntities(s: string) {
 }
 
 /** Visible text of an HTML fragment, whitespace collapsed. */
-export const textOf = (html: string) => decodeEntities(html.replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ').trim();
+export const textOf = (html: string) =>
+  decodeEntities(html.replace(/<[^>]*>/g, ''))
+    .replace(/\s+/g, ' ')
+    .trim();
 
 /** Decoded `value` of the first `<input name="…">` (hidden form fields, tokens). */
 export function inputValue(html: string, name: string): string | null {

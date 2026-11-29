@@ -14,6 +14,7 @@ import { useEffect } from 'react';
 import { fetch } from 'expo/fetch';
 import type { Credentials } from '../credentials';
 import { absorbCookies, cookieHeader, inputValue, sameJar, type CookieJar } from '../http';
+import { apiUrl } from '../mockApi';
 import { getJson, removeItem, setJson } from '../storage';
 import { createStore } from '../store';
 import { errorText } from './parse';
@@ -86,12 +87,12 @@ const isLogonRedirect = (res: Response) =>
 
 /** Headless form login; returns the session cookies. */
 async function login({ username, password }: Credentials): Promise<CookieJar> {
-  const page = await fetch(IZLY_LOGON_URL, { headers: { 'User-Agent': UA }, credentials: 'omit', redirect: 'manual' });
+  const page = await fetch(apiUrl(IZLY_LOGON_URL), { headers: { 'User-Agent': UA }, credentials: 'omit', redirect: 'manual' });
   let jar = absorbCookies({}, page);
   const token = inputValue(await page.text(), '__RequestVerificationToken');
   if (!token) throw new Error(t('izly.err.form', { status: page.status }));
 
-  const res = await fetch(`${IZLY_ORIGIN}/Home/Logon`, {
+  const res = await fetch(apiUrl(`${IZLY_ORIGIN}/Home/Logon`), {
     method: 'POST',
     redirect: 'manual',
     credentials: 'omit',
@@ -102,7 +103,12 @@ async function login({ username, password }: Credentials): Promise<CookieJar> {
       Referer: IZLY_LOGON_URL,
       Cookie: cookieHeader(jar),
     },
-    body: new URLSearchParams({ __RequestVerificationToken: token, ReturnUrl: '/', Username: username, Password: password }).toString(),
+    body: new URLSearchParams({
+      __RequestVerificationToken: token,
+      ReturnUrl: '/',
+      Username: username,
+      Password: password,
+    }).toString(),
   });
   jar = absorbCookies(jar, res);
   if (jar['.ASPXAUTH']) return jar;
@@ -159,7 +165,7 @@ async function describe(res: Response) {
 }
 
 async function send(path: string, jar: CookieJar, { method = 'GET', xhr, body, referer = '/' }: RequestOptions) {
-  const res = await fetch(`${IZLY_ORIGIN}${path}`, {
+  const res = await fetch(apiUrl(`${IZLY_ORIGIN}${path}`), {
     method,
     headers: {
       'User-Agent': UA,

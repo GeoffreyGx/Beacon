@@ -11,13 +11,14 @@ import { router } from 'expo-router';
 import { PrimaryButton } from '../components/Buttons';
 import type { Credentials } from '../lib/credentials';
 import { IZLY_HOST, IZLY_LOGON_URL, IZLY_ORIGIN, izlySignIn } from '../lib/izly';
+import { apiUrl, pageHost } from '../lib/mockApi';
 import { allowOnly, newMessageNonce, postScript, trustedMessage } from '../lib/webview';
 import { makeStyles, useAppTheme } from '../lib/theme';
 import { t } from '../lib/i18n';
 
 // Before any page script: keep the consent modal invisible from the first frame.
-const HIDE_CONSENT = `(function () {
-  if (location.hostname !== 'mon-espace.izly.fr') return;
+const hideConsent = (host: string) => `(function () {
+  if (location.hostname !== ${JSON.stringify(host)}) return;
   var s = document.createElement('style');
   s.textContent = '#__tealiumGDPRecModal,#__tealiumGDPRcpPrefs{display:none!important}' +
     'body.privacy_prompt_overflow_hidden{overflow:auto!important}';
@@ -25,8 +26,8 @@ const HIDE_CONSENT = `(function () {
 })();
 true;`;
 
-const pageScript = (nonce: string) => `(function () {
-  if (location.hostname !== 'mon-espace.izly.fr' || window.__beacon) return;
+const pageScript = (nonce: string, host: string) => `(function () {
+  if (location.hostname !== ${JSON.stringify(host)} || window.__beacon) return;
   window.__beacon = true;
   var post = ${postScript(nonce)};
 
@@ -70,11 +71,12 @@ const pageScript = (nonce: string) => `(function () {
 })();
 true;`;
 
-/** The page Izly redirects to after a successful login (ReturnUrl=/). */
+/** The page Izly redirects to after a successful login (ReturnUrl=/); on the mock API: <mock>/izly/. */
 function isHome(url: string) {
   try {
     const u = new URL(url);
-    return u.origin === IZLY_ORIGIN && u.pathname === '/';
+    const home = new URL(apiUrl(`${IZLY_ORIGIN}/`));
+    return u.origin === home.origin && (u.pathname === home.pathname || `${u.pathname}/` === home.pathname);
   } catch {
     return false;
   }
@@ -129,10 +131,10 @@ export default function IzlyLogin() {
     <View style={styles.flex}>
       <WebView
         key={attempt}
-        source={{ uri: IZLY_LOGON_URL }}
+        source={{ uri: apiUrl(IZLY_LOGON_URL) }} // the development mock API's page when it's on
         incognito // clean Izly session (and no leftover cookies) each time
-        injectedJavaScriptBeforeContentLoaded={HIDE_CONSENT}
-        injectedJavaScript={pageScript(nonce)}
+        injectedJavaScriptBeforeContentLoaded={hideConsent(pageHost(IZLY_LOGON_URL))}
+        injectedJavaScript={pageScript(nonce, pageHost(IZLY_LOGON_URL))}
         onMessage={onMessage}
         onShouldStartLoadWithRequest={(req) => {
           if (isHome(req.url)) {

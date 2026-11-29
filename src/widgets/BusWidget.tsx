@@ -60,7 +60,11 @@ async function currentPosition(): Promise<[number, number]> {
   return [pos.coords.latitude, pos.coords.longitude];
 }
 
-type Place = { kind: 'home' | 'campus'; /** Stop to select. */ stop: string; /** Stops locating the place. */ near: readonly string[] };
+type Place = {
+  kind: 'home' | 'campus';
+  /** Stop to select. */ stop: string;
+  /** Stops locating the place. */ near: readonly string[];
+};
 
 /** Home (if set), Centre-ville and Agroparc, each with the stop the user chose for it. */
 const places = ({ homeStop, centreStop, campusStop }: BusPrefs): Place[] => [
@@ -117,7 +121,15 @@ export function BusWidget() {
   // From Centre-ville, the bus to Agroparc is a campus change (Agrosciences → Grand Avignon, see campusChangeStop).
   const agroparcTarget = samePlace(stop, centreStop) ? campusChangeStop(campusStop) : campusStop;
   const list = useMemo(
-    () => timetable && stopList(timetable, rt, stop, [centreStop, agroparcTarget].filter((x) => !samePlace(x, stop)), now),
+    () =>
+      timetable &&
+      stopList(
+        timetable,
+        rt,
+        stop,
+        [centreStop, agroparcTarget].filter((x) => !samePlace(x, stop)),
+        now,
+      ),
     [timetable, rt, stop, centreStop, agroparcTarget, now],
   );
   const placeList = places(prefs);
@@ -127,7 +139,11 @@ export function BusWidget() {
   // Home first, then every campus stop (each on its own row).
   const pinnedStops: PinnedStop[] = [
     ...(homeStop ? [{ name: homeStop, icon: 'home-5-line' as const, a11y: t('bus.homeStopA11y', { stop: homeStop }) }] : []),
-    ...[...CENTRE_STOPS, ...CAMPUS_STOPS].map((name) => ({ name, icon: 'graduation-cap-line' as const, a11y: t('bus.campusStopA11y', { stop: name }) })),
+    ...[...CENTRE_STOPS, ...CAMPUS_STOPS].map((name) => ({
+      name,
+      icon: 'graduation-cap-line' as const,
+      a11y: t('bus.campusStopA11y', { stop: name }),
+    })),
   ];
 
   /** `stop`: the nearest stop of the network. `place`: the stop of the nearest place (home / campuses). */
@@ -144,7 +160,9 @@ export function BusWidget() {
       const pos = await currentPosition();
       setHere(pos);
       const name =
-        kind === 'stop' ? nearestStop(timetable, Object.keys(timetable.stopCoords), pos)?.name : nearestPlace(timetable, placeList, pos)?.stop;
+        kind === 'stop'
+          ? nearestStop(timetable, Object.keys(timetable.stopCoords), pos)?.name
+          : nearestPlace(timetable, placeList, pos)?.stop;
       if (name) setWidgetStop(name);
       else setLocateError(t('bus.locateFailed'));
     } catch {
@@ -351,7 +369,14 @@ const useStyles = makeStyles((c) => ({
     backgroundColor: c.surfaceAlt,
   },
   stopText: { flex: 1, fontSize: 14, fontWeight: '600', color: c.text },
-  locateButton: { width: TOOL_SIZE, height: TOOL_SIZE, alignItems: 'center', justifyContent: 'center', borderRadius: 10, backgroundColor: c.surfaceAlt },
+  locateButton: {
+    width: TOOL_SIZE,
+    height: TOOL_SIZE,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 10,
+    backgroundColor: c.surfaceAlt,
+  },
   pressed: { opacity: 0.6 },
   error: { fontSize: 12, color: c.danger },
   section: { gap: 6 },

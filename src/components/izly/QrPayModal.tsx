@@ -1,6 +1,7 @@
 // Full-screen Izly payment QR code: requested from Izly each time it opens (codes
 // are short-lived), shown on white at max brightness with a countdown; a new one
-// can be asked for once it expires.
+// can be asked for once it expires. Tapping the bottom strip closes it (like the
+// barcode screen, but only there, so the buttons above keep working).
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Modal, Pressable, StatusBar, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -52,57 +53,76 @@ export function QrPayModal({ visible, onClose }: { visible: boolean; onClose: ()
   return (
     <Modal visible={visible} animationType="fade" presentationStyle="fullScreen" onRequestClose={close}>
       <StatusBar hidden />
-      <View style={{ flex: 1, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', gap: 20, padding: 24 }}>
-        <Pressable
-          onPress={close}
-          hitSlop={12}
-          accessibilityRole="button"
-          accessibilityLabel={t('qr.close')}
-          style={{ position: 'absolute', top: insets.top + 12, right: insets.right + 16 }}
-        >
-          <Icon name="close-line" size={28} color="#6b7280" />
-        </Pressable>
+      <View style={{ flex: 1, backgroundColor: '#fff' }}>
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 20, padding: 24 }}>
+          <Pressable
+            onPress={close}
+            hitSlop={12}
+            accessibilityRole="button"
+            accessibilityLabel={t('qr.close')}
+            style={{ position: 'absolute', top: insets.top + 12, right: insets.right + 16 }}
+          >
+            <Icon name="close-line" size={28} color="#6b7280" />
+          </Pressable>
 
-        <Text style={{ fontSize: 20, fontWeight: '800', color: '#111' }}>{t('qr.title')}</Text>
+          <Text style={{ fontSize: 20, fontWeight: '800', color: '#111' }}>{t('qr.title')}</Text>
 
-        <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-          {state.status === 'loading' && <ActivityIndicator color="#6b7280" />}
-          {state.status === 'error' && <Text style={{ color: '#c0392b', textAlign: 'center' }}>{state.message}</Text>}
-          {state.status === 'ready' && (
-            <Image
-              source={{ uri: state.qr.uri }}
-              style={{ width: size, height: size, opacity: expired ? 0.12 : 1 }}
-              resizeMode="contain"
-              accessibilityLabel={t('qr.a11y')}
-            />
+          <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+            {state.status === 'loading' && <ActivityIndicator color="#6b7280" />}
+            {state.status === 'error' && <Text style={{ color: '#c0392b', textAlign: 'center' }}>{state.message}</Text>}
+            {state.status === 'ready' && (
+              <Image
+                source={{ uri: state.qr.uri }}
+                style={{ width: size, height: size, opacity: expired ? 0.12 : 1 }}
+                resizeMode="contain"
+                accessibilityLabel={t('qr.a11y')}
+              />
+            )}
+          </View>
+
+          {state.status === 'ready' && state.qr.validUntil != null && left != null && (
+            <View style={{ alignItems: 'center', gap: 4 }} accessibilityLiveRegion="polite">
+              <Text
+                style={{ fontSize: 17, fontWeight: '600', color: expired ? '#c0392b' : '#111', fontVariant: ['tabular-nums'] }}
+              >
+                {expired ? t('qr.expired') : t('qr.expiresIn', { left: formatLeft(left) })}
+              </Text>
+              <Text style={{ fontSize: 13, color: '#6b7280' }}>
+                {expired ? t('qr.askNew') : t('qr.validUntil', { time: clockTime(state.qr.validUntil) })}
+              </Text>
+            </View>
+          )}
+
+          {(expired || state.status === 'error') && (
+            <Pressable
+              onPress={renew}
+              accessibilityRole="button"
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 8,
+                backgroundColor: IZLY_RED,
+                paddingHorizontal: 18,
+                paddingVertical: 10,
+                borderRadius: 8,
+              }}
+            >
+              <Icon name="refresh-line" size={18} color="#fff" />
+              <Text style={{ color: '#fff', fontSize: 16, fontWeight: '600' }}>{t('qr.new')}</Text>
+            </Pressable>
           )}
         </View>
 
-        {state.status === 'ready' && state.qr.validUntil != null && left != null && (
-          <View style={{ alignItems: 'center', gap: 4 }} accessibilityLiveRegion="polite">
-            <Text style={{ fontSize: 17, fontWeight: '600', color: expired ? '#c0392b' : '#111', fontVariant: ['tabular-nums'] }}>
-              {expired ? t('qr.expired') : t('qr.expiresIn', { left: formatLeft(left) })}
-            </Text>
-            <Text style={{ fontSize: 13, color: '#6b7280' }}>
-              {expired ? t('qr.askNew') : t('qr.validUntil', { time: clockTime(state.qr.validUntil) })}
-            </Text>
-          </View>
-        )}
-
-        {(expired || state.status === 'error') && (
-          <Pressable
-            onPress={renew}
-            accessibilityRole="button"
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: IZLY_RED, paddingHorizontal: 18, paddingVertical: 10, borderRadius: 8 }}
-          >
-            <Icon name="refresh-line" size={18} color="#fff" />
-            <Text style={{ color: '#fff', fontSize: 16, fontWeight: '600' }}>{t('qr.new')}</Text>
-          </Pressable>
-        )}
-
-        <Text style={{ fontSize: 13, color: '#6b7280', position: 'absolute', bottom: insets.bottom + 24, textAlign: 'center' }}>
-          {t('qr.present')}
-        </Text>
+        {/* Bottom strip: tap to close. A sibling of the content, so it never covers its buttons. */}
+        <Pressable
+          onPress={close}
+          accessibilityRole="button"
+          accessibilityLabel={t('qr.close')}
+          style={{ alignItems: 'center', gap: 4, paddingTop: 24, paddingBottom: insets.bottom + 24, paddingHorizontal: 24 }}
+        >
+          <Text style={{ fontSize: 13, color: '#6b7280', textAlign: 'center' }}>{t('qr.present')}</Text>
+          <Text style={{ fontSize: 13, color: '#9ca3af', textAlign: 'center' }}>{t('qr.tapToClose')}</Text>
+        </Pressable>
       </View>
     </Modal>
   );

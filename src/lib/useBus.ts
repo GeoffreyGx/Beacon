@@ -24,10 +24,13 @@ export function useTimetable(active: boolean) {
   // Pull to refresh: only retry when it failed (the timetable is cached and changes every few days).
   useOnRefresh(() => {
     if (!active || !error) return;
-    return loadTimetable().then((tt) => {
-      setTimetable(tt);
-      setError(null);
-    }, () => {});
+    return loadTimetable().then(
+      (tt) => {
+        setTimetable(tt);
+        setError(null);
+      },
+      () => {},
+    );
   });
   return { timetable, error };
 }

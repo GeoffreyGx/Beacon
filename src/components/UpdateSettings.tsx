@@ -48,7 +48,11 @@ export function UpdateSettings() {
       {status.kind === 'checking' ? (
         <ActivityIndicator color={colors.primary} />
       ) : status.kind === 'downloading' ? (
-        <View style={styles.progressBlock} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(status.progress * 100) }}>
+        <View
+          style={styles.progressBlock}
+          accessibilityRole="progressbar"
+          accessibilityValue={{ min: 0, max: 100, now: Math.round(status.progress * 100) }}
+        >
           <Text style={styles.hint}>{t('settings.updateDownloading', { percent: Math.round(status.progress * 100) })}</Text>
           <View style={styles.track}>
             <View style={[styles.fill, { width: `${status.progress * 100}%`, backgroundColor: colors.primary }]} />

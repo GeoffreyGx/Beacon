@@ -1,9 +1,11 @@
+import type { ReactNode } from 'react';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useAlertsSync } from '../lib/alerts';
 import { useAnalytics } from '../lib/analytics';
 import { useAutoUpdate } from '../lib/appUpdate';
 import { I18nProvider, t } from '../lib/i18n';
+import { useMockApi } from '../lib/mockApi';
 import { SessionProvider } from '../lib/sessionContext';
 import { AppThemeProvider, useAppTheme } from '../lib/theme';
 
@@ -14,12 +16,23 @@ export default function RootLayout() {
   return (
     <I18nProvider>
       <AppThemeProvider>
-        <SessionProvider>
-          <ThemedStack />
-        </SessionProvider>
+        <MockApiGate>
+          <SessionProvider>
+            <ThemedStack />
+          </SessionProvider>
+        </MockApiGate>
       </AppThemeProvider>
     </I18nProvider>
   );
+}
+
+/**
+ * Development builds: waits for the mock API setting (mockApi.ts) before anything can make a request, so a
+ * mock session never reaches the real services (and the reverse). Release builds render at once.
+ */
+function MockApiGate({ children }: { children: ReactNode }) {
+  const { loaded } = useMockApi();
+  return loaded ? children : null;
 }
 
 function ThemedStack() {

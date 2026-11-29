@@ -46,11 +46,7 @@ export function PrimaryButton({
       disabled={disabled}
       accessibilityRole="button"
       accessibilityState={{ disabled }}
-      style={({ pressed }) => [
-        styles.button,
-        { backgroundColor: color ?? colors.moved },
-        (pressed || disabled) && styles.dim,
-      ]}
+      style={({ pressed }) => [styles.button, { backgroundColor: color ?? colors.moved }, (pressed || disabled) && styles.dim]}
     >
       {icon && <Icon name={icon} size={18} color="#fff" />}
       <Text style={styles.primaryText}>{label}</Text>
@@ -77,7 +73,11 @@ export function OutlineButton({
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      style={({ pressed }) => [styles.outline, { borderColor: danger ? colors.danger : colors.border }, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.outline,
+        { borderColor: danger ? colors.danger : colors.border },
+        pressed && styles.pressed,
+      ]}
     >
       {icon && <Icon name={icon} size={18} color={color} />}
       <Text style={[styles.outlineText, { color }]}>{label}</Text>

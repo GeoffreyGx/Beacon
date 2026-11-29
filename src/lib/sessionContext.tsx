@@ -83,10 +83,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return renewing.current;
   }, [signIn, signOut]);
 
-  const value = useMemo(
-    () => ({ token, message, signIn, signOut, expire }),
-    [token, message, signIn, signOut, expire],
-  );
+  const value = useMemo(() => ({ token, message, signIn, signOut, expire }), [token, message, signIn, signOut, expire]);
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }
 

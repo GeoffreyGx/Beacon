@@ -103,13 +103,17 @@ async function doSync(): Promise<Manifest | null> {
       const entry = manifest.files[name];
       const local = contentFile(name);
       if (local.exists && cached?.manifest.files[name]?.sha256 === entry.sha256) continue;
-      const bytes = await beaconRequest(entry.url, {}, {
-        timeoutMs: 30_000,
-        read: async (res) => {
-          if (!res.ok) throw new Error(`content ${name}: HTTP ${res.status}`);
-          return res.bytes();
+      const bytes = await beaconRequest(
+        entry.url,
+        {},
+        {
+          timeoutMs: 30_000,
+          read: async (res) => {
+            if (!res.ok) throw new Error(`content ${name}: HTTP ${res.status}`);
+            return res.bytes();
+          },
         },
-      });
+      );
       // Not the file the manifest describes (captive portal / proxy page, truncated body): never cache it.
       if (bytes.byteLength !== entry.size) throw new Error(`content ${name}: size mismatch`);
       // Write next to it, then rename: a reader never sees a half-written file.

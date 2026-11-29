@@ -25,7 +25,11 @@ export function UpdateBanner({ badge }: { badge?: string }) {
           : t('update.message', { version: release.version, size: Math.max(1, Math.round(release.size / 1e6)) })}
       </BannerText>
       {downloading ? (
-        <View style={styles.progressBlock} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: percent }}>
+        <View
+          style={styles.progressBlock}
+          accessibilityRole="progressbar"
+          accessibilityValue={{ min: 0, max: 100, now: percent }}
+        >
           <BannerText color={tint.text}>{t('settings.updateDownloading', { percent })}</BannerText>
           <View style={styles.track}>
             <View style={[styles.fill, { width: `${status.progress * 100}%` }]} />

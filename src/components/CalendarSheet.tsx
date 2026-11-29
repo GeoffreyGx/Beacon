@@ -34,11 +34,23 @@ function MonthView({ value, onSelect }: { value: string; onSelect: (day: string)
   return (
     <View>
       <View style={styles.head}>
-        <Pressable onPress={() => setMonth((m) => addMonths(m, -1))} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('calendar.prevMonth')} style={styles.navBtn}>
+        <Pressable
+          onPress={() => setMonth((m) => addMonths(m, -1))}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={t('calendar.prevMonth')}
+          style={styles.navBtn}
+        >
           <Icon name="arrow-left-s-line" size={22} color={colors.text} />
         </Pressable>
         <Text style={styles.month}>{monthLabel(month)}</Text>
-        <Pressable onPress={() => setMonth((m) => addMonths(m, 1))} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('calendar.nextMonth')} style={styles.navBtn}>
+        <Pressable
+          onPress={() => setMonth((m) => addMonths(m, 1))}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={t('calendar.nextMonth')}
+          style={styles.navBtn}
+        >
           <Icon name="arrow-right-s-line" size={22} color={colors.text} />
         </Pressable>
       </View>

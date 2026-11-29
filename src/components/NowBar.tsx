@@ -242,7 +242,12 @@ export function NowBar({ focused, insets }: { focused: boolean; insets: EdgeInse
   } else if (current) {
     const progress = Math.min(1, Math.max(0, (now - current.start) / (current.end - current.start)));
     content = (
-      <View accessibilityLabel={t('now.inProgressA11y', { subject: current.subject, left: formatDuration((current.end - now) / 60000) })}>
+      <View
+        accessibilityLabel={t('now.inProgressA11y', {
+          subject: current.subject,
+          left: formatDuration((current.end - now) / 60000),
+        })}
+      >
         <View style={styles.classRow}>
           <View style={styles.classText}>
             <Text style={styles.kicker}>
@@ -371,7 +376,9 @@ export function NowBar({ focused, insets }: { focused: boolean; insets: EdgeInse
           {override && <Text style={styles.debugTag}>DEBUG · {override.label}</Text>}
         </View>
         <View style={styles.content}>{content}</View>
-        {!loading && mode !== 'free' && todays.length > 0 && (current || soon || (!bus && !lunch)) && <DayStrip items={todays} now={now} />}
+        {!loading && mode !== 'free' && todays.length > 0 && (current || soon || (!bus && !lunch)) && (
+          <DayStrip items={todays} now={now} />
+        )}
       </View>
     </View>
   );
@@ -517,7 +524,12 @@ function BusCard({
     // A few extra in case some are cancelled; cancelled buses aren't shown.
     () =>
       timetable
-        ? withDebugLimited(nextDepartures(timetable, rt, plan.from, plan.to, now, 6).filter((x) => !x.canceled).slice(0, 3), limitedBuses)
+        ? withDebugLimited(
+            nextDepartures(timetable, rt, plan.from, plan.to, now, 6)
+              .filter((x) => !x.canceled)
+              .slice(0, 3),
+            limitedBuses,
+          )
         : null,
     [timetable, rt, plan.from, plan.to, now, limitedBuses],
   );
@@ -651,12 +663,29 @@ const useStyles = makeStyles((c) => ({
   classRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   classText: { flex: 1, gap: 4 },
   ring: { width: RING, height: RING },
-  ringCenter: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', padding: RING_STROKE + 4 },
+  ringCenter: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: RING_STROKE + 4,
+  },
   ringLabel: { fontSize: 16, fontWeight: '800', color: c.onAccent, fontVariant: ['tabular-nums'], textAlign: 'center' },
   strip: { marginTop: 10, gap: 4 },
   stripTrack: { height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.15)' },
   stripSeg: { position: 'absolute', top: 0, bottom: 0, borderRadius: 4, backgroundColor: c.onAccent },
-  stripNow: { position: 'absolute', top: -4, height: 16, width: 3, marginLeft: -1.5, borderRadius: 2, backgroundColor: c.onAccent },
+  stripNow: {
+    position: 'absolute',
+    top: -4,
+    height: 16,
+    width: 3,
+    marginLeft: -1.5,
+    borderRadius: 2,
+    backgroundColor: c.onAccent,
+  },
   stripLabels: { flexDirection: 'row', justifyContent: 'space-between' },
   stripLabel: { fontSize: 11, fontWeight: '600', color: c.onAccent, opacity: 0.7, fontVariant: ['tabular-nums'] },
   greeting: { fontSize: 20, fontWeight: '800', color: c.onAccent },

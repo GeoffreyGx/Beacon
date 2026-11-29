@@ -17,8 +17,7 @@ import type { RealtimeFeed } from './gtfsRt';
 import { addDays, parisParts, weekday } from './time';
 import { t } from './i18n';
 
-const GTFS_URL =
-  'https://api.maas-fr.cityway.fr/dataflow/offre-tc/download?provider=ORIZO&dataFormat=GTFS&dataProfil=OPENDATA';
+const GTFS_URL = 'https://api.maas-fr.cityway.fr/dataflow/offre-tc/download?provider=ORIZO&dataFormat=GTFS&dataProfil=OPENDATA';
 
 /** Kept lines: tram "T1" and regular urban lines "04", "22", "C3"… (not "A4", "907"). */
 export const isKeptLine = (shortName: string) => /^(\d{1,2}|[CT]\d+)$/i.test(shortName);
@@ -39,7 +38,8 @@ export type CampusStop = (typeof CAMPUS_STOPS)[number];
  * Agroparc stop used when changing campus. Agrosciences is only served by line 04, which doesn't
  * go to Centre-ville: from there, campus changes go through Grand Avignon (C3) instead.
  */
-export const campusChangeStop = (campusStop: CampusStop): CampusStop => (campusStop === 'Agrosciences' ? 'Grand Avignon' : campusStop);
+export const campusChangeStop = (campusStop: CampusStop): CampusStop =>
+  campusStop === 'Agrosciences' ? 'Grand Avignon' : campusStop;
 /** Name stored before St Lazare and Université were split (old prefs). */
 export const LEGACY_CENTRE_STOP = 'St Lazare / Université';
 
@@ -121,7 +121,11 @@ const LOWER_WORDS = new Set(['de', 'du', 'des', 'la', 'le', 'les', 'par', 'et', 
 
 /** "PORTE DE L'OULLE" → "Porte de l'Oulle", "DIRECT P+R AGROPARC" → "P+R Agroparc" (DIRECT is shown as a label). */
 export function formatHeadsign(raw: string): string {
-  const words = raw.replace(/^\s*DIRECT\s+/i, '').trim().split(/\s+/).filter(Boolean);
+  const words = raw
+    .replace(/^\s*DIRECT\s+/i, '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
   return words
     .map((w, i) => {
       if (KEEP_UPPER.has(w.toUpperCase())) return w.toUpperCase();
@@ -166,7 +170,10 @@ export function parseGtfs(zip: Uint8Array): Timetable {
     if (lat && lon) allStopCoords.set(get('stop_id'), [lat, lon]);
   });
 
-  const trips = new Map<string, { line: string; service: string; limited: boolean; headsign: string; stops: StopTime[]; seqs: number[] }>();
+  const trips = new Map<
+    string,
+    { line: string; service: string; limited: boolean; headsign: string; stops: StopTime[]; seqs: number[] }
+  >();
   eachRow(text('trips.txt'), (get) => {
     const line = routes.get(get('route_id'));
     // Limited-stop trips are announced by their headsign ("DIRECT SAINT-LAZARE").
@@ -227,7 +234,17 @@ export function parseGtfs(zip: Uint8Array): Timetable {
   });
 
   if (!kept.length) throw new Error(t('err.busNoTrips'));
-  return { version: CACHE_VERSION, fetchedAt: Date.now(), lineColors, stopNames, stopCoords, trips: kept, calendar, added, removed };
+  return {
+    version: CACHE_VERSION,
+    fetchedAt: Date.now(),
+    lineColors,
+    stopNames,
+    stopCoords,
+    trips: kept,
+    calendar,
+    added,
+    removed,
+  };
 }
 
 // ---------- download + cache ----------
@@ -327,7 +344,8 @@ export function busStops(tt: Timetable): { name: string; lines: string[] }[] {
 export function distanceM([lat1, lon1]: [number, number], [lat2, lon2]: [number, number]) {
   const rad = Math.PI / 180;
   const a =
-    Math.sin(((lat2 - lat1) * rad) / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(((lon2 - lon1) * rad) / 2) ** 2;
+    Math.sin(((lat2 - lat1) * rad) / 2) ** 2 +
+    Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(((lon2 - lon1) * rad) / 2) ** 2;
   return 2 * 6_371_000 * Math.asin(Math.sqrt(a));
 }
 

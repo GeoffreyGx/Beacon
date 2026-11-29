@@ -72,8 +72,7 @@ class Reader {
     else if (wire === 2) {
       const len = this.varint(); // read first: `pos += varint()` would use the old pos
       this.pos += len;
-    }
-    else if (wire === 5) this.pos += 4;
+    } else if (wire === 5) this.pos += 4;
     else throw new Error(`GTFS-RT: unsupported wire type ${wire}`);
   }
 }

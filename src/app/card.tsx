@@ -1,21 +1,19 @@
-// "Carte étudiant": shows the cached digital student card. Fetching / refreshing
-// happens in the background with the saved credentials (lib/studentCard.ts) while
-// the current card stays on screen; the ENT login page (EntCardFetcher) is only
-// used when there are no usable saved credentials.
+// "Carte étudiant": shows the cached digital student card (an image rendered by the
+// university's mobile backend). Fetching / refreshing happens in the background with
+// the saved credentials (lib/studentCard.ts) while the current card stays on screen;
+// the CAS login page (CardLogin) is only used when there are no usable saved credentials.
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Platform, Text, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Image, Platform, Text, useWindowDimensions, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/react-navigation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { IconButton, PrimaryButton } from '../components/Buttons';
-import { EntCardFetcher } from '../components/EntCardFetcher';
+import { CardLogin } from '../components/CardLogin';
 import { FullscreenBarcode } from '../components/FullscreenBarcode';
-import { StudentCardView } from '../components/StudentCardView';
 import {
-  barcodeValue,
   loadStudentCard,
   refreshStudentCard,
-  saveStudentCard,
+  refreshStudentCardWithTicket,
   studentCardState,
   useStudentCard,
 } from '../lib/studentCard';
@@ -26,13 +24,14 @@ export default function CardScreen() {
   const styles = useStyles();
   const { colors } = useAppTheme();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const headerHeight = useHeaderHeight();
-  const { card, refreshing, photoLoading, error, needsLogin } = useStudentCard();
-  // Signing in through the ENT page (no usable saved credentials).
-  const [entLogin, setEntLogin] = useState(false);
-  const [entError, setEntError] = useState<string | null>(null);
+  const { card, refreshing, error, needsLogin } = useStudentCard();
+  // Signing in through the CAS page (no usable saved credentials).
+  const [casLogin, setCasLogin] = useState(false);
   const [barcodeOpen, setBarcodeOpen] = useState(false);
+  // Width / height of the card image, known once it has loaded (ID-1 card until then).
+  const [ratio, setRatio] = useState(85.6 / 53.98);
 
   useEffect(() => {
     loadStudentCard().then(() => {
@@ -41,8 +40,7 @@ export default function CardScreen() {
   }, []);
 
   const refresh = () => {
-    setEntError(null);
-    if (needsLogin) setEntLogin(true);
+    if (needsLogin) setCasLogin(true);
     else refreshStudentCard();
   };
 
@@ -50,9 +48,9 @@ export default function CardScreen() {
     <Stack.Screen
       options={{
         headerRight: () =>
-          entLogin ? (
-            <IconButton icon="close-line" label={t('card.cancel')} onPress={() => setEntLogin(false)} />
-          ) : refreshing || photoLoading ? (
+          casLogin ? (
+            <IconButton icon="close-line" label={t('card.cancel')} onPress={() => setCasLogin(false)} />
+          ) : refreshing ? (
             <ActivityIndicator color={colors.textMuted} />
           ) : (
             <IconButton icon="refresh-line" label={t('card.refresh')} onPress={refresh} />
@@ -61,18 +59,14 @@ export default function CardScreen() {
     />
   );
 
-  if (entLogin) {
+  if (casLogin) {
     return (
       <>
         {header}
-        <EntCardFetcher
-          onResult={(info) => {
-            setEntLogin(false);
-            saveStudentCard(info).catch((e) => setEntError(String(e)));
-          }}
-          onError={(message) => {
-            setEntError(message);
-            setEntLogin(false);
+        <CardLogin
+          onTicket={(ticket) => {
+            setCasLogin(false);
+            refreshStudentCardWithTicket(ticket);
           }}
         />
       </>
@@ -89,8 +83,10 @@ export default function CardScreen() {
     );
   }
 
-  const shownError = entError ?? error;
-  const cardWidth = Math.min(width - insets.left - insets.right - 32, 640);
+  const maxWidth = Math.min(width - insets.left - insets.right - 32, 640);
+  // Leave room for the header, the button and the caption below the card.
+  const maxHeight = height - insets.top - insets.bottom - headerHeight - 160;
+  const cardWidth = Math.max(0, Math.min(maxWidth, maxHeight * ratio));
   return (
     // Not scrollable: everything fits, centred in the space below the header
     // (translucent on iOS, so the content starts under it there).
@@ -102,24 +98,29 @@ export default function CardScreen() {
       ]}
     >
       {header}
-      {card && <StudentCardView card={card} width={cardWidth} />}
-      {card?.photoMissing && <Text style={styles.warning}>{t('card.photoUnavailable')}</Text>}
-      {shownError && <Text style={styles.error}>{t('card.fetchError', { error: shownError })}</Text>}
+      {card && (
+        <Image
+          source={{ uri: card.cardUri }}
+          style={{ width: cardWidth, height: cardWidth / ratio }}
+          resizeMode="contain"
+          accessibilityLabel={t('home.card.title')}
+          onLoad={(e) => {
+            const { width: w, height: h } = e.nativeEvent.source;
+            if (w > 0 && h > 0) setRatio(w / h);
+          }}
+        />
+      )}
+      {error && <Text style={styles.error}>{t('card.fetchError', { error })}</Text>}
       {card ? (
         <>
           <PrimaryButton icon="barcode-line" label={t('card.showBarcode')} onPress={() => setBarcodeOpen(true)} />
           <Text style={styles.muted}>
             {t('card.updated', { date: new Date(card.fetchedAt).toLocaleDateString(intlLocale()) })}
           </Text>
-          <FullscreenBarcode
-            value={barcodeValue(card)}
-            caption={`${card.lastName} ${card.firstName}`}
-            visible={barcodeOpen}
-            onClose={() => setBarcodeOpen(false)}
-          />
+          <FullscreenBarcode uri={card.barcodeUri} visible={barcodeOpen} onClose={() => setBarcodeOpen(false)} />
         </>
       ) : (
-        <PrimaryButton icon="login-box-line" label={t('card.signInEnt')} onPress={() => setEntLogin(true)} />
+        <PrimaryButton icon="login-box-line" label={t('common.signIn')} onPress={() => setCasLogin(true)} />
       )}
     </View>
   );
@@ -131,5 +132,4 @@ const useStyles = makeStyles((c) => ({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: c.bg },
   muted: { color: c.textMuted, fontSize: 13, textAlign: 'center' },
   error: { color: c.danger, fontSize: 14, textAlign: 'center' },
-  warning: { color: c.danger, fontSize: 13, textAlign: 'center', maxWidth: 480 },
 }));

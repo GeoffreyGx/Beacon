@@ -59,8 +59,7 @@ export async function fetchAttendance(restoId: string): Promise<Attendance> {
 }
 
 /** Share of the capacity already served (0–100, can't go past 100), or null without a capacity. */
-export const attendancePercent = (a: Attendance) =>
-  a.capacity ? Math.min(100, Math.round((a.count / a.capacity) * 100)) : null;
+export const attendancePercent = (a: Attendance) => (a.capacity ? Math.min(100, Math.round((a.count / a.capacity) * 100)) : null);
 
 export const restoForCampus = (campus: string | null) =>
   campus && normalizeSearch(campus).includes('centre') ? RESTO_CENTRE_VILLE : RESTO_AGROPARC;

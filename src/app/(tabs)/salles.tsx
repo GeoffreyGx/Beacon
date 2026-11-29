@@ -88,10 +88,7 @@ function RoomsView({ token, onExpired }: { token: string; onExpired: () => void 
   // Only the rooms on screen (and a few below) are loaded: each one is a request to the
   // university's API, and "All campuses" lists every room of the university.
   const [reach, setReach] = useState(INITIAL_REACH);
-  const onReach = useCallback(
-    (rows: number) => setReach((r) => Math.max(r, Math.ceil(rows / REACH_STEP) * REACH_STEP)),
-    [],
-  );
+  const onReach = useCallback((rows: number) => setReach((r) => Math.max(r, Math.ceil(rows / REACH_STEP) * REACH_STEP)), []);
   const codes = useMemo(() => rooms.slice(0, reach).map((r) => r.code), [rooms, reach]);
   const { get, version, refresh } = useRoomEvents(token, codes, onUnauthorized);
   const loaded = codes.filter((c) => get(c) !== undefined).length;

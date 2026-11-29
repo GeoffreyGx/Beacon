@@ -32,9 +32,7 @@ export async function beaconRequest<T = Response>(
     }, timeoutMs);
   });
   try {
-    const exchange = fetch(beaconUrl(path), { ...init, signal: ctrl.signal }).then((res) =>
-      read ? read(res) : (res as T),
-    );
+    const exchange = fetch(beaconUrl(path), { ...init, signal: ctrl.signal }).then((res) => (read ? read(res) : (res as T)));
     return await Promise.race([exchange, timeout]);
   } finally {
     clearTimeout(timer);

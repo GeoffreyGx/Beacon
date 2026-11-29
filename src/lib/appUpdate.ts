@@ -176,7 +176,9 @@ export async function installUpdate(release: Release) {
   try {
     const file = apkFile(release);
     const valid = async () =>
-      file.exists && (!release.size || file.size === release.size) && (!release.sha256 || (await file.digest('SHA-256')) === release.sha256);
+      file.exists &&
+      (!release.size || file.size === release.size) &&
+      (!release.sha256 || (await file.digest('SHA-256')) === release.sha256);
     if (!(await valid())) {
       clearDownloads(); // older APKs and partial downloads
       updatesDir().create({ intermediates: true, idempotent: true });

@@ -1,7 +1,7 @@
 // Light/dark theming. Mode is 'auto' (follow the device), 'light' or 'dark',
-// persisted per device. Works the same on web and native via useColorScheme().
+// persisted per device, read through useColorScheme().
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Appearance, Platform, StyleSheet, useColorScheme } from 'react-native';
+import { Appearance, StyleSheet, useColorScheme } from 'react-native';
 import { getPref, setPref } from './prefs';
 
 /** Partner brand colours, same in light and dark mode. */
@@ -37,7 +37,6 @@ const light = {
   moved: '#2563eb',
   /** Pinned (favourite) star. */
   star: '#f59e0b',
-  preview: 'rgba(37, 99, 235, 0.35)',
   backdrop: 'rgba(17, 24, 39, 0.35)',
   /** Home "now bar" background, and text on it. */
   accent: '#2563eb',
@@ -92,7 +91,6 @@ const dark: Palette = {
   live: '#ef4444',
   moved: '#3b82f6',
   star: '#fbbf24',
-  preview: 'rgba(96, 165, 250, 0.4)',
   backdrop: 'rgba(0, 0, 0, 0.7)',
   accent: '#1d4ed8',
   onAccent: '#ffffff',
@@ -144,22 +142,14 @@ export function AppThemeProvider({ children }: { children: ReactNode }) {
     setPref(PREF_KEY, m);
   }, []);
 
-  // On native, also override the OS appearance for this app so system UI
+  // Also override the OS appearance for this app so system UI
   // (keyboard, alerts, status bar) matches. 'auto' removes the override.
   // Note: useColorScheme() then reports the override, so `system` follows it.
   useEffect(() => {
-    if (Platform.OS !== 'web') Appearance.setColorScheme(mode);
+    Appearance.setColorScheme(mode);
   }, [mode]);
 
   const scheme: Scheme = mode === 'auto' ? (system === 'dark' ? 'dark' : 'light') : mode;
-
-  // Web: native form controls and scrollbars follow the theme.
-  useEffect(() => {
-    if (Platform.OS === 'web' && typeof document !== 'undefined') {
-      document.documentElement.style.colorScheme = scheme;
-      document.body.style.backgroundColor = scheme === 'dark' ? dark.bg : light.bg;
-    }
-  }, [scheme]);
 
   const value = useMemo(() => ({ mode, setMode, scheme, colors: scheme === 'dark' ? dark : light }), [mode, setMode, scheme]);
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

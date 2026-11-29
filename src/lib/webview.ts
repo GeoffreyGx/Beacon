@@ -8,15 +8,18 @@
 import { Linking } from 'react-native';
 import type { ShouldStartLoadRequest, WebViewMessageEvent } from 'react-native-webview/lib/WebViewTypes';
 import { hostOf } from './http';
+import { isMockUrl } from './mockApi';
 
 /**
  * `onShouldStartLoadWithRequest` helper: true for https pages on `hosts` (and for
  * sub-frames, which the page itself controls); other http(s) links are handed to
- * the system browser, anything else (custom schemes, file:, javascript:) is blocked.
+ * the system browser, anything else (custom schemes, file:, javascript:) is blocked. In development
+ * builds using the mock API (mockApi.ts), the mock's pages are allowed too (http included).
  */
 export function allowOnly(req: ShouldStartLoadRequest, hosts: readonly string[]): boolean {
   if (req.isTopFrame === false) return true;
   if (req.url === 'about:blank') return true;
+  if (isMockUrl(req.url)) return true;
   const host = hostOf(req.url);
   if (req.url.startsWith('https://') && host && hosts.includes(host)) return true;
   if (/^https?:\/\//.test(req.url)) Linking.openURL(req.url).catch(() => {});
@@ -36,10 +39,13 @@ export function newMessageNonce(): string {
 export const postScript = (nonce: string) =>
   `function (m) { m.nonce = ${JSON.stringify(nonce)}; window.ReactNativeWebView.postMessage(JSON.stringify(m)); }`;
 
-/** The message's parsed JSON if it was posted by a page on `hosts` with `nonce` (see postScript), else null. */
+/**
+ * The message's parsed JSON if it was posted by a page on `hosts` (or the mock API's pages, in development
+ * builds using it) with `nonce` (see postScript), else null.
+ */
 export function trustedMessage<T>(e: WebViewMessageEvent, hosts: readonly string[], nonce: string): T | null {
   const host = hostOf(e.nativeEvent.url);
-  if (!host || !hosts.includes(host)) return null;
+  if (!host || !(hosts.includes(host) || isMockUrl(e.nativeEvent.url))) return null;
   try {
     const data = JSON.parse(e.nativeEvent.data) as { nonce?: unknown } | null;
     return data && typeof data === 'object' && data.nonce === nonce ? (data as T) : null;

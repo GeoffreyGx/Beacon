@@ -54,7 +54,12 @@ const classAt = (type: string): Scenario => ({
   label: `Cours ${type}`,
   build: () => {
     const d = weekdayKey();
-    return { now: parisEpoch(d, h(10, 30)), events: [ev(d, h(10), h(12), 'Algorithmique', ROOM_AGROPARC, type)], travel: [], holidays: [] };
+    return {
+      now: parisEpoch(d, h(10, 30)),
+      events: [ev(d, h(10), h(12), 'Algorithmique', ROOM_AGROPARC, type)],
+      travel: [],
+      holidays: [],
+    };
   },
 });
 
@@ -81,7 +86,10 @@ const SCENARIOS: Scenario[] = [
       const d = weekdayKey();
       return {
         now: parisEpoch(d, h(10, 5)),
-        events: [ev(d, h(8, 30), h(10), 'Anglais', ROOM_CENTRE, 'TD'), ev(d, h(10, 45), h(12, 15), 'Algorithmique', ROOM_AGROPARC)],
+        events: [
+          ev(d, h(8, 30), h(10), 'Anglais', ROOM_CENTRE, 'TD'),
+          ev(d, h(10, 45), h(12, 15), 'Algorithmique', ROOM_AGROPARC),
+        ],
         travel: [travelEv(d, h(10), h(10, 45))],
         holidays: [],
       };
@@ -103,14 +111,24 @@ const SCENARIOS: Scenario[] = [
     label: 'Avant 1er cours',
     build: () => {
       const d = weekdayKey();
-      return { now: parisEpoch(d, h(7, 30)), events: [ev(d, h(8, 30), h(10), 'Algorithmique', ROOM_AGROPARC)], travel: [], holidays: [] };
+      return {
+        now: parisEpoch(d, h(7, 30)),
+        events: [ev(d, h(8, 30), h(10), 'Algorithmique', ROOM_AGROPARC)],
+        travel: [],
+        holidays: [],
+      };
     },
   },
   {
     label: '1er cours dans 10 min',
     build: () => {
       const d = weekdayKey();
-      return { now: parisEpoch(d, h(8, 20)), events: [ev(d, h(8, 30), h(10), 'Algorithmique', ROOM_AGROPARC, 'TD')], travel: [], holidays: [] };
+      return {
+        now: parisEpoch(d, h(8, 20)),
+        events: [ev(d, h(8, 30), h(10), 'Algorithmique', ROOM_AGROPARC, 'TD')],
+        travel: [],
+        holidays: [],
+      };
     },
   },
   {
@@ -143,7 +161,10 @@ const SCENARIOS: Scenario[] = [
       const d = weekdayKey();
       return {
         now: parisEpoch(d, h(12, 10)),
-        events: [ev(d, h(8), h(11, 30), 'Maths', ROOM_AGROPARC), ev(addDays(d, 1), h(8, 30), h(10), 'Anglais', ROOM_CENTRE, 'TD')],
+        events: [
+          ev(d, h(8), h(11, 30), 'Maths', ROOM_AGROPARC),
+          ev(addDays(d, 1), h(8, 30), h(10), 'Anglais', ROOM_CENTRE, 'TD'),
+        ],
         travel: [],
         holidays: [],
       };
@@ -165,14 +186,24 @@ const SCENARIOS: Scenario[] = [
     label: 'Pas de cours',
     build: () => {
       const d = weekdayKey();
-      return { now: parisEpoch(d, h(10)), events: [ev(addDays(d, 2), h(9), h(11), 'Maths', ROOM_AGROPARC)], travel: [], holidays: [] };
+      return {
+        now: parisEpoch(d, h(10)),
+        events: [ev(addDays(d, 2), h(9), h(11), 'Maths', ROOM_AGROPARC)],
+        travel: [],
+        holidays: [],
+      };
     },
   },
   {
     label: 'Férié',
     build: () => {
       const d = weekdayKey();
-      return { now: parisEpoch(d, h(10)), events: [ev(addDays(d, 1), h(8), h(10), 'Maths', ROOM_AGROPARC)], travel: [], holidays: [holidayEv(d)] };
+      return {
+        now: parisEpoch(d, h(10)),
+        events: [ev(addDays(d, 1), h(8), h(10), 'Maths', ROOM_AGROPARC)],
+        travel: [],
+        holidays: [holidayEv(d)],
+      };
     },
   },
   {
@@ -180,7 +211,12 @@ const SCENARIOS: Scenario[] = [
     build: () => {
       let sat = todayKey();
       while (weekday(sat) !== 6) sat = addDays(sat, 1);
-      return { now: parisEpoch(sat, h(11)), events: [ev(addDays(sat, 2), h(8, 30), h(10), 'Maths', ROOM_AGROPARC)], travel: [], holidays: [] };
+      return {
+        now: parisEpoch(sat, h(11)),
+        events: [ev(addDays(sat, 2), h(8, 30), h(10), 'Maths', ROOM_AGROPARC)],
+        travel: [],
+        holidays: [],
+      };
     },
   },
 ];
@@ -205,12 +241,10 @@ export function DebugPanel() {
       <View style={styles.chips}>
         <Chip label="Bus DIRECT" selected={limitedBuses} onPress={() => setLimitedBuses(!limitedBuses)} />
       </View>
+      <Text style={styles.hint}>« Bus DIRECT » marque un départ sur deux comme direct (widget Bus et barre « maintenant »).</Text>
       <Text style={styles.hint}>
-        « Bus DIRECT » marque un départ sur deux comme direct (widget Bus et barre « maintenant »).
-      </Text>
-      <Text style={styles.hint}>
-        Salles fictives : « {ROOM_AGROPARC} » (Agroparc) et « {ROOM_CENTRE} ». Le bus et l’affluence utilisent les vraies données à
-        l’heure simulée.
+        Salles fictives : « {ROOM_AGROPARC} » (Agroparc) et « {ROOM_CENTRE} ». Le bus et l’affluence utilisent les vraies données
+        à l’heure simulée.
       </Text>
     </View>
   );
@@ -219,7 +253,12 @@ export function DebugPanel() {
 function Chip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
   const styles = useStyles();
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected }} style={[styles.chip, selected && styles.chipOn]}>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      style={[styles.chip, selected && styles.chipOn]}
+    >
       <Text style={[styles.chipText, selected && styles.chipTextOn]}>{label}</Text>
     </Pressable>
   );

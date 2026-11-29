@@ -1,4 +1,4 @@
-// Native preference storage (small values only).
+// Preference storage in the keychain (small values only).
 import { getItem, setItem } from './storage';
 
 export const getPref = (key: string) => getItem(`pref_${key}`);

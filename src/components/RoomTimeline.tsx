@@ -6,14 +6,13 @@
 //   └─ body row:    [room names column, fixed] [horizontal ScrollView → grid]
 //
 // Time cursor: shows "now" (red) until moved (blue). It is moved by dragging
-// in the hours row, tapping the grid, or (web) clicking, with a hover preview.
+// in the hours row or tapping the grid.
 // Room name cells are green/red depending on availability at the cursor; their
 // star pins / unpins the room (pinned rooms are listed first by the screen).
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import {
   ActivityIndicator,
   Animated,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -39,7 +38,6 @@ const MIN_SLOT_W = 36;
 const LANE_H = 38;
 const ROW_PAD = 4;
 const HEADER_H = 28;
-const IS_WEB = Platform.OS === 'web';
 /** Rows loaded below the visible ones, so they're ready when scrolled to. */
 const PRELOAD_ROWS = 15;
 const MIN_ROW_H = LANE_H + ROW_PAD * 2;
@@ -84,11 +82,8 @@ function useNowMinutes() {
 const isOccupied = (placed: PlacedEvent[], minute: number) =>
   placed.some((p) => p.event.type !== 'Annulation' && p.startMin <= minute && minute < p.endMin);
 
-/** Web pointer events expose clientX (same space as measureInWindow); native responder events expose pageX. */
-const eventX = (e: { nativeEvent: object }) => {
-  const n = e.nativeEvent as { clientX?: number; pageX?: number };
-  return n.clientX ?? n.pageX ?? 0;
-};
+/** Touch position in window coordinates (same space as measureInWindow). */
+const eventX = (e: GestureResponderEvent) => e.nativeEvent.pageX;
 
 export function RoomTimeline({
   rooms,
@@ -115,7 +110,6 @@ export function RoomTimeline({
   const isLive = cursor === null && day === todayKey() && now >= DAY_START && now < DAY_END;
   const at = cursor ?? clamp(now, DAY_START, DAY_END - 1);
   const cursorColor = isLive ? colors.live : colors.moved;
-  const [preview, setPreview] = useState<number | null>(null); // web hover only
 
   // Window-x of the timeline viewport and the grid's horizontal scroll offset,
   // used to convert a touch/pointer position into minutes.
@@ -134,8 +128,7 @@ export function RoomTimeline({
   // Horizontal scroll offset of the grid, mirrored onto the time header.
   const [scrollX] = useState(() => new Animated.Value(0));
   const onScroll = useMemo(
-    () =>
-      Animated.event([{ nativeEvent: { contentOffset: { x: scrollX } } }], { useNativeDriver: !IS_WEB }),
+    () => Animated.event([{ nativeEvent: { contentOffset: { x: scrollX } } }], { useNativeDriver: true }),
     [scrollX],
   );
   // Mirror the (natively driven) offset into JS for touch → minutes conversion.
@@ -187,14 +180,6 @@ export function RoomTimeline({
 
   if (rooms.length === 0) return <Text style={styles.empty}>{t('rooms.noMatch')}</Text>;
 
-  // Web: hover preview.
-  const hoverProps = IS_WEB
-    ? {
-        onPointerMove: (e: { nativeEvent: object }) => setPreview(minutesAt(eventX(e))),
-        onPointerLeave: () => setPreview(null),
-      }
-    : {};
-
   // Hours row: drag (any platform) to move the cursor.
   const dragProps = {
     onStartShouldSetResponder: () => true,
@@ -238,7 +223,6 @@ export function RoomTimeline({
             style={styles.headerClip}
             accessibilityLabel={t('rooms.dragCursor')}
             {...dragProps}
-            {...hoverProps}
           >
             <Animated.View
               pointerEvents="none"
@@ -251,7 +235,6 @@ export function RoomTimeline({
                   </Text>
                 </View>
               ))}
-              {preview !== null && cursorLine(preview, colors.preview, 'preview')}
               {/* Time pill on the cursor, acting as the drag handle. */}
               <View style={[styles.cursorPill, { left: toX(at) - 24, backgroundColor: cursorColor }]}>
                 <Text style={styles.cursorPillText} maxFontSizeMultiplier={1.1}>
@@ -317,10 +300,9 @@ export function RoomTimeline({
           bounces={false}
         >
           <Pressable
-            style={[{ width: gridW }, IS_WEB && styles.pointer]}
+            style={{ width: gridW }}
             onPress={(e) => onCursorChange(minutesAt(eventX(e)))}
             accessibilityLabel={t('rooms.placeCursor')}
-            {...hoverProps}
           >
             {/* Grid lines drawn once for the whole grid */}
             <View style={StyleSheet.absoluteFill} pointerEvents="none">
@@ -336,7 +318,6 @@ export function RoomTimeline({
                 ))}
               </View>
             ))}
-            {preview !== null && cursorLine(preview, colors.preview, 'preview')}
             {cursorLine(at, cursorColor, 'cursor')}
           </Pressable>
         </Animated.ScrollView>
@@ -381,7 +362,6 @@ const useStyles = makeStyles((c) => ({
   flexRow: { flexDirection: 'row', backgroundColor: c.bg },
   header: { backgroundColor: c.surfaceAlt, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: c.borderStrong },
   headerClip: { flex: 1, overflow: 'hidden' },
-  pointer: { cursor: 'pointer' },
   hourLabel: {
     position: 'absolute',
     top: 0,

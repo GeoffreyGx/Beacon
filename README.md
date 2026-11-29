@@ -48,7 +48,7 @@ By contributing, you agree that your work is licensed under the project's licens
 
 ## Development
 
-You need Node.js 22+, plus **Android Studio** and JDK 17 for Android, or **Xcode** and CocoaPods for iOS (macOS only).
+You need Node.js 24, plus **Android Studio** and JDK 17 for Android, or **Xcode** and CocoaPods for iOS (macOS only).
 
 ```sh
 git clone https://github.com/<you>/Beacon.git
@@ -61,13 +61,10 @@ The app uses native modules, so **Expo Go won't work**: `expo run` builds a deve
 Once it's installed, `npx expo start` is enough until you add a native dependency; then run
 `npx expo prebuild --clean` and rebuild.
 
-Before opening a pull request:
-
-```sh
-npx tsc --noEmit
-npx expo lint
-```
+Before opening a pull request, run `npm run check` (type check, lint, formatting and unit tests, like CI).
+Tests and the mock API (to try the app without a university account) are described in
+[`tests/README.md`](tests/README.md).
 
 ## License
 
-[PolyForm Noncommercial 1.0.0](LICENSE): free to use, modify and share for noncommercial purposes.
+[PolyForm Noncommercial 1.0.0](LICENSE.md): free to use, modify and share for noncommercial purposes.

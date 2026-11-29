@@ -51,10 +51,29 @@ function track(key: string) {
 
 /** Keys written before the index existed (installs that predate it). */
 const LEGACY_KEYS = [
-  'edt_token', 'cas_credentials', 'student_card', 'izly_credentials', 'izly_session', 'izly_balance',
-  'izly_counters', 'analytics_install_id', 'analytics_last_ping', 'analytics_pending_delete',
-  ...['favori_id', 'pinned_rooms', 'theme_mode', 'onboarding_done', 'bus_home_stop', 'bus_centre_stop',
-    'bus_campus_stop', 'bus_widget_stop', 'language', 'home_widgets', 'analytics'].map((k) => `pref_${k}`),
+  'edt_token',
+  'cas_credentials',
+  'student_card',
+  'izly_credentials',
+  'izly_session',
+  'izly_balance',
+  'izly_counters',
+  'analytics_install_id',
+  'analytics_last_ping',
+  'analytics_pending_delete',
+  ...[
+    'favori_id',
+    'pinned_rooms',
+    'theme_mode',
+    'onboarding_done',
+    'bus_home_stop',
+    'bus_centre_stop',
+    'bus_campus_stop',
+    'bus_widget_stop',
+    'language',
+    'home_widgets',
+    'analytics',
+  ].map((k) => `pref_${k}`),
 ];
 
 /** Deletes every keychain item the app ever wrote. Dev tool: in-memory state isn't reset (reload the app). */

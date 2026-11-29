@@ -227,6 +227,7 @@ export const fr = {
   'qr.validUntil': 'Valable jusqu’à {time}',
   'qr.new': 'Nouveau code',
   'qr.present': 'Présentez ce code à la caisse',
+  'qr.tapToClose': 'Touchez ici pour fermer',
   'izly.signingIn': 'Connexion à Izly…',
   'izly.credentialsMissing': 'Identifiants non récupérés sur la page Izly.',
   'izly.refused': 'Izly a refusé vos identifiants, reconnectez-vous.',
@@ -248,12 +249,9 @@ export const fr = {
   'card.fetchError': 'Impossible de récupérer la carte : {error}',
   'card.showBarcode': 'Afficher le code-barres',
   'card.updated': 'Mise à jour le {date} · disponible hors connexion',
-  'card.signInEnt': 'Se connecter à l’ENT',
   'card.fetching': 'Récupération de la carte…',
-  'card.a11y': 'Carte étudiant de {name}, numéro {number}',
   'card.closeBarcode': 'Fermer le code-barres',
   'card.tapToClose': 'Touchez l’écran pour fermer',
-  'card.photoUnavailable': 'Photo indisponible : le serveur de photos de l’université ne répond pas. Actualisez la carte plus tard pour la récupérer.',
 
   // Login
   'login.webTitle': 'Identifiants ENT Avignon',
@@ -274,7 +272,8 @@ export const fr = {
   'settings.debugLangHint': 'Force la langue de l’app au lieu de celle du système (jusqu’au redémarrage).',
   'settings.wipeData': 'Effacer toutes les données',
   'settings.wipeHint': 'Supprime tout sur cet appareil et sur le serveur Beacon, puis relance l’accueil de première ouverture.',
-  'settings.wipeConfirm': 'Comptes, réglages, caches et statistiques seront supprimés de cet appareil et du serveur. C’est irréversible.',
+  'settings.wipeConfirm':
+    'Comptes, réglages, caches et statistiques seront supprimés de cet appareil et du serveur. C’est irréversible.',
   'settings.wipeAction': 'Tout effacer',
   'settings.wipePending': 'Serveur Beacon injoignable : la suppression des statistiques sera réessayée au prochain lancement.',
   'settings.languageSystem': 'Système',
@@ -306,17 +305,22 @@ export const fr = {
   'onboarding.featureRooms': 'Les salles libres en temps réel',
   'onboarding.featureBus': 'Les prochains bus et l’affluence du resto U',
   'onboarding.featureIzly': 'Votre solde Izly et le paiement par QR code',
-  'onboarding.privacy': 'Beacon ne collecte jamais vos identifiants : vous les saisissez sur la page officielle de l’université, puis ils restent dans le trousseau de cet appareil. Tout reste sur votre téléphone : Beacon n’a aucun serveur et ne partage rien.',
-  'onboarding.privacyAnalytics': 'Beacon ne collecte jamais vos identifiants : vous les saisissez sur la page officielle de l’université, puis ils restent dans le trousseau de cet appareil. Vos données restent sur votre téléphone : seules des statistiques anonymes (version de l’app et du système) sont envoyées, désactivables dans les Réglages. Beacon télécharge aussi ses annonces depuis son serveur, sans rien envoyer vous concernant.',
+  'onboarding.privacy':
+    'Beacon ne collecte jamais vos identifiants : vous les saisissez sur la page officielle de l’université, puis ils restent dans le trousseau de cet appareil. Tout reste sur votre téléphone : Beacon n’a aucun serveur et ne partage rien.',
+  'onboarding.privacyAnalytics':
+    'Beacon ne collecte jamais vos identifiants : vous les saisissez sur la page officielle de l’université, puis ils restent dans le trousseau de cet appareil. Vos données restent sur votre téléphone : seules des statistiques anonymes (version de l’app et du système) sont envoyées, désactivables dans les Réglages. Beacon télécharge aussi ses annonces depuis son serveur, sans rien envoyer vous concernant.',
   'onboarding.izlyTitle': 'Izly',
-  'onboarding.izlyBody': 'Connectez votre compte Izly pour voir votre solde et vos opérations, et payer au resto U par QR code. C’est facultatif : vous pourrez aussi le faire plus tard dans les réglages.',
-  'onboarding.izlyPrivacy': 'Votre identifiant et votre code Izly ne sont envoyés qu’à Izly et restent dans le trousseau de cet appareil. Beacon ne les collecte jamais.',
+  'onboarding.izlyBody':
+    'Connectez votre compte Izly pour voir votre solde et vos opérations, et payer au resto U par QR code. C’est facultatif : vous pourrez aussi le faire plus tard dans les réglages.',
+  'onboarding.izlyPrivacy':
+    'Votre identifiant et votre code Izly ne sont envoyés qu’à Izly et restent dans le trousseau de cet appareil. Beacon ne les collecte jamais.',
   'onboarding.continue': 'Continuer',
   'onboarding.skip': 'Passer',
   'onboarding.prefsTitle': 'Vos préférences',
   'onboarding.prefsBody': 'Réglez Beacon à votre goût. Tout reste modifiable dans les réglages.',
   'onboarding.locationTitle': 'Localisation',
-  'onboarding.locationBody': 'Utilisée uniquement quand vous touchez « Me localiser » dans le widget Bus, pour choisir l’arrêt le plus proche. Votre position n’est ni enregistrée ni envoyée.',
+  'onboarding.locationBody':
+    'Utilisée uniquement quand vous touchez « Me localiser » dans le widget Bus, pour choisir l’arrêt le plus proche. Votre position n’est ni enregistrée ni envoyée.',
   'onboarding.locationAllow': 'Autoriser la localisation',
   'onboarding.locationGranted': 'Localisation autorisée',
   'onboarding.locationDenied': 'Localisation refusée. Vous pouvez l’activer dans les réglages du téléphone.',
@@ -331,9 +335,11 @@ export const fr = {
   'settings.payLockHint': 'Face ID, Touch ID, empreinte ou code de l’appareil avant d’afficher le QR code de paiement.',
   'settings.privacy': 'Confidentialité',
   'settings.analytics': 'Statistiques anonymes',
-  'settings.analyticsHint': 'Une fois par jour, Beacon envoie un identifiant aléatoire, la version de l’app et celle du système, pour compter ses utilisateurs. Rien d’autre : ni compte, ni emploi du temps, ni position. Désactiver efface aussi ces données du serveur.',
+  'settings.analyticsHint':
+    'Une fois par jour, Beacon envoie un identifiant aléatoire, la version de l’app et celle du système, pour compter ses utilisateurs. Rien d’autre : ni compte, ni emploi du temps, ni position. Désactiver efface aussi ces données du serveur.',
   'update.title': 'Mise à jour disponible',
-  'update.message': 'Beacon {version} est disponible. Elle sera téléchargée depuis GitHub (environ {size} Mo), puis Android vous proposera de l’installer.',
+  'update.message':
+    'Beacon {version} est disponible. Elle sera téléchargée depuis GitHub (environ {size} Mo), puis Android vous proposera de l’installer.',
   'update.later': 'Plus tard',
   'alerts.dismiss': 'Fermer l’alerte',
   'alerts.unverified': 'Information non vérifiée, qui ne provient pas d’Avignon Université.',
