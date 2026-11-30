@@ -34,7 +34,7 @@ LIGHT = {
     "bg": "#ffffff",
     "pillar_l": ("#f9672b", "#fb782d"),  # horizontal gradients, left edge -> right edge of the face
     "pillar_r": ("#ff7d27", "#fe9320"),
-    "top": "#c2aea3", "glow": "#e4dad4",
+    "top": "#c9b3a6", "glow": "#f6a77c",  # warm orange light at the pillar's foot, like the dark icon
     "left": ("#dfcab9", "#a48876"),
     "right": ("#564e44", "#403222"),
     "grain": 2.5,

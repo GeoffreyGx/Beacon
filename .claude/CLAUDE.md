@@ -46,7 +46,9 @@ Never answer from memory.
 
 ## CI / releases
 
-`.github/workflows/android-release.yml` runs on every push to `main` (and manually): `npm ci` →
+`.github/workflows/android-release.yml` runs on every push to `main` (and manually): a `checks` job
+(`checks.yml`) next to the build; the `release` job needs both, so failing checks → the APK is still built
+(run artifact `apk`) but there's no release and no Discord post. Build: `npm ci` →
 `expo prebuild -p android --clean` → `./gradlew assembleRelease` (arm64-v8a + armeabi-v7a) → signed with
 the release keystore from repo secrets → GitHub release with `Beacon-<tag>.apk`.
 
@@ -58,7 +60,8 @@ the release keystore from repo secrets → GitHub release with `Beacon-<tag>.apk
 - Beacon server URL: repo variable `BEACON_API_URL` → `EXPO_PUBLIC_BEACON_API_URL` at bundle time
   (unset → no statistics, and the onboarding says Beacon has no server).
 - `.github/workflows/checks.yml` runs `npm run typecheck`, `lint`, `format:check` and `npm test` on every
-  push to `dev` / `main` and on pull requests to `dev`. Pushes to `dev` don't build anything.
+  push to `dev` and on pull requests to `dev`; on `main` the release workflow calls it (`workflow_call`).
+  Pushes to `dev` don't build anything.
 - **Android auto-update** (`src/lib/appUpdate.ts`): once a day the app reads GitHub's latest release
   (`api.github.com/repos/GeoffreyGx/Beacon/releases/latest`), compares the `versionCode N` in the notes
   with its own, downloads the `.apk` asset, checks GitHub's SHA-256 digest and opens the Android installer

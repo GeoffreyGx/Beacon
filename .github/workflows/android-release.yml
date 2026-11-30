@@ -1,5 +1,8 @@
 # Builds a release APK on every push to main and publishes it as a GitHub release.
 #
+# - Jobs: `checks` (checks.yml: type check, lint, format, unit tests) and `build` run side by side; `release`
+#   needs both. If the checks fail, the APK is still built (kept as the run's `apk` artifact) but nothing is
+#   released, and discord-release.yml announces nothing, since this workflow fails.
 # - Tag: v<expo.version from app.json>. If that tag already exists (several merges without a
 #   version bump), the tag becomes v<version>-build.<run number>.
 # - Changelog: commit subjects since the previous release tag (whole history for the first one).
@@ -25,9 +28,14 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  checks:
+    uses: ./.github/workflows/checks.yml
+
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
     env:
       # Read by app.config.ts at prebuild AND when Gradle embeds the app config (expo-constants), so the
       # JS side sees the same versionCode (statistics, auto-update in src/lib/appUpdate.ts).
@@ -116,12 +124,32 @@ jobs:
           } > notes.md
           cat notes.md
 
+      - name: Keep the APK and notes for the release job
+        uses: actions/upload-artifact@v7
+        with:
+          name: apk
+          path: |
+            ${{ env.APK }}
+            notes.md
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    needs: [checks, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: apk
+
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.version.outputs.tag }}
+          TAG: ${{ needs.build.outputs.tag }}
         run: |
-          gh release create "$TAG" "$APK" \
+          gh release create "$TAG" "Beacon-$TAG.apk" \
+            --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "Beacon $TAG" \
             --notes-file notes.md

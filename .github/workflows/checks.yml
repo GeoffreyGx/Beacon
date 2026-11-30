@@ -1,21 +1,25 @@
-# Checks on every push to dev / main and on pull requests to dev: type checking (tsc), lint (ESLint via
+# Checks on every push to dev and on pull requests to dev: type checking (tsc), lint (ESLint via
 # `expo lint`, including the React Compiler rules; warnings fail too), formatting (Prettier) and the unit
 # tests (Jest). Run the same locally with `npm run check`; `npm run format` fixes formatting.
+# On main, android-release.yml runs this workflow (workflow_call) and only releases the APK if it
+# passes, so main isn't listed under push (it would run twice).
 name: Checks
 
 on:
   push:
-    branches: [dev, main]
+    branches: [dev]
   pull_request:
     branches: [dev]
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# Called from android-release.yml, github.ref is main: never cancel those runs (it would fail the release).
 concurrency:
   group: checks-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   checks:
