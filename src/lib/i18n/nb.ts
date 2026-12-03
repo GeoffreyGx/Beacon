@@ -5,6 +5,7 @@ export const nb: Record<TranslationKey, string> = {
   'nav.login': 'Logg inn',
   'nav.izlyLogin': 'Logg inn på Izly',
   'nav.card': 'Studentkort',
+  'nav.privacy': 'Personvernerklæring',
   'nav.settings': 'Innstillinger',
   'tabs.home': 'Hjem',
   'tabs.timetable': 'Timeplan',
@@ -280,6 +281,11 @@ export const nb: Record<TranslationKey, string> = {
     'Beacon samler aldri inn påloggingsopplysningene dine: du skriver dem på universitetets offisielle side, og så blir de værende i nøkkelringen på denne enheten. Alt blir på telefonen din: Beacon har ingen server og deler ingenting.',
   'onboarding.privacyAnalytics':
     'Beacon samler aldri inn påloggingsopplysningene dine: du skriver dem på universitetets offisielle side, og så blir de værende i nøkkelringen på denne enheten. Dataene dine blir på telefonen: bare anonym statistikk (app- og systemversjon) sendes, og du kan slå det av i Innstillinger. Beacon laster også ned kunngjøringene sine fra serveren, uten å sende noe om deg.',
+  'app.unofficial': 'Beacon er en uavhengig, uoffisiell app. Den er ikke tilknyttet Avignon Université, Crous eller Izly.',
+  'onboarding.demo': 'Prøv demoen uten konto',
+  'demo.bannerTitle': 'Demomodus',
+  'demo.bannerBody':
+    'Dataene som vises er fiktive: timeplan, rom, studentkort og Izly. Bussene og studentkantina er ekte. Avslutt demoen: Innstillinger → Avslutt demoen.',
   'onboarding.izlyTitle': 'Izly',
   'onboarding.izlyBody':
     'Koble til Izly-kontoen din for å se saldo og transaksjoner og betale i kantinen med QR-kode. Valgfritt: du kan også gjøre det senere i innstillingene.',
@@ -304,6 +310,10 @@ export const nb: Record<TranslationKey, string> = {
   'pay.authPrompt': 'Vis Izly-QR-koden for betaling',
   'settings.payLock': 'Bekreft før du betaler',
   'settings.payLockHint': 'Face ID, Touch ID, fingeravtrykk eller enhetens kode før QR-koden for betaling vises.',
+  'settings.about': 'Om Beacon',
+  'privacy.loadFailed': 'Kunne ikke laste inn personvernerklæringen. Sjekk tilkoblingen og prøv igjen.',
+  'privacy.offlineCopy': 'Frakoblet: sist nedlastede versjon.',
+  'settings.exitDemo': 'Avslutt demoen',
   'settings.privacy': 'Personvern',
   'settings.analytics': 'Anonym statistikk',
   'settings.analyticsHint':

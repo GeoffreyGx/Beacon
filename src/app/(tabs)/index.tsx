@@ -9,6 +9,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '../../components/Icon';
 import { AlertStack } from '../../components/AlertStack';
+import { DemoBanner } from '../../components/DemoBanner';
 import { NowBar } from '../../components/NowBar';
 import { useDebug } from '../../lib/debugOverride';
 import { refreshAll } from '../../lib/refresh';
@@ -62,6 +63,7 @@ export default function HomeScreen() {
       >
         <View style={[styles.content, side]}>
           {DebugPanel && debugPanel && <DebugPanel />}
+          <DemoBanner />
           <AlertStack />
 
           <Pressable

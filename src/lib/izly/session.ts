@@ -13,6 +13,7 @@
 import { useEffect } from 'react';
 import { fetch } from 'expo/fetch';
 import type { Credentials } from '../credentials';
+import { DEMO_IZLY, isDemoIzly } from '../demo';
 import { absorbCookies, cookieHeader, inputValue, sameJar, type CookieJar } from '../http';
 import { apiUrl } from '../mockApi';
 import { getJson, removeItem, setJson } from '../storage';
@@ -87,6 +88,8 @@ const isLogonRedirect = (res: Response) =>
 
 /** Headless form login; returns the session cookies. */
 async function login({ username, password }: Credentials): Promise<CookieJar> {
+  // The demo account is never sent to Izly (izly/index.ts answers demo calls on the device).
+  if (isDemoIzly({ username, password })) throw new IzlyNotSignedInError();
   const page = await fetch(apiUrl(IZLY_LOGON_URL), { headers: { 'User-Agent': UA }, credentials: 'omit', redirect: 'manual' });
   let jar = absorbCookies({}, page);
   const token = inputValue(await page.text(), '__RequestVerificationToken');
@@ -121,6 +124,13 @@ async function login({ username, password }: Credentials): Promise<CookieJar> {
 export async function izlySignIn(creds: Credentials) {
   const jar = await login(creds);
   await Promise.all([setJson(CREDS_KEY, creds), saveJar(jar)]);
+  linkedStore.set({ linked: true });
+}
+
+/** Demo mode: "links" the fictional Izly account (demo/), without contacting Izly. */
+export async function linkDemoIzly() {
+  jarCache = null;
+  await Promise.all([setJson(CREDS_KEY, DEMO_IZLY), removeItem(COOKIE_KEY)]);
   linkedStore.set({ linked: true });
 }
 

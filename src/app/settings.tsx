@@ -1,5 +1,6 @@
 // "Réglages": theme and language, bus stops, Izly account, anonymous statistics (only in builds with a
-// Beacon server), updates (Android), university account. The "Développement" section only
+// Beacon server), updates (Android), university account, about (unofficial-app notice,
+// privacy policy). The "Développement" section only
 // exists in development builds (`__DEV__` is false and dropped in release).
 import { useState, type ReactNode } from 'react';
 import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
@@ -22,12 +23,14 @@ import { clearIzly, useIzlyLinked } from '../lib/izly';
 import { setPayLockEnabled, usePayLockEnabled } from '../lib/payLock';
 import { analyticsAvailable, setAnalyticsEnabled, useAnalyticsEnabled } from '../lib/analytics';
 import { debugShowUpdatePrompt, updatesSupported } from '../lib/appUpdate';
+import { privacyPolicyAvailable } from '../lib/legal';
+import { isDemoToken } from '../lib/demo';
 
 export default function SettingsScreen() {
   const styles = useStyles();
   const { colors } = useAppTheme();
   const insets = useSafeAreaInsets();
-  const { signOut } = useSession();
+  const { signOut, token } = useSession();
   const { panel, testAlerts } = useDebug();
   const forcedLang = useForcedLang();
   const izlyLinked = useIzlyLinked();
@@ -112,13 +115,28 @@ export default function SettingsScreen() {
       <Section title={t('settings.account')}>
         <OutlineButton
           icon="logout-box-r-line"
-          label={t('settings.signOut')}
+          label={isDemoToken(token) ? t('settings.exitDemo') : t('settings.signOut')}
           danger
           onPress={async () => {
             await signOut();
             router.dismissAll();
           }}
         />
+      </Section>
+
+      <Section title={t('settings.about')}>
+        <Text style={styles.hint}>{t('app.unofficial')}</Text>
+        {privacyPolicyAvailable && (
+          <Pressable
+            role="link"
+            style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+            onPress={() => router.push('/privacy')}
+          >
+            <Icon name="lock-line" size={18} color={colors.primary} />
+            <Text style={[styles.label, styles.flex1]}>{t('nav.privacy')}</Text>
+            <Icon name="arrow-right-s-line" size={20} color={colors.textMuted} />
+          </Pressable>
+        )}
       </Section>
 
       {__DEV__ && (

@@ -4,6 +4,7 @@ export const nl: Record<TranslationKey, string> = {
   'nav.login': 'Inloggen',
   'nav.izlyLogin': 'Inloggen bij Izly',
   'nav.card': 'Studentenkaart',
+  'nav.privacy': 'Privacybeleid',
   'nav.settings': 'Instellingen',
   'tabs.home': 'Start',
   'tabs.timetable': 'Rooster',
@@ -280,6 +281,12 @@ export const nl: Record<TranslationKey, string> = {
     'Beacon verzamelt nooit je inloggegevens: je typt ze op de officiële pagina van de universiteit en daarna blijven ze in de sleutelhanger van dit apparaat. Alles blijft op je telefoon: Beacon heeft geen server en deelt niets.',
   'onboarding.privacyAnalytics':
     'Beacon verzamelt nooit je inloggegevens: je typt ze op de officiële pagina van de universiteit en daarna blijven ze in de sleutelhanger van dit apparaat. Je gegevens blijven op je telefoon: alleen anonieme statistieken (app- en systeemversie) worden verstuurd, uit te zetten in Instellingen. Beacon downloadt ook zijn mededelingen van zijn server, zonder iets over jou te versturen.',
+  'app.unofficial':
+    'Beacon is een onafhankelijke, niet-officiële app en is niet verbonden aan Avignon Université, de Crous of Izly.',
+  'onboarding.demo': 'Probeer de demo, zonder account',
+  'demo.bannerTitle': 'Demomodus',
+  'demo.bannerBody':
+    'De getoonde gegevens zijn fictief: rooster, lokalen, studentenkaart en Izly. Bussen en de mensa zijn echt. Demo verlaten: Instellingen → Demo verlaten.',
   'onboarding.izlyTitle': 'Izly',
   'onboarding.izlyBody':
     'Koppel je Izly-account om je saldo en transacties te zien en in de mensa met een QR-code te betalen. Optioneel: je kunt dit ook later in de instellingen doen.',
@@ -305,6 +312,10 @@ export const nl: Record<TranslationKey, string> = {
   'settings.payLock': 'Bevestigen voor het betalen',
   'settings.payLockHint':
     'Face ID, Touch ID, vingerafdruk of toegangscode van het apparaat voordat de betaal-QR-code wordt getoond.',
+  'settings.about': 'Over Beacon',
+  'privacy.loadFailed': 'Het privacybeleid kon niet worden geladen. Controleer je verbinding en probeer het opnieuw.',
+  'privacy.offlineCopy': 'Offline: laatst gedownloade versie.',
+  'settings.exitDemo': 'Demo verlaten',
   'settings.privacy': 'Privacy',
   'settings.analytics': 'Anonieme statistieken',
   'settings.analyticsHint':

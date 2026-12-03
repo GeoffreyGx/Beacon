@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "仅当你轻点“定位”时，Beacon 才会使用你的位置来选择最近的公交站。位置信息不会被保存或发送。",
+    "NSFaceIDUsageDescription": "Beacon 使用面容 ID 确认是你本人后，才会显示你的 Izly 付款二维码。"
+  }
+}

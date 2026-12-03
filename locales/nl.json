@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Beacon gebruikt je locatie alleen wanneer je op ‘Mijn locatie’ tikt, om de dichtstbijzijnde bushalte te kiezen. Ze wordt nooit opgeslagen of verzonden.",
+    "NSFaceIDUsageDescription": "Beacon gebruikt Face ID om te bevestigen dat jij het bent voordat je Izly-betaal-QR-code wordt getoond."
+  }
+}

@@ -6,6 +6,7 @@ export const en: Record<TranslationKey, string> = {
   'nav.login': 'Sign in',
   'nav.izlyLogin': 'Izly sign-in',
   'nav.card': 'Student card',
+  'nav.privacy': 'Privacy policy',
   'nav.settings': 'Settings',
   'tabs.home': 'Home',
   'tabs.timetable': 'Timetable',
@@ -307,6 +308,11 @@ export const en: Record<TranslationKey, string> = {
     'Beacon never collects your credentials: you type them on the university’s official page, then they stay in this device’s keychain. Everything stays on your phone: Beacon has no server and shares nothing.',
   'onboarding.privacyAnalytics':
     'Beacon never collects your credentials: you type them on the university’s official page, then they stay in this device’s keychain. Your data stays on your phone: only anonymous statistics (app and system version) are sent, and you can turn them off in Settings. Beacon also downloads its announcements from its server, without sending anything about you.',
+  'app.unofficial': 'Beacon is an independent, unofficial app. It is not affiliated with Avignon Université, the Crous or Izly.',
+  'onboarding.demo': 'Try the demo, no account needed',
+  'demo.bannerTitle': 'Demo mode',
+  'demo.bannerBody':
+    'The data shown is fictional: timetable, rooms, student card and Izly. Buses and the university restaurant are real. To leave the demo: Settings → Leave the demo.',
   'onboarding.izlyTitle': 'Izly',
   'onboarding.izlyBody':
     'Connect your Izly account to see your balance and transactions, and pay at the cafeteria with a QR code. It’s optional: you can also do it later in Settings.',
@@ -331,6 +337,10 @@ export const en: Record<TranslationKey, string> = {
   'pay.authPrompt': 'Show the Izly payment QR code',
   'settings.payLock': 'Confirm before paying',
   'settings.payLockHint': 'Face ID, Touch ID, fingerprint or device passcode before showing the payment QR code.',
+  'settings.about': 'About',
+  'privacy.loadFailed': 'Couldn’t load the privacy policy. Check your connection and try again.',
+  'privacy.offlineCopy': 'Offline: last downloaded version.',
+  'settings.exitDemo': 'Leave the demo',
   'settings.privacy': 'Privacy',
   'settings.analytics': 'Anonymous statistics',
   'settings.analyticsHint':

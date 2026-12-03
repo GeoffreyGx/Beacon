@@ -2,7 +2,7 @@
   "expo": {
     "name": "Beacon",
     "slug": "Beacon",
-    "version": "1.1.4",
+    "version": "1.1.5",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -13,10 +13,36 @@
         "dark": "./assets/ios-dark.png",
         "tinted": "./assets/ios-tinted.png"
       },
-      "bundleIdentifier": "com.geoffreygx.beacon",
-      "buildNumber": "1",
+      "bundleIdentifier": "com.geoffreygx.beacon-au",
+      "buildNumber": "2",
       "config": {
         "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "CFBundleAllowMixedLocalizations": true
+      },
+      "privacyManifests": {
+        "NSPrivacyTracking": false,
+        "NSPrivacyCollectedDataTypes": [
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeDeviceID",
+            "NSPrivacyCollectedDataTypeLinked": false,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": ["NSPrivacyCollectedDataTypePurposeAnalytics"]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeProductInteraction",
+            "NSPrivacyCollectedDataTypeLinked": false,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": ["NSPrivacyCollectedDataTypePurposeAnalytics"]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeOtherDiagnosticData",
+            "NSPrivacyCollectedDataTypeLinked": false,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": ["NSPrivacyCollectedDataTypePurposeAnalytics"]
+          }
+        ]
       }
     },
     "android": {
@@ -41,7 +67,9 @@
         {
           "locationAlwaysAndWhenInUsePermission": false,
           "locationAlwaysPermission": false,
-          "locationWhenInUsePermission": "Beacon utilise votre position uniquement quand vous appuyez sur « Me localiser », pour choisir l’arrêt de bus le plus proche."
+          "locationWhenInUsePermission": "Beacon utilise votre position uniquement quand vous appuyez sur « Me localiser », pour choisir l’arrêt de bus le plus proche. Elle n’est ni enregistrée ni envoyée.",
+          "motionUsagePermission": false,
+          "locationFullAccuracyPermission": false
         }
       ],
       [
@@ -65,6 +93,25 @@
       "eas": {
         "projectId": "3c299c60-7d09-42b9-8cb0-362a0cfc11f0"
       }
+    },
+    "locales": {
+      "ar": "./locales/ar.json",
+      "de": "./locales/de.json",
+      "el": "./locales/el.json",
+      "en": "./locales/en.json",
+      "es": "./locales/es.json",
+      "fi": "./locales/fi.json",
+      "fr": "./locales/fr.json",
+      "it": "./locales/it.json",
+      "ja": "./locales/ja.json",
+      "ko": "./locales/ko.json",
+      "la": "./locales/la.json",
+      "nb": "./locales/nb.json",
+      "nl": "./locales/nl.json",
+      "pl": "./locales/pl.json",
+      "pt": "./locales/pt.json",
+      "sv": "./locales/sv.json",
+      "zh-Hans": "./locales/zh-Hans.json"
     }
   }
 }

@@ -2,6 +2,8 @@
 // read from mon-espace.izly.fr. See session.ts for the login and parse.ts for
 // the page formats. Last results are cached to show instantly / offline.
 import { File, Paths } from 'expo-file-system';
+import { demoImages, isDemoIzly } from '../demo';
+import { demoIzlyBalance, demoIzlyCounters, demoIzlyOperations } from '../demo/data';
 import { getJson, removeItem, setJson } from '../storage';
 import {
   formatCounter,
@@ -15,7 +17,7 @@ import {
   type OperationKind,
   type RawCounter,
 } from './parse';
-import { clearIzlySession, izlyPage, izlyRequest, renewSession } from './session';
+import { clearIzlySession, getIzlyCredentials, izlyPage, izlyRequest, renewSession } from './session';
 import { t } from '../i18n';
 
 export * from './parse';
@@ -27,8 +29,12 @@ export {
   IzlyInvalidCredentialsError,
   IzlyNotSignedInError,
   izlySignIn,
+  linkDemoIzly,
   useIzlyLinked,
 } from './session';
+
+/** Demo mode (demo/): the fictional account is answered on the device, never sent to Izly. */
+const demoIzly = async () => isDemoIzly(await getIzlyCredentials().catch(() => null));
 
 const BALANCE_KEY = 'izly_balance';
 const COUNTERS_KEY = 'izly_counters';
@@ -49,6 +55,7 @@ export async function clearIzly() {
 export const getCachedBalance = () => getJson<IzlyBalance>(BALANCE_KEY);
 
 export async function fetchIzlyBalance(): Promise<IzlyBalance> {
+  if (await demoIzly()) return demoIzlyBalance();
   const parsed = parseBalance(await izlyPage('/', (html) => parseBalance(html) != null));
   if (!parsed) throw new Error(t('izly.err.balance'));
   const balance = { ...parsed, fetchedAt: Date.now() };
@@ -75,6 +82,7 @@ export async function getCachedOperations(): Promise<IzlyOperation[] | null> {
 
 /** Top-ups, payments and bank transfers merged, newest first. */
 export async function fetchIzlyOperations(): Promise<IzlyOperation[]> {
+  if (await demoIzly()) return demoIzlyOperations();
   const lists = await Promise.all(
     (Object.keys(OPERATION_ENDPOINTS) as OperationKind[]).map(async (kind) =>
       parseOperations(await (await izlyRequest(OPERATION_ENDPOINTS[kind], { xhr: true })).text(), kind),
@@ -92,6 +100,7 @@ export async function fetchIzlyOperations(): Promise<IzlyOperation[]> {
 export const getCachedCounters = () => getJson<IzlyCounter[]>(COUNTERS_KEY);
 
 export async function fetchIzlyCounters(): Promise<IzlyCounter[]> {
+  if (await demoIzly()) return demoIzlyCounters();
   const raw = (await (await izlyRequest('/Home/GetCounters', { xhr: true })).json()) as RawCounter[];
   const counters = [...raw].sort((a, b) => a.Order - b.Order).map(formatCounter);
   await setJson(COUNTERS_KEY, counters);
@@ -101,7 +110,7 @@ export async function fetchIzlyCounters(): Promise<IzlyCounter[]> {
 // ---- Pay by QR code ---------------------------------------------------------
 
 export type IzlyQrCode = {
-  /** data: URI of the PNG */
+  /** data: URI of the PNG (a bundled "DEMO" image in demo mode) */
   uri: string;
   /** Epoch ms after which the code is refused, null if unknown */
   validUntil: number | null;
@@ -113,6 +122,8 @@ export type IzlyQrCode = {
  * `{ images: [<base64 png>], validityDate: "17/11/2026 00:09:00" }` (Paris time).
  */
 export async function createIzlyQrCode(): Promise<IzlyQrCode> {
+  // A "DEMO" image, not a payable code.
+  if (await demoIzly()) return { uri: demoImages.qr(), validUntil: Date.now() + 5 * 60_000 };
   const post = async () =>
     (
       await izlyRequest('/Home/CreateQrCodeImg', {

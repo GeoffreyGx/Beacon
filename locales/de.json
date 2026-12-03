@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Beacon verwendet deinen Standort nur, wenn du auf „Mich orten“ tippst, um die nächste Bushaltestelle zu finden. Er wird weder gespeichert noch gesendet.",
+    "NSFaceIDUsageDescription": "Beacon verwendet Face ID, um zu bestätigen, dass du es bist, bevor dein Izly-Zahlungs-QR-Code angezeigt wird."
+  }
+}

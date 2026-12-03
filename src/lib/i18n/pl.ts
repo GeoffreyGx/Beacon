@@ -5,6 +5,7 @@ export const pl: Record<TranslationKey, string> = {
   'nav.login': 'Logowanie',
   'nav.izlyLogin': 'Logowanie do Izly',
   'nav.card': 'Legitymacja studencka',
+  'nav.privacy': 'Polityka prywatności',
   'nav.settings': 'Ustawienia',
   'tabs.home': 'Start',
   'tabs.timetable': 'Plan zajęć',
@@ -282,6 +283,11 @@ export const pl: Record<TranslationKey, string> = {
     'Beacon nigdy nie zbiera Twoich danych logowania: wpisujesz je na oficjalnej stronie uczelni, a potem zostają w pęku kluczy tego urządzenia. Wszystko zostaje na telefonie: Beacon nie ma serwera i niczego nie udostępnia.',
   'onboarding.privacyAnalytics':
     'Beacon nigdy nie zbiera Twoich danych logowania: wpisujesz je na oficjalnej stronie uczelni, a potem zostają w pęku kluczy tego urządzenia. Twoje dane zostają na telefonie: wysyłane są tylko anonimowe statystyki (wersja aplikacji i systemu), które można wyłączyć w Ustawieniach. Beacon pobiera też ogłoszenia ze swojego serwera, nie wysyłając niczego o Tobie.',
+  'app.unofficial': 'Beacon to niezależna, nieoficjalna aplikacja. Nie jest powiązana z Avignon Université, Crous ani Izly.',
+  'onboarding.demo': 'Wypróbuj demo bez konta',
+  'demo.bannerTitle': 'Tryb demo',
+  'demo.bannerBody':
+    'Wyświetlane dane są fikcyjne: plan zajęć, sale, legitymacja studencka i Izly. Autobusy i stołówka są prawdziwe. Aby wyjść z demo: Ustawienia → Zakończ demo.',
   'onboarding.izlyTitle': 'Izly',
   'onboarding.izlyBody':
     'Połącz konto Izly, aby widzieć saldo i operacje oraz płacić w stołówce kodem QR. To opcjonalne: możesz to zrobić później w ustawieniach.',
@@ -306,6 +312,10 @@ export const pl: Record<TranslationKey, string> = {
   'pay.authPrompt': 'Pokaż kod QR płatności Izly',
   'settings.payLock': 'Potwierdź przed płatnością',
   'settings.payLockHint': 'Face ID, Touch ID, odcisk palca lub kod urządzenia przed pokazaniem kodu QR płatności.',
+  'settings.about': 'O aplikacji',
+  'privacy.loadFailed': 'Nie udało się wczytać polityki prywatności. Sprawdź połączenie i spróbuj ponownie.',
+  'privacy.offlineCopy': 'Offline: ostatnio pobrana wersja.',
+  'settings.exitDemo': 'Zakończ demo',
   'settings.privacy': 'Prywatność',
   'settings.analytics': 'Anonimowe statystyki',
   'settings.analyticsHint':

@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Beacon usa tu ubicación solo cuando tocas «Localizarme», para elegir la parada de autobús más cercana. Nunca se guarda ni se envía.",
+    "NSFaceIDUsageDescription": "Beacon usa Face ID para confirmar que eres tú antes de mostrar tu código QR de pago Izly."
+  }
+}

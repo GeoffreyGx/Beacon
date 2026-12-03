@@ -4,6 +4,7 @@ export const pt: Record<TranslationKey, string> = {
   'nav.login': 'Iniciar sessão',
   'nav.izlyLogin': 'Sessão Izly',
   'nav.card': 'Cartão de estudante',
+  'nav.privacy': 'Política de privacidade',
   'nav.settings': 'Definições',
   'tabs.home': 'Início',
   'tabs.timetable': 'Horário',
@@ -280,6 +281,12 @@ export const pt: Record<TranslationKey, string> = {
     'O Beacon nunca recolhe as tuas credenciais: introduzes-as na página oficial da universidade e depois ficam no porta-chaves deste dispositivo. Tudo fica no teu telemóvel: o Beacon não tem servidor e não partilha nada.',
   'onboarding.privacyAnalytics':
     'O Beacon nunca recolhe as tuas credenciais: introduzes-as na página oficial da universidade e depois ficam no porta-chaves deste dispositivo. Os teus dados ficam no telemóvel: só são enviadas estatísticas anónimas (versão da app e do sistema), que podes desativar nas Definições. O Beacon também descarrega os seus avisos do próprio servidor, sem enviar nada sobre ti.',
+  'app.unofficial':
+    'O Beacon é uma aplicação independente e não oficial. Não está afiliado à Avignon Université, ao Crous nem à Izly.',
+  'onboarding.demo': 'Experimentar a demo, sem conta',
+  'demo.bannerTitle': 'Modo demo',
+  'demo.bannerBody':
+    'Os dados apresentados são fictícios: horário, salas, cartão de estudante e Izly. Os autocarros e a cantina são reais. Para sair da demo: Definições → Sair da demo.',
   'onboarding.izlyTitle': 'Izly',
   'onboarding.izlyBody':
     'Liga a tua conta Izly para veres o saldo e as operações e pagares na cantina com código QR. É opcional: também podes fazê-lo mais tarde nas definições.',
@@ -305,6 +312,10 @@ export const pt: Record<TranslationKey, string> = {
   'settings.payLock': 'Confirmar antes de pagar',
   'settings.payLockHint':
     'Face ID, Touch ID, impressão digital ou código do dispositivo antes de mostrar o código QR de pagamento.',
+  'settings.about': 'Sobre',
+  'privacy.loadFailed': 'Não foi possível carregar a política de privacidade. Verifique a ligação e tente novamente.',
+  'privacy.offlineCopy': 'Sem ligação: última versão transferida.',
+  'settings.exitDemo': 'Sair da demo',
   'settings.privacy': 'Privacidade',
   'settings.analytics': 'Estatísticas anónimas',
   'settings.analyticsHint':

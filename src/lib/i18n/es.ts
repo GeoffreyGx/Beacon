@@ -4,6 +4,7 @@ export const es: Record<TranslationKey, string> = {
   'nav.login': 'Iniciar sesión',
   'nav.izlyLogin': 'Inicio de sesión Izly',
   'nav.card': 'Carné de estudiante',
+  'nav.privacy': 'Política de privacidad',
   'nav.settings': 'Ajustes',
   'tabs.home': 'Inicio',
   'tabs.timetable': 'Horario',
@@ -280,6 +281,12 @@ export const es: Record<TranslationKey, string> = {
     'Beacon nunca recoge tus credenciales: las escribes en la página oficial de la universidad y luego se quedan en el llavero de este dispositivo. Todo se queda en tu teléfono: Beacon no tiene servidor y no comparte nada.',
   'onboarding.privacyAnalytics':
     'Beacon nunca recoge tus credenciales: las escribes en la página oficial de la universidad y luego se quedan en el llavero de este dispositivo. Tus datos se quedan en tu teléfono: solo se envían estadísticas anónimas (versión de la app y del sistema), que puedes desactivar en Ajustes. Beacon también descarga sus avisos desde su servidor, sin enviar nada sobre ti.',
+  'app.unofficial':
+    'Beacon es una aplicación independiente y no oficial. No está afiliada a Avignon Université, al Crous ni a Izly.',
+  'onboarding.demo': 'Probar la demo, sin cuenta',
+  'demo.bannerTitle': 'Modo demo',
+  'demo.bannerBody':
+    'Los datos mostrados son ficticios: horario, aulas, tarjeta de estudiante e Izly. Los autobuses y el comedor universitario son reales. Para salir de la demo: Ajustes → Salir de la demo.',
   'onboarding.izlyTitle': 'Izly',
   'onboarding.izlyBody':
     'Conecta tu cuenta Izly para ver tu saldo y tus operaciones, y pagar en el comedor con código QR. Es opcional: también puedes hacerlo más tarde en los ajustes.',
@@ -304,6 +311,10 @@ export const es: Record<TranslationKey, string> = {
   'pay.authPrompt': 'Mostrar el código QR de pago de Izly',
   'settings.payLock': 'Confirmar antes de pagar',
   'settings.payLockHint': 'Face ID, Touch ID, huella o código del dispositivo antes de mostrar el código QR de pago.',
+  'settings.about': 'Acerca de',
+  'privacy.loadFailed': 'No se pudo cargar la política de privacidad. Comprueba tu conexión e inténtalo de nuevo.',
+  'privacy.offlineCopy': 'Sin conexión: última versión descargada.',
+  'settings.exitDemo': 'Salir de la demo',
   'settings.privacy': 'Privacidad',
   'settings.analytics': 'Estadísticas anónimas',
   'settings.analyticsHint':

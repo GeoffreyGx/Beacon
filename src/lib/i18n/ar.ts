@@ -5,6 +5,7 @@ export const ar: Record<TranslationKey, string> = {
   'nav.login': 'تسجيل الدخول',
   'nav.izlyLogin': 'تسجيل الدخول إلى Izly',
   'nav.card': 'بطاقة الطالب',
+  'nav.privacy': 'سياسة الخصوصية',
   'nav.settings': 'الإعدادات',
   'tabs.home': 'الرئيسية',
   'tabs.timetable': 'جدولي',
@@ -279,6 +280,11 @@ export const ar: Record<TranslationKey, string> = {
     'لا يجمع Beacon بيانات دخولك أبدًا: تكتبها في صفحة الجامعة الرسمية، ثم تبقى في سلسلة مفاتيح هذا الجهاز. كل شيء يبقى على هاتفك: ليس لـ Beacon أي خادم ولا يشارك أي شيء.',
   'onboarding.privacyAnalytics':
     'لا يجمع Beacon بيانات دخولك أبدًا: تكتبها في صفحة الجامعة الرسمية، ثم تبقى في سلسلة مفاتيح هذا الجهاز. تبقى بياناتك على هاتفك: لا تُرسل سوى إحصاءات مجهولة الهوية (إصدار التطبيق والنظام)، ويمكنك إيقافها من الإعدادات. يقوم Beacon أيضًا بتنزيل إعلاناته من خادمه، دون إرسال أي شيء عنك.',
+  'app.unofficial': 'Beacon تطبيق مستقل وغير رسمي، ولا يتبع Avignon Université ولا Crous ولا Izly.',
+  'onboarding.demo': 'جرّب النسخة التجريبية دون حساب',
+  'demo.bannerTitle': 'الوضع التجريبي',
+  'demo.bannerBody':
+    'البيانات المعروضة وهمية: الجدول الدراسي والقاعات وبطاقة الطالب وIzly. الحافلات والمطعم الجامعي حقيقية. للخروج من الوضع التجريبي: الإعدادات ← الخروج من الوضع التجريبي.',
   'onboarding.izlyTitle': 'Izly',
   'onboarding.izlyBody':
     'اربط حساب Izly لرؤية رصيدك وعملياتك والدفع في المطعم الجامعي برمز QR. هذا اختياري: يمكنك فعله لاحقًا في الإعدادات.',
@@ -302,6 +308,10 @@ export const ar: Record<TranslationKey, string> = {
   'pay.authPrompt': 'عرض رمز QR للدفع عبر Izly',
   'settings.payLock': 'التأكيد قبل الدفع',
   'settings.payLockHint': 'Face ID أو Touch ID أو البصمة أو رمز الجهاز قبل عرض رمز QR للدفع.',
+  'settings.about': 'حول التطبيق',
+  'privacy.loadFailed': 'تعذّر تحميل سياسة الخصوصية. تحقّق من اتصالك وحاول مرة أخرى.',
+  'privacy.offlineCopy': 'غير متصل: آخر نسخة تم تنزيلها.',
+  'settings.exitDemo': 'الخروج من الوضع التجريبي',
   'settings.privacy': 'الخصوصية',
   'settings.analytics': 'إحصاءات مجهولة الهوية',
   'settings.analyticsHint':

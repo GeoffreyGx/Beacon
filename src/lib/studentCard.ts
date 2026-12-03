@@ -6,6 +6,7 @@
 import { File, Paths } from 'expo-file-system';
 import { InvalidCredentialsError } from './casLogin';
 import { getCredentials } from './credentials';
+import { demoImages, isDemo } from './demo';
 import { fetchMobileCard, fetchMobileCardWithTicket, type MobileCard } from './mobileCard';
 import { getJson, removeItem, setJson } from './storage';
 import { createStore } from './store';
@@ -150,6 +151,14 @@ function run(fetchCard: () => Promise<MobileCard | null>): Promise<void> {
  */
 export function refreshStudentCard(): Promise<void> {
   return run(async () => {
+    // Demo mode: the bundled "DEMO" card, nothing is fetched or saved.
+    if (await isDemo()) {
+      store.set({
+        card: { cardUri: demoImages.card(), barcodeUri: demoImages.barcode(), hasPatch: false, fetchedAt: Date.now() },
+        needsLogin: false,
+      });
+      return null;
+    }
     const creds = await getCredentials();
     if (creds) return fetchMobileCard(creds);
     store.set({ needsLogin: true });

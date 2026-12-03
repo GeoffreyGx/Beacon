@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Beacon locum tuum adhibet solum cum «Me inveni» tangis, ut stationem laophorii proximam eligat. Numquam servatur neque mittitur.",
+    "NSFaceIDUsageDescription": "Beacon Face ID adhibet ut te esse confirmet, priusquam codicem QR solutionis Izly ostendat."
+  }
+}

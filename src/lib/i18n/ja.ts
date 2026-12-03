@@ -4,6 +4,7 @@ export const ja: Record<TranslationKey, string> = {
   'nav.login': 'ログイン',
   'nav.izlyLogin': 'Izly にログイン',
   'nav.card': '学生証',
+  'nav.privacy': 'プライバシーポリシー',
   'nav.settings': '設定',
   'tabs.home': 'ホーム',
   'tabs.timetable': '時間割',
@@ -278,6 +279,11 @@ export const ja: Record<TranslationKey, string> = {
     'Beacon がログイン情報を収集することはありません。大学の公式ページで入力した情報は、このデバイスのキーチェーンに保存されます。すべてはあなたのスマートフォンの中だけ。Beacon にはサーバーがなく、何も共有しません。',
   'onboarding.privacyAnalytics':
     'Beacon がログイン情報を収集することはありません。大学の公式ページで入力した情報は、このデバイスのキーチェーンに保存されます。データはスマートフォンの中に残ります。送信されるのは匿名の統計（アプリとシステムのバージョン）だけで、設定でオフにできます。Beacon はサーバーからお知らせもダウンロードしますが、あなたに関する情報は何も送信しません。',
+  'app.unofficial': 'Beacon は独立した非公式アプリです。Avignon Université、Crous、Izly とは提携していません。',
+  'onboarding.demo': 'アカウントなしでデモを試す',
+  'demo.bannerTitle': 'デモモード',
+  'demo.bannerBody':
+    '表示されるデータは架空のものです（時間割、教室、学生証、Izly）。バスと学食の情報は実際のものです。デモを終了するには：設定 → デモを終了。',
   'onboarding.izlyTitle': 'Izly',
   'onboarding.izlyBody':
     'Izly アカウントを連携すると、残高と取引履歴の確認や、学食での QR コード決済ができます。任意です。あとから設定で連携することもできます。',
@@ -302,6 +308,10 @@ export const ja: Record<TranslationKey, string> = {
   'pay.authPrompt': 'Izly 支払い用 QR コードを表示',
   'settings.payLock': '支払い前に確認',
   'settings.payLockHint': '支払い用 QR コードを表示する前に Face ID、Touch ID、指紋、または端末のパスコードで確認します。',
+  'settings.about': 'このアプリについて',
+  'privacy.loadFailed': 'プライバシーポリシーを読み込めませんでした。接続を確認して、もう一度お試しください。',
+  'privacy.offlineCopy': 'オフライン：最後にダウンロードした版です。',
+  'settings.exitDemo': 'デモを終了',
   'settings.privacy': 'プライバシー',
   'settings.analytics': '匿名の統計',
   'settings.analyticsHint':

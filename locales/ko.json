@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Beacon은 ‘내 위치’를 탭할 때만 위치를 사용해 가장 가까운 버스 정류장을 선택합니다. 위치는 저장되거나 전송되지 않습니다.",
+    "NSFaceIDUsageDescription": "Beacon은 Izly 결제 QR 코드를 표시하기 전에 Face ID로 본인임을 확인합니다."
+  }
+}

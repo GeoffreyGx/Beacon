@@ -4,6 +4,7 @@ export const sv: Record<TranslationKey, string> = {
   'nav.login': 'Logga in',
   'nav.izlyLogin': 'Logga in på Izly',
   'nav.card': 'Studentkort',
+  'nav.privacy': 'Integritetspolicy',
   'nav.settings': 'Inställningar',
   'tabs.home': 'Hem',
   'tabs.timetable': 'Schema',
@@ -279,6 +280,11 @@ export const sv: Record<TranslationKey, string> = {
     'Beacon samlar aldrig in dina inloggningsuppgifter: du skriver dem på universitetets officiella sida, sedan stannar de i den här enhetens nyckelring. Allt stannar på din telefon: Beacon har ingen server och delar ingenting.',
   'onboarding.privacyAnalytics':
     'Beacon samlar aldrig in dina inloggningsuppgifter: du skriver dem på universitetets officiella sida, sedan stannar de i den här enhetens nyckelring. Dina data stannar på telefonen: bara anonym statistik (app- och systemversion) skickas, och du kan stänga av den i Inställningar. Beacon laddar också ned sina meddelanden från sin server, utan att skicka något om dig.',
+  'app.unofficial': 'Beacon är en oberoende, inofficiell app. Den är inte knuten till Avignon Université, Crous eller Izly.',
+  'onboarding.demo': 'Prova demon utan konto',
+  'demo.bannerTitle': 'Demoläge',
+  'demo.bannerBody':
+    'Uppgifterna som visas är påhittade: schema, salar, studentkort och Izly. Bussarna och studentrestaurangen är verkliga. Lämna demon: Inställningar → Lämna demon.',
   'onboarding.izlyTitle': 'Izly',
   'onboarding.izlyBody':
     'Anslut ditt Izly-konto för att se saldo och transaktioner och betala i restaurangen med QR-kod. Valfritt: du kan också göra det senare i inställningarna.',
@@ -303,6 +309,10 @@ export const sv: Record<TranslationKey, string> = {
   'pay.authPrompt': 'Visa Izlys QR-kod för betalning',
   'settings.payLock': 'Bekräfta innan du betalar',
   'settings.payLockHint': 'Face ID, Touch ID, fingeravtryck eller enhetens lösenkod innan QR-koden för betalning visas.',
+  'settings.about': 'Om Beacon',
+  'privacy.loadFailed': 'Det gick inte att läsa in integritetspolicyn. Kontrollera anslutningen och försök igen.',
+  'privacy.offlineCopy': 'Offline: senast hämtade version.',
+  'settings.exitDemo': 'Lämna demon',
   'settings.privacy': 'Integritet',
   'settings.analytics': 'Anonym statistik',
   'settings.analyticsHint':

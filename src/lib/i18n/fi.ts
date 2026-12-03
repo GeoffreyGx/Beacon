@@ -5,6 +5,7 @@ export const fi: Record<TranslationKey, string> = {
   'nav.login': 'Kirjautuminen',
   'nav.izlyLogin': 'Izly-kirjautuminen',
   'nav.card': 'Opiskelijakortti',
+  'nav.privacy': 'Tietosuojakäytäntö',
   'nav.settings': 'Asetukset',
   'tabs.home': 'Koti',
   'tabs.timetable': 'Lukujärjestys',
@@ -281,6 +282,12 @@ export const fi: Record<TranslationKey, string> = {
     'Beacon ei koskaan kerää tunnuksiasi: kirjoitat ne yliopiston viralliselle sivulle, minkä jälkeen ne pysyvät tämän laitteen avainnipussa. Kaikki pysyy puhelimessasi: Beaconilla ei ole palvelinta eikä se jaa mitään.',
   'onboarding.privacyAnalytics':
     'Beacon ei koskaan kerää tunnuksiasi: kirjoitat ne yliopiston viralliselle sivulle, minkä jälkeen ne pysyvät tämän laitteen avainnipussa. Tietosi pysyvät puhelimessasi: vain nimetöntä tilastotietoa (sovelluksen ja järjestelmän versio) lähetetään, ja sen voi poistaa käytöstä asetuksista. Beacon lataa myös tiedotteensa palvelimeltaan lähettämättä mitään sinusta.',
+  'app.unofficial':
+    'Beacon on itsenäinen, epävirallinen sovellus. Se ei liity Avignon Université -yliopistoon, Crousiin eikä Izlyyn.',
+  'onboarding.demo': 'Kokeile demoa ilman tiliä',
+  'demo.bannerTitle': 'Demotila',
+  'demo.bannerBody':
+    'Näytetyt tiedot ovat keksittyjä: lukujärjestys, salit, opiskelijakortti ja Izly. Bussit ja opiskelijaravintola ovat todellisia. Poistu demosta: Asetukset → Poistu demosta.',
   'onboarding.izlyTitle': 'Izly',
   'onboarding.izlyBody':
     'Yhdistä Izly-tilisi nähdäksesi saldon ja tapahtumat sekä maksaaksesi ravintolassa QR-koodilla. Valinnainen: voit tehdä sen myöhemmin asetuksissa.',
@@ -305,6 +312,10 @@ export const fi: Record<TranslationKey, string> = {
   'pay.authPrompt': 'Näytä Izly-maksun QR-koodi',
   'settings.payLock': 'Vahvista ennen maksamista',
   'settings.payLockHint': 'Face ID, Touch ID, sormenjälki tai laitteen pääsykoodi ennen maksun QR-koodin näyttämistä.',
+  'settings.about': 'Tietoja',
+  'privacy.loadFailed': 'Tietosuojakäytäntöä ei voitu ladata. Tarkista yhteys ja yritä uudelleen.',
+  'privacy.offlineCopy': 'Ei yhteyttä: viimeksi ladattu versio.',
+  'settings.exitDemo': 'Poistu demosta',
   'settings.privacy': 'Tietosuoja',
   'settings.analytics': 'Nimetön tilastointi',
   'settings.analyticsHint':

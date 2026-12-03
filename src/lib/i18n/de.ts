@@ -4,6 +4,7 @@ export const de: Record<TranslationKey, string> = {
   'nav.login': 'Anmelden',
   'nav.izlyLogin': 'Izly-Anmeldung',
   'nav.card': 'Studierendenausweis',
+  'nav.privacy': 'Datenschutzerklärung',
   'nav.settings': 'Einstellungen',
   'tabs.home': 'Start',
   'tabs.timetable': 'Stundenplan',
@@ -280,6 +281,12 @@ export const de: Record<TranslationKey, string> = {
     'Beacon sammelt niemals deine Zugangsdaten: Du gibst sie auf der offiziellen Seite der Universität ein, danach bleiben sie im Schlüsselbund dieses Geräts. Alles bleibt auf deinem Handy: Beacon hat keinen Server und teilt nichts.',
   'onboarding.privacyAnalytics':
     'Beacon sammelt niemals deine Zugangsdaten: Du gibst sie auf der offiziellen Seite der Universität ein, danach bleiben sie im Schlüsselbund dieses Geräts. Deine Daten bleiben auf deinem Handy: Nur anonyme Statistiken (App- und Systemversion) werden gesendet, abschaltbar in den Einstellungen. Beacon lädt außerdem seine Ankündigungen von seinem Server herunter, ohne etwas über dich zu senden.',
+  'app.unofficial':
+    'Beacon ist eine unabhängige, inoffizielle App. Sie steht in keiner Verbindung zur Avignon Université, zum Crous oder zu Izly.',
+  'onboarding.demo': 'Demo ohne Konto testen',
+  'demo.bannerTitle': 'Demomodus',
+  'demo.bannerBody':
+    'Die angezeigten Daten sind fiktiv: Stundenplan, Räume, Studierendenausweis und Izly. Busse und Mensa sind echt. Demo beenden: Einstellungen → Demo beenden.',
   'onboarding.izlyTitle': 'Izly',
   'onboarding.izlyBody':
     'Verbinde dein Izly-Konto, um Guthaben und Umsätze zu sehen und in der Mensa per QR-Code zu bezahlen. Optional: Du kannst das auch später in den Einstellungen tun.',
@@ -304,6 +311,10 @@ export const de: Record<TranslationKey, string> = {
   'pay.authPrompt': 'Izly-Zahlungs-QR-Code anzeigen',
   'settings.payLock': 'Vor dem Bezahlen bestätigen',
   'settings.payLockHint': 'Face ID, Touch ID, Fingerabdruck oder Gerätecode, bevor der Zahlungs-QR-Code angezeigt wird.',
+  'settings.about': 'Über Beacon',
+  'privacy.loadFailed': 'Die Datenschutzerklärung konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.',
+  'privacy.offlineCopy': 'Offline: zuletzt heruntergeladene Version.',
+  'settings.exitDemo': 'Demo beenden',
   'settings.privacy': 'Datenschutz',
   'settings.analytics': 'Anonyme Statistiken',
   'settings.analyticsHint':

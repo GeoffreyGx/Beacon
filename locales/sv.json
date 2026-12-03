@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Beacon använder din plats bara när du trycker på ”Hitta mig”, för att välja närmaste busshållplats. Den sparas aldrig och skickas aldrig.",
+    "NSFaceIDUsageDescription": "Beacon använder Face ID för att bekräfta att det är du innan din QR-kod för Izly-betalning visas."
+  }
+}

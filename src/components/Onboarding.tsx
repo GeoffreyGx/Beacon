@@ -1,6 +1,6 @@
 // First-launch onboarding, shown by the tabs layout instead of the app:
 //  1. "welcome" — what Beacon is, privacy, university login (required; shown
-//     again whenever the user is logged out);
+//     again whenever the user is logged out) or the demo mode (lib/demo, no account);
 //  2. "izly"    — optional Izly login;
 //  3. "prefs"   — appearance and language, home / Agroparc stops, location.
 // Steps 2–3 run once per device (lib/onboarding).
@@ -11,7 +11,8 @@ import * as Location from 'expo-location';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { analyticsAvailable } from '../lib/analytics';
 import { t } from '../lib/i18n';
-import { useIzlyLinked } from '../lib/izly';
+import { DEMO_TOKEN } from '../lib/demo';
+import { linkDemoIzly, useIzlyLinked } from '../lib/izly';
 import { completeOnboarding } from '../lib/onboarding';
 import { useSession } from '../lib/sessionContext';
 import { BRAND, makeStyles, useAppTheme } from '../lib/theme';
@@ -25,7 +26,7 @@ const STEPS = 3;
 
 /** The university login step (when logged out). */
 export function WelcomeStep() {
-  const { message } = useSession();
+  const { message, signIn } = useSession();
   const styles = useStyles();
   const { colors } = useAppTheme();
   return (
@@ -34,6 +35,17 @@ export function WelcomeStep() {
       footer={
         <>
           <PrimaryButton icon="login-box-line" label={t('onboarding.uniLogin')} onPress={() => router.push('/login')} />
+          <Pressable
+            onPress={async () => {
+              await linkDemoIzly();
+              await signIn(DEMO_TOKEN);
+            }}
+            accessibilityRole="button"
+            hitSlop={8}
+            style={styles.skip}
+          >
+            <Text style={styles.skipText}>{t('onboarding.demo')}</Text>
+          </Pressable>
           {__DEV__ && <MockApiControls />}
         </>
       }
@@ -46,6 +58,7 @@ export function WelcomeStep() {
       <Feature icon="bus-line" text={t('onboarding.featureBus')} />
       <Feature icon="wallet-3-line" text={t('onboarding.featureIzly')} />
       <Privacy text={analyticsAvailable ? t('onboarding.privacyAnalytics') : t('onboarding.privacy')} />
+      <Text style={styles.unofficial}>{t('app.unofficial')}</Text>
       {message && <Text style={styles.warning}>{message}</Text>}
     </Frame>
   );
@@ -250,6 +263,7 @@ const useStyles = makeStyles((c) => ({
   featureText: { flex: 1, fontSize: 15, color: c.text },
   privacy: { flexDirection: 'row', gap: 10, padding: 12, borderRadius: 12, backgroundColor: c.free },
   privacyText: { flex: 1, fontSize: 13, lineHeight: 18, color: c.freeText },
+  unofficial: { fontSize: 12, lineHeight: 17, color: c.textMuted, textAlign: 'center' },
   warning: { fontSize: 13, color: c.danger, textAlign: 'center' },
   done: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   doneText: { fontSize: 14, fontWeight: '600', color: c.freeText },

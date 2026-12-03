@@ -60,6 +60,7 @@ function ThemedStack() {
         <Stack.Screen name="izly-login" options={{ title: t('nav.izlyLogin') }} />
         <Stack.Screen name="card" options={{ title: t('nav.card') }} />
         <Stack.Screen name="settings" options={{ title: t('nav.settings') }} />
+        <Stack.Screen name="privacy" options={{ title: t('nav.privacy') }} />
       </Stack>
     </ThemeProvider>
   );

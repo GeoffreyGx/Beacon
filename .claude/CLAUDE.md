@@ -40,7 +40,10 @@ Never answer from memory.
 - **Privacy promises are user-facing text** (onboarding): credentials are typed on the official pages,
   stored in the device keychain and only sent to the official services; location is never stored or
   sent; the only thing sent to the Beacon server is the daily anonymous statistics ping (opt-out in
-  Réglages). Keep the text true if you change what the app sends.
+  Réglages). Keep the text true if you change what the app sends, and keep the iOS privacy manifest
+  (`ios.privacyManifests` in `app.json`), the App Store privacy labels and the hosted privacy policy in sync.
+- iOS permission texts: French in the plugin options in `app.json`, translations in `locales/<lang>.json`
+  (`ios` key, one file per iOS language). A new permission needs a text in every file.
 - Don't start or kill the dev server unless asked: the maintainer usually has one running.
 - **Never start `expo start` with `CI=1`**: it disables file watching and edits silently don't reload.
 
@@ -82,6 +85,14 @@ the release keystore from repo secrets → GitHub release with `Beacon-<tag>.apk
 First launch shows the onboarding (`src/components/Onboarding.tsx`): university login → optional Izly
 login → preferences.
 
+**Demo mode** (`src/lib/demo/`, for App Review and curious users): "Essayer la démo" in the onboarding signs in
+with `DEMO_TOKEN` and links the fictional Izly account `DEMO_IZLY`. The timetable client (`withDemo` in `edt.ts`),
+`izly/index.ts` and `studentCard.ts` then answer from `demo/data.ts` (same data as the mock API, computed relative
+to today) and `assets/demo/` images (`python3 assets/demo/generate.py`); nothing is sent to the university or
+Izly (`izly/session.ts` refuses the demo account). Buses, Crous, libraries and the Beacon server stay real. A home
+banner (`DemoBanner`) says so; Réglages → Quitter la démo signs out. A new university / Izly call → answer it in
+demo mode too.
+
 ## Code map
 
 ```
@@ -121,6 +132,9 @@ anonymous statistics and static content. The app finds it through `EXPO_PUBLIC_B
   (`style`: major / blockade / maintenance / normal / test, localized `title` / `content`, optional
   `startsAt` / `endsAt` / `dismissible` / `unverified` (grey "not from the university" note)), shown by `src/components/AlertStack.tsx` with the Android
   update banner. `test` alerts only show in dev builds (Réglages → Développement switch).
+- `src/lib/legal.ts`: privacy policy (`GET /v1/legal/privacy`, Markdown), cached in `Paths.document/legal/`,
+  shown by `src/app/privacy.tsx` (Réglages → À propos) with `src/components/Markdown.tsx` (subset parsed by
+  `src/lib/markdown.ts`: no HTML, links only http(s) / mailto). Apple requires the policy to be reachable in the app.
 - The server's `/v1` API is a contract with released apps: changes there must stay backward compatible.
 
 ## Conventions
@@ -178,3 +192,5 @@ rules that matter most:
 - `expo-location` adds "Always" permission strings by default; `app.json` disables them.
 - Bus timetable cache (`src/lib/bus.ts`): bump `CACHE_VERSION` whenever the cached shape changes.
 - Native Android builds need ~5–10 GB of free disk space.
+- Server URL per build type: `.env.local` (development) is overridden in release bundles by
+  `.env.production.local` (both gitignored; Expo reads `.env.production.local` first when `NODE_ENV=production`).

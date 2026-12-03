@@ -8,6 +8,7 @@ export const fr = {
   'nav.login': 'Connexion',
   'nav.izlyLogin': 'Connexion Izly',
   'nav.card': 'Carte étudiant',
+  'nav.privacy': 'Politique de confidentialité',
   'nav.settings': 'Réglages',
   'tabs.home': 'Accueil',
   'tabs.timetable': 'Mon EDT',
@@ -309,6 +310,12 @@ export const fr = {
     'Beacon ne collecte jamais vos identifiants : vous les saisissez sur la page officielle de l’université, puis ils restent dans le trousseau de cet appareil. Tout reste sur votre téléphone : Beacon n’a aucun serveur et ne partage rien.',
   'onboarding.privacyAnalytics':
     'Beacon ne collecte jamais vos identifiants : vous les saisissez sur la page officielle de l’université, puis ils restent dans le trousseau de cet appareil. Vos données restent sur votre téléphone : seules des statistiques anonymes (version de l’app et du système) sont envoyées, désactivables dans les Réglages. Beacon télécharge aussi ses annonces depuis son serveur, sans rien envoyer vous concernant.',
+  'app.unofficial':
+    'Beacon est une application indépendante et non officielle : elle n’est affiliée ni à Avignon Université, ni au Crous, ni à Izly.',
+  'onboarding.demo': 'Essayer la démo, sans compte',
+  'demo.bannerTitle': 'Mode démo',
+  'demo.bannerBody':
+    'Les données affichées sont fictives : emploi du temps, salles, carte étudiante et Izly. Les bus et le resto U sont réels. Pour quitter la démo : Réglages → Quitter la démo.',
   'onboarding.izlyTitle': 'Izly',
   'onboarding.izlyBody':
     'Connectez votre compte Izly pour voir votre solde et vos opérations, et payer au resto U par QR code. C’est facultatif : vous pourrez aussi le faire plus tard dans les réglages.',
@@ -333,6 +340,10 @@ export const fr = {
   'pay.authPrompt': 'Afficher le QR code de paiement Izly',
   'settings.payLock': 'Confirmer avant de payer',
   'settings.payLockHint': 'Face ID, Touch ID, empreinte ou code de l’appareil avant d’afficher le QR code de paiement.',
+  'settings.about': 'À propos',
+  'privacy.loadFailed': 'Impossible de charger la politique de confidentialité. Vérifiez votre connexion et réessayez.',
+  'privacy.offlineCopy': 'Hors ligne : dernière version téléchargée.',
+  'settings.exitDemo': 'Quitter la démo',
   'settings.privacy': 'Confidentialité',
   'settings.analytics': 'Statistiques anonymes',
   'settings.analyticsHint':

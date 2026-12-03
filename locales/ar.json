@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "يستخدم Beacon موقعك فقط عند الضغط على «حدّد موقعي»، لاختيار أقرب محطة حافلات. لا يُحفظ موقعك ولا يُرسل أبدًا.",
+    "NSFaceIDUsageDescription": "يستخدم Beacon بصمة الوجه (Face ID) للتأكد من هويتك قبل عرض رمز QR للدفع عبر Izly."
+  }
+}

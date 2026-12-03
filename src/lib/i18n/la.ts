@@ -6,6 +6,7 @@ export const la: Record<TranslationKey, string> = {
   'nav.login': 'Ingressus',
   'nav.izlyLogin': 'Ingressus in Izly',
   'nav.card': 'Tessera studiosi',
+  'nav.privacy': 'Ratio secreti servandi',
   'nav.settings': 'Optiones',
   'tabs.home': 'Domus',
   'tabs.timetable': 'Ordo lectionum',
@@ -281,6 +282,12 @@ export const la: Record<TranslationKey, string> = {
     'Beacon notas tuas numquam colligit: eas in pagina publica universitatis scribis, deinde in arcula clavium huius instrumenti manent. Omnia in telephono tuo manent: Beacon nullum ministratorem habet nec quicquam communicat.',
   'onboarding.privacyAnalytics':
     'Beacon notas tuas numquam colligit: eas in pagina publica universitatis scribis, deinde in arcula clavium huius instrumenti manent. Data tua in telephono tuo manent: tantum statistica anonyma (versio applicationis et systematis) mittuntur, quae in Optionibus exstingui possunt. Beacon etiam nuntia sua e servitore suo accipit, nihil de te mittens.',
+  'app.unofficial':
+    'Beacon applicatio sui iuris est, non officialis: neque cum Avignon Université neque cum Crous neque cum Izly coniuncta est.',
+  'onboarding.demo': 'Demonstrationem sine ratione experire',
+  'demo.bannerTitle': 'Modus demonstrationis',
+  'demo.bannerBody':
+    'Data ostensa ficta sunt: tabula horarum, conclavia, tessera studiosi et Izly. Laophoria et refectorium vera sunt. Ut exeas: Optiones → Demonstrationem relinque.',
   'onboarding.izlyTitle': 'Izly',
   'onboarding.izlyBody':
     'Rationem tuam Izly coniunge ut summam et negotia videas et in refectorio signo QR solvas. Non necesse est: postea quoque in optionibus facere potes.',
@@ -306,6 +313,10 @@ export const la: Record<TranslationKey, string> = {
   'settings.payLock': 'Ante solutionem confirma',
   'settings.payLockHint':
     'Face ID, Touch ID, vestigium digiti aut tessera instrumenti priusquam signum QR solutionis ostenditur.',
+  'settings.about': 'De applicatione',
+  'privacy.loadFailed': 'Ratio secreti servandi onerari non potuit. Conexionem inspice et iterum conare.',
+  'privacy.offlineCopy': 'Sine conexione: ultima versio deducta.',
+  'settings.exitDemo': 'Demonstrationem relinque',
   'settings.privacy': 'Secretum',
   'settings.analytics': 'Statistica anonyma',
   'settings.analyticsHint':

@@ -4,6 +4,7 @@ export const it: Record<TranslationKey, string> = {
   'nav.login': 'Accesso',
   'nav.izlyLogin': 'Accesso Izly',
   'nav.card': 'Tessera studente',
+  'nav.privacy': 'Informativa sulla privacy',
   'nav.settings': 'Impostazioni',
   'tabs.home': 'Home',
   'tabs.timetable': 'Orario',
@@ -280,6 +281,11 @@ export const it: Record<TranslationKey, string> = {
     'Beacon non raccoglie mai le tue credenziali: le inserisci nella pagina ufficiale dell’università, poi restano nel portachiavi di questo dispositivo. Tutto resta sul tuo telefono: Beacon non ha server e non condivide nulla.',
   'onboarding.privacyAnalytics':
     'Beacon non raccoglie mai le tue credenziali: le inserisci nella pagina ufficiale dell’università, poi restano nel portachiavi di questo dispositivo. I tuoi dati restano sul telefono: vengono inviate solo statistiche anonime (versione dell’app e del sistema), disattivabili nelle Impostazioni. Beacon scarica anche i suoi avvisi dal proprio server, senza inviare nulla su di te.',
+  'app.unofficial': 'Beacon è un’app indipendente e non ufficiale. Non è affiliata ad Avignon Université, al Crous né a Izly.',
+  'onboarding.demo': 'Prova la demo, senza account',
+  'demo.bannerTitle': 'Modalità demo',
+  'demo.bannerBody':
+    'I dati mostrati sono fittizi: orario, aule, tessera studente e Izly. Gli autobus e la mensa sono reali. Per uscire dalla demo: Impostazioni → Esci dalla demo.',
   'onboarding.izlyTitle': 'Izly',
   'onboarding.izlyBody':
     'Collega il tuo account Izly per vedere saldo e operazioni e pagare in mensa con codice QR. È facoltativo: puoi farlo anche più tardi nelle impostazioni.',
@@ -304,6 +310,10 @@ export const it: Record<TranslationKey, string> = {
   'pay.authPrompt': 'Mostra il codice QR di pagamento Izly',
   'settings.payLock': 'Conferma prima di pagare',
   'settings.payLockHint': 'Face ID, Touch ID, impronta o codice del dispositivo prima di mostrare il codice QR di pagamento.',
+  'settings.about': 'Informazioni',
+  'privacy.loadFailed': 'Impossibile caricare l’informativa sulla privacy. Controlla la connessione e riprova.',
+  'privacy.offlineCopy': 'Offline: ultima versione scaricata.',
+  'settings.exitDemo': 'Esci dalla demo',
   'settings.privacy': 'Privacy',
   'settings.analytics': 'Statistiche anonime',
   'settings.analyticsHint':

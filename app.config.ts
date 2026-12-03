@@ -13,7 +13,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     slug: config.slug ?? 'Beacon',
     ios: {
       ...config.ios,
-      ...(personal && { bundleIdentifier: `${config.ios?.bundleIdentifier ?? 'com.geoffreygx.beacon'}.dev` }),
+      ...(personal && { bundleIdentifier: `${config.ios?.bundleIdentifier ?? 'com.geoffreygx.beacon-au'}.dev` }),
     },
     android: {
       ...config.android,

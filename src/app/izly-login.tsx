@@ -4,13 +4,16 @@
 // (= Izly accepted the credentials) we block that load and sign in headlessly
 // with them (lib/izly.ts) so the app gets its own session; the credentials are
 // then kept in the Keychain to renew it.
-import { useRef, useState } from 'react';
+// In demo mode (lib/demo) it links the fictional account instead and never opens the Izly page.
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 import { router } from 'expo-router';
 import { PrimaryButton } from '../components/Buttons';
 import type { Credentials } from '../lib/credentials';
-import { IZLY_HOST, IZLY_LOGON_URL, IZLY_ORIGIN, izlySignIn } from '../lib/izly';
+import { isDemoToken } from '../lib/demo';
+import { IZLY_HOST, IZLY_LOGON_URL, IZLY_ORIGIN, izlySignIn, linkDemoIzly } from '../lib/izly';
+import { useSession } from '../lib/sessionContext';
 import { apiUrl, pageHost } from '../lib/mockApi';
 import { allowOnly, newMessageNonce, postScript, trustedMessage } from '../lib/webview';
 import { makeStyles, useAppTheme } from '../lib/theme';
@@ -84,7 +87,31 @@ function isHome(url: string) {
 
 type Status = 'form' | 'signing' | { error: string };
 
+const leave = () => {
+  if (router.canGoBack()) router.back();
+  else router.replace('/pay');
+};
+
 export default function IzlyLogin() {
+  const { token } = useSession();
+  // Demo mode: links the fictional account again, the Izly page is never opened.
+  return isDemoToken(token) ? <DemoIzlyLink /> : <IzlyLoginPage />;
+}
+
+function DemoIzlyLink() {
+  const styles = useStyles();
+  const { colors } = useAppTheme();
+  useEffect(() => {
+    linkDemoIzly().finally(leave);
+  }, []);
+  return (
+    <View style={[StyleSheet.absoluteFill, styles.center]}>
+      <ActivityIndicator color={colors.textMuted} />
+    </View>
+  );
+}
+
+function IzlyLoginPage() {
   const styles = useStyles();
   const { colors } = useAppTheme();
   const [status, setStatus] = useState<Status>('form');
@@ -109,8 +136,7 @@ export default function IzlyLogin() {
       setStatus({ error: e instanceof Error ? e.message : String(e) });
       return;
     }
-    if (router.canGoBack()) router.back();
-    else router.replace('/pay');
+    leave();
   };
 
   const onMessage = (e: WebViewMessageEvent) => {
