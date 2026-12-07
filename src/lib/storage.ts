@@ -6,15 +6,27 @@
 import * as SecureStore from 'expo-secure-store';
 
 const OPTIONS: SecureStore.SecureStoreOptions = { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY };
+/**
+ * Readable after the first unlock since boot (iOS), for the few items background tasks need while the
+ * phone is locked (the watched timetable's export link, see edtWatch.ts). Still never synced or restored elsewhere.
+ * Overwriting an item with this option changes its accessibility; reads don't depend on it.
+ */
+const BACKGROUND_OPTIONS: SecureStore.SecureStoreOptions = {
+  keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY,
+};
+export type StorageOptions = { background?: boolean };
+const options = (o?: StorageOptions) => (o?.background ? BACKGROUND_OPTIONS : OPTIONS);
 
-export const getItem = (key: string): Promise<string | null> => SecureStore.getItemAsync(key, OPTIONS).catch(() => null);
+export const getItem = (key: string, o?: StorageOptions): Promise<string | null> =>
+  SecureStore.getItemAsync(key, options(o)).catch(() => null);
 
-export const setItem = (key: string, value: string): Promise<void> =>
-  SecureStore.setItemAsync(key, value, OPTIONS)
+export const setItem = (key: string, value: string, o?: StorageOptions): Promise<void> =>
+  SecureStore.setItemAsync(key, value, options(o))
     .then(() => track(key))
     .catch(() => {});
 
-export const removeItem = (key: string): Promise<void> => SecureStore.deleteItemAsync(key, OPTIONS).catch(() => {});
+export const removeItem = (key: string, o?: StorageOptions): Promise<void> =>
+  SecureStore.deleteItemAsync(key, options(o)).catch(() => {});
 
 export async function getJson<T>(key: string): Promise<T | null> {
   const raw = await getItem(key);
@@ -80,7 +92,7 @@ const LEGACY_KEYS = [
 export async function wipeStorage() {
   await indexWrite;
   const keys = new Set([...(await readIndex()), ...LEGACY_KEYS]);
-  await Promise.all([...keys].map(removeItem));
+  await Promise.all([...keys].map((k) => removeItem(k)));
   await removeItem(INDEX_KEY);
   index = Promise.resolve(new Set());
 }

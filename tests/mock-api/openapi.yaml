@@ -358,6 +358,7 @@ paths:
                     code: null
                     memo: null
                     favori: ""
+                hashUrl: def50200mock000000000000000000000001
         "401":
           description: No token.
           content:
@@ -420,6 +421,7 @@ paths:
                     code: null
                     memo: null
                     favori: ""
+                hashUrl: def50200mock000000000000000000000002
         "401":
           description: No token.
           content:
@@ -489,6 +491,7 @@ paths:
                     code: null
                     memo: null
                     favori: ""
+                hashUrl: def50200mock000000000000000000000001
         "401":
           description: No token.
           content:
@@ -520,6 +523,382 @@ paths:
                 error: Unauthorized
         "404":
           description: Unknown favori.
+          content:
+            text/html:
+              schema:
+                type: string
+              example: <html><head><title>404 Not Found</title></head></html>
+  /edt-api/api/exportAgenda/tdoption/{hash}:
+    get:
+      tags:
+        - Timetable
+      summary: ICS export of a timetable
+      description: |-
+        No token: the key is the `hashUrl` of events_perso / events_favori. Used by the background check for timetable changes. Same classes as the JSON (local Paris times here, UTC in the real export), without the cancelled ones. Keys: `def50200mock000000000000000000000001`, `def50200mock000000000000000000000002`.
+
+        Stands for `GET https://edt-api.univ-avignon.fr/api/exportAgenda/tdoption/{hash}`.
+      operationId: get_edt_api_api_exportAgenda_tdoption_hash
+      security: []
+      parameters:
+        - name: hash
+          in: path
+          required: true
+          description: hashUrl of a timetable.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: L3 Informatique – Groupe 1 (mock)
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: |
+                BEGIN:VCALENDAR
+                VERSION:2.0
+                PRODID;LANGUAGE=fr:Copyright Index-Education - HYPERPLANNING (mock)
+                METHOD:PUBLISH
+                X-CALSTART:{{dateTimeShift date=(now) days=-60 format='yyyyMMdd'}}T000000Z
+                X-CALEND:{{dateTimeShift date=(now) days=120 format='yyyyMMdd'}}T000000Z
+                X-WR-CALNAME;LANGUAGE=fr:HYP - <L3 Informatique – Groupe 1 (mock)> - du … au …
+                BEGIN:VEVENT
+                CATEGORIES:HYPERPLANNING
+                UID:Cours-0-mock
+                DTSTART:{{dateTimeShift date=(now) days=(add -7 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T083000
+                DTEND:{{dateTimeShift date=(now) days=(add -7 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T100000
+                SUMMARY;LANGUAGE=fr:Matière : Algorithmique avancée
+                DESCRIPTION;LANGUAGE=fr:Matière : Algorithmique avancée\nEnseignant : Ada Lovelace\nPromotion : L3 INFORMATIQUE (mock)\nSalle : Amphi Ada Lovelace\nType : CM\n
+                END:VEVENT
+                BEGIN:VEVENT
+                CATEGORIES:HYPERPLANNING
+                UID:Cours-1-mock
+                DTSTART:{{dateTimeShift date=(now) days=(add -7 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T101500
+                DTEND:{{dateTimeShift date=(now) days=(add -7 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T121500
+                SUMMARY;LANGUAGE=fr:Matière : Bases de données
+                DESCRIPTION;LANGUAGE=fr:Matière : Bases de données\nEnseignant : Edgar Codd\nTD : G1\nPromotion : L3 INFORMATIQUE (mock)\nSalle : S2\nType : TD\n
+                END:VEVENT
+                BEGIN:VEVENT
+                CATEGORIES:HYPERPLANNING
+                UID:Cours-2-mock
+                DTSTART:{{dateTimeShift date=(now) days=(add -7 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T140000
+                DTEND:{{dateTimeShift date=(now) days=(add -7 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T160000
+                SUMMARY;LANGUAGE=fr:Matière : Programmation web
+                DESCRIPTION;LANGUAGE=fr:Matière : Programmation web\nEnseignant : Tim Berners-Lee\nTD : G1\nPromotion : L3 INFORMATIQUE (mock)\nSalle : Salle TP 1\nType : TP\n
+                END:VEVENT
+                BEGIN:VEVENT
+                CATEGORIES:HYPERPLANNING
+                UID:Cours-3-mock
+                DTSTART:{{dateTimeShift date=(now) days=(add -6 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T090000
+                DTEND:{{dateTimeShift date=(now) days=(add -6 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T120000
+                SUMMARY;LANGUAGE=fr:Matière : Systèmes et réseaux
+                DESCRIPTION;LANGUAGE=fr:Matière : Systèmes et réseaux\nEnseignant : Radia Perlman\nTD : G1\nPromotion : L3 INFORMATIQUE (mock)\nSalle : Salle TP 2\nType : TP\n
+                END:VEVENT
+                BEGIN:VEVENT
+                CATEGORIES:HYPERPLANNING
+                UID:Cours-4-mock
+                DTSTART:{{dateTimeShift date=(now) days=(add -6 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T121500
+                DTEND:{{dateTimeShift date=(now) days=(add -6 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T131500
+                SUMMARY;LANGUAGE=fr:Temps de déplacement
+                DESCRIPTION;LANGUAGE=fr:Temps de déplacement\n
+                END:VEVENT
+                BEGIN:VEVENT
+                CATEGORIES:HYPERPLANNING
+                UID:Cours-5-mock
+                DTSTART:{{dateTimeShift date=(now) days=(add -6 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T140000
+                DTEND:{{dateTimeShift date=(now) days=(add -6 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T160000
+                SUMMARY;LANGUAGE=fr:Matière : Droit du numérique
+                DESCRIPTION;LANGUAGE=fr:Matière : Droit du numérique\nEnseignant : Olympe de Gouges\nPromotion : L3 INFORMATIQUE (mock)\nSalle : Amphi AT03\nType : CM\n
+                END:VEVENT
+                BEGIN:VEVENT
+                CATEGORIES:HYPERPLANNING
+                UID:Cours-6-mock
+                DTSTART:{{dateTimeShift date=(now) days=(add -5 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T083000
+                DTEND:{{dateTimeShift date=(now) days=(add -5 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T103000
+                SUMMARY;LANGUAGE=fr:Matière : Algorithmique avancée
+                DESCRIPTION;LANGUAGE=fr:Matière : Algorithmique avancée\nEnseignant : Ada Lovelace\nPromotion : L3 INFORMATIQUE (mock)\nSalle : Amphi Ada Lovelace\nType : Evaluation\n
+                END:VEVENT
+                BEGIN:VEVENT
+                CATEGORIES:HYPERPLANNING
+                UID:Cours-7-mock
+                DTSTART:{{dateTimeShift date=(now) days=(add -4 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T101500
+                DTEND:{{dateTimeShift date=(now) days=(add -4 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T121500
+                SUMMARY;LANGUAGE=fr:Matière : Anglais
+                DESCRIPTION;LANGUAGE=fr:Matière : Anglais\nEnseignant : Jane Austen\nTD : G1\nPromotion : L3 INFORMATIQUE (mock)\nSalle : S1\nType : TD\n
+                END:VEVENT
+                BEGIN:VEVENT
+                CATEGORIES:HYPERPLANNING
+                UID:Cours-8-mock
+                DTSTART:{{dateTimeShift date=(now) days=(add -4 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T133000
+                DTEND:{{dateTimeShift date=(now) days=(add -4 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T153000
+                SUMMARY;LANGUAGE=fr:Matière : Génie logiciel
+                DESCRIPTION;LANGUAGE=fr:Matière : Génie logiciel\nEnseignant : Margaret Hamilton\nPromotion : L3 INFORMATIQUE (mock)\nSalle : Amphi Ada Lovelace\nType : CM\n
+                END:VEVENT
+                BEGIN:VEVENT
+                CATEGORIES:HYPERPLANNING
+                UID:Cours-9-mock
+                DTSTART:{{dateTimeShift date=(now) days=(add -3 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T083000
+                DTEND:{{dateTimeShift date=(now) days=(add -3 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T100000
+                SUMMARY;LANGUAGE=fr:Matière : Intelligence artificielle
+                DESCRIPTION;LANGUAGE=fr:Matière : Intelligence artificielle\nEnseignant : Alan Turing\nPromotion : L3 INFORMATIQUE (mock)\nSalle : Amphi Ada Lovelace\nType : CM\n
+                END:VEVENT
+                BEGIN:VEVENT
+                CATEGORIES:HYPERPLANNING
+                UID:Cours-10-mock
+                DTSTART:{{dateTimeShift date=(now) days=(add -3 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T101500
+                DTEND:{{dateTimeShift date=(now) days=(add -3 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T121500
+                SUMMARY;LANGUAGE=fr:Matière : Intelligence artificielle
+                DESCRIPTION;LANGUAGE=fr:Matière : Intelligence artificielle\nEnseignant : Alan Turing\nTD : G1\nPromotion : L3 INFORMATIQUE (mock)\nSalle : S2\nType : TD\n
+                END:VEVENT
+                BEGIN:VEVENT
+                CATEGORIES:HYPERPLANNING
+                UID:Cours-11-mock
+                DTSTART:{{dateTimeShift date=(now) days=(add 0 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T083000
+                DTEND:{{dateTimeShift date=(now) days=(add 0 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T100000
+                SUMMARY;LANGUAGE=fr:Matière : Algorithmique avancée
+                DESCRIPTION;LANGUAGE=fr:Matière : Algorithmique avancée\nEnseignant : Ada Lovelace\nPromotion : L3 INFORMATIQUE (mock)\nSalle : Amphi Ada Lovelace\nType : CM\n
+                END:VEVENT
+                BEGIN:VEVENT
+                CATEGORIES:HYPERPLANNING
+                UID:Cours-12-mock
+                DTSTART:{{dateTimeShift date=(now) days=(add 0 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T101500
+                DTEND:{{dateTimeShift date=(now) days=(add 0 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T121500
+                SUMMARY;LANGUAGE=fr:Matière : Bases de données
+                DESCRIPTION;LANGUAGE=fr:Matière : Bases de données\nEnseignant : Edgar Codd\nTD : G1\nPromotion : L3 INFORMATIQUE (mock)\nSalle : S2\nType : TD\n
+                END:VEVENT
+                BEGIN:VEVENT
+                CATEGORIES:HYPERPLANNING
+                UID:Cours-13-mock
+                DTSTART:{{dateTimeShift date=(now) days=(add 0 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T140000
+                DTEND:{{dateTimeShift date=(now) days=(add 0 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T160000
+                SUMMARY;LANGUAGE=fr:Matière : Programmation web
+                DESCRIPTION;LANGUAGE=fr:Matière : Programmation web\nEnseignant : Tim Berners-Lee\nTD : G1\nPromotion : L3 INFORMATIQUE (mock)\nSalle : Salle TP 1\nType : TP\n
+                END:VEVENT
+                BEGIN:VEVENT
+                CATEGORIES:HYPERPLANNING
+                UID:Cours-14-mock
+                DTSTART:{{dateTimeShift date=(now) days=(add 1 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T090000
+                DTEND:{{dateTimeShift date=(now) days=(add 1 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T120000
+                SUMMARY;LANGUAGE=fr:Matière : Systèmes et réseaux
+                DESCRIPTION;LANGUAGE=fr:Matière : Systèmes et réseaux\nEnseignant : Radia Perlman\nTD : G1\nPromotion : L3 INFORMATIQUE (mock)\nSalle : Salle TP 2\nType : TP\n
+                END:VEVENT
+                BEGIN:VEVENT
+                CATEGORIES:HYPERPLANNING
+                UID:Cours-15-mock
+                DTSTART:{{dateTimeShift date=(now) days=(add 1 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T121500
+                DTEND:{{dateTimeShift date=(now) days=(add 1 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T131500
+                SUMMARY;LANGUAGE=fr:Temps de déplacement
+                DESCRIPTION;LANGUAGE=fr:Temps de déplacement\n
+                END:VEVENT
+                BEGIN:VEVENT
+                CATEGORIES:HYPERPLANNING
+                UID:Cours-16-mock
+                DTSTART:{{dateTimeShift date=(now) days=(add 1 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T140000
+                DTEND:{{dateTimeShift date=(now) days=(add 1 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T160000
+                SUMMARY;LANGUAGE=fr:Matière : Droit du numérique
+                DESCRIPTION;LANGUAGE=fr:Matière : Droit du numérique\nEnseignant : Olympe de Gouges\nPromotion : L3 INFORMATIQUE (mock)\nSalle : Amphi AT03\nType : CM\n
+                END:VEVENT
+                BEGIN:VEVENT
+                CATEGORIES:HYPERPLANNING
+                UID:Cours-17-mock
+                DTSTART:{{dateTimeShift date=(now) days=(add 2 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T083000
+                DTEND:{{dateTimeShift date=(now) days=(add 2 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T103000
+                SUMMARY;LANGUAGE=fr:Matière : Algorithmique avancée
+                DESCRIPTION;LANGUAGE=fr:Matière : Algorithmique avancée\nEnseignant : Ada Lovelace\nPromotion : L3 INFORMATIQUE (mock)\nSalle : Amphi Ada Lovelace\nType : Evaluation\n
+                END:VEVENT
+                BEGIN:VEVENT
+                CATEGORIES:HYPERPLANNING
+                UID:Cours-18-mock
+                DTSTART:{{dateTimeShift date=(now) days=(add 3 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T101500
+                DTEND:{{dateTimeShift date=(now) days=(add 3 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T121500
+                SUMMARY;LANGUAGE=fr:Matière : Anglais
+                DESCRIPTION;LANGUAGE=fr:Matière : Anglais\nEnseignant : Jane Austen\nTD : G1\nPromotion : L3 INFORMATIQUE (mock)\nSalle : S1\nType : TD\n
+                END:VEVENT
+                BEGIN:VEVENT
+                CATEGORIES:HYPERPLANNING
+                UID:Cours-19-mock
+                DTSTART:{{dateTimeShift date=(now) days=(add 3 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T133000
+                DTEND:{{dateTimeShift date=(now) days=(add 3 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T153000
+                SUMMARY;LANGUAGE=fr:Matière : Génie logiciel
+                DESCRIPTION;LANGUAGE=fr:Matière : Génie logiciel\nEnseignant : Margaret Hamilton\nPromotion : L3 INFORMATIQUE (mock)\nSalle : Amphi Ada Lovelace\nType : CM\n
+                END:VEVENT
+                BEGIN:VEVENT
+                CATEGORIES:HYPERPLANNING
+                UID:Cours-20-mock
+                DTSTART:{{dateTimeShift date=(now) days=(add 4 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T083000
+                DTEND:{{dateTimeShift date=(now) days=(add 4 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T100000
+                SUMMARY;LANGUAGE=fr:Matière : Intelligence artificielle
+                DESCRIPTION;LANGUAGE=fr:Matière : Intelligence artificielle\nEnseignant : Alan Turing\nPromotion : L3 INFORMATIQUE (mock)\nSalle : Amphi Ada Lovelace\nType : CM\n
+                END:VEVENT
+                BEGIN:VEVENT
+                CATEGORIES:HYPERPLANNING
+                UID:Cours-21-mock
+                DTSTART:{{dateTimeShift date=(now) days=(add 4 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T101500
+                DTEND:{{dateTimeShift date=(now) days=(add 4 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T121500
+                SUMMARY;LANGUAGE=fr:Matière : Intelligence artificielle
+                DESCRIPTION;LANGUAGE=fr:Matière : Intelligence artificielle\nEnseignant : Alan Turing\nTD : G1\nPromotion : L3 INFORMATIQUE (mock)\nSalle : S2\nType : TD\n
+                END:VEVENT
+                BEGIN:VEVENT
+                CATEGORIES:HYPERPLANNING
+                UID:Cours-22-mock
+                DTSTART:{{dateTimeShift date=(now) days=(add 7 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T083000
+                DTEND:{{dateTimeShift date=(now) days=(add 7 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T100000
+                SUMMARY;LANGUAGE=fr:Matière : Algorithmique avancée
+                DESCRIPTION;LANGUAGE=fr:Matière : Algorithmique avancée\nEnseignant : Ada Lovelace\nPromotion : L3 INFORMATIQUE (mock)\nSalle : Amphi Ada Lovelace\nType : CM\n
+                END:VEVENT
+                BEGIN:VEVENT
+                CATEGORIES:HYPERPLANNING
+                UID:Cours-23-mock
+                DTSTART:{{dateTimeShift date=(now) days=(add 7 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T101500
+                DTEND:{{dateTimeShift date=(now) days=(add 7 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T121500
+                SUMMARY;LANGUAGE=fr:Matière : Bases de données
+                DESCRIPTION;LANGUAGE=fr:Matière : Bases de données\nEnseignant : Edgar Codd\nTD : G1\nPromotion : L3 INFORMATIQUE (mock)\nSalle : S2\nType : TD\n
+                END:VEVENT
+                BEGIN:VEVENT
+                CATEGORIES:HYPERPLANNING
+                UID:Cours-24-mock
+                DTSTART:{{dateTimeShift date=(now) days=(add 7 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T140000
+                DTEND:{{dateTimeShift date=(now) days=(add 7 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T160000
+                SUMMARY;LANGUAGE=fr:Matière : Programmation web
+                DESCRIPTION;LANGUAGE=fr:Matière : Programmation web\nEnseignant : Tim Berners-Lee\nTD : G1\nPromotion : L3 INFORMATIQUE (mock)\nSalle : Salle TP 1\nType : TP\n
+                END:VEVENT
+                BEGIN:VEVENT
+                CATEGORIES:HYPERPLANNING
+                UID:Cours-25-mock
+                DTSTART:{{dateTimeShift date=(now) days=(add 8 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T090000
+                DTEND:{{dateTimeShift date=(now) days=(add 8 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T120000
+                SUMMARY;LANGUAGE=fr:Matière : Systèmes et réseaux
+                DESCRIPTION;LANGUAGE=fr:Matière : Systèmes et réseaux\nEnseignant : Radia Perlman\nTD : G1\nPromotion : L3 INFORMATIQUE (mock)\nSalle : Salle TP 2\nType : TP\n
+                END:VEVENT
+                BEGIN:VEVENT
+                CATEGORIES:HYPERPLANNING
+                UID:Cours-26-mock
+                DTSTART:{{dateTimeShift date=(now) days=(add 8 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T121500
+                DTEND:{{dateTimeShift date=(now) days=(add 8 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T131500
+                SUMMARY;LANGUAGE=fr:Temps de déplacement
+                DESCRIPTION;LANGUAGE=fr:Temps de déplacement\n
+                END:VEVENT
+                BEGIN:VEVENT
+                CATEGORIES:HYPERPLANNING
+                UID:Cours-27-mock
+                DTSTART:{{dateTimeShift date=(now) days=(add 8 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T140000
+                DTEND:{{dateTimeShift date=(now) days=(add 8 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T160000
+                SUMMARY;LANGUAGE=fr:Matière : Droit du numérique
+                DESCRIPTION;LANGUAGE=fr:Matière : Droit du numérique\nEnseignant : Olympe de Gouges\nPromotion : L3 INFORMATIQUE (mock)\nSalle : Amphi AT03\nType : CM\n
+                END:VEVENT
+                BEGIN:VEVENT
+                CATEGORIES:HYPERPLANNING
+                UID:Cours-28-mock
+                DTSTART:{{dateTimeShift date=(now) days=(add 9 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T083000
+                DTEND:{{dateTimeShift date=(now) days=(add 9 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T103000
+                SUMMARY;LANGUAGE=fr:Matière : Algorithmique avancée
+                DESCRIPTION;LANGUAGE=fr:Matière : Algorithmique avancée\nEnseignant : Ada Lovelace\nPromotion : L3 INFORMATIQUE (mock)\nSalle : Amphi Ada Lovelace\nType : Evaluation\n
+                END:VEVENT
+                BEGIN:VEVENT
+                CATEGORIES:HYPERPLANNING
+                UID:Cours-29-mock
+                DTSTART:{{dateTimeShift date=(now) days=(add 10 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T101500
+                DTEND:{{dateTimeShift date=(now) days=(add 10 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T121500
+                SUMMARY;LANGUAGE=fr:Matière : Anglais
+                DESCRIPTION;LANGUAGE=fr:Matière : Anglais\nEnseignant : Jane Austen\nTD : G1\nPromotion : L3 INFORMATIQUE (mock)\nSalle : S1\nType : TD\n
+                END:VEVENT
+                BEGIN:VEVENT
+                CATEGORIES:HYPERPLANNING
+                UID:Cours-30-mock
+                DTSTART:{{dateTimeShift date=(now) days=(add 11 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T083000
+                DTEND:{{dateTimeShift date=(now) days=(add 11 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T100000
+                SUMMARY;LANGUAGE=fr:Matière : Intelligence artificielle
+                DESCRIPTION;LANGUAGE=fr:Matière : Intelligence artificielle\nEnseignant : Alan Turing\nPromotion : L3 INFORMATIQUE (mock)\nSalle : Amphi Ada Lovelace\nType : CM\n
+                END:VEVENT
+                BEGIN:VEVENT
+                CATEGORIES:HYPERPLANNING
+                UID:Cours-31-mock
+                DTSTART:{{dateTimeShift date=(now) days=(add 11 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T101500
+                DTEND:{{dateTimeShift date=(now) days=(add 11 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T121500
+                SUMMARY;LANGUAGE=fr:Matière : Intelligence artificielle
+                DESCRIPTION;LANGUAGE=fr:Matière : Intelligence artificielle\nEnseignant : Alan Turing\nTD : G1\nPromotion : L3 INFORMATIQUE (mock)\nSalle : S2\nType : TD\n
+                END:VEVENT
+                BEGIN:VEVENT
+                CATEGORIES:HYPERPLANNING
+                UID:Cours-32-mock
+                DTSTART:{{dateTimeShift date=(now) days=(add 14 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T083000
+                DTEND:{{dateTimeShift date=(now) days=(add 14 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T100000
+                SUMMARY;LANGUAGE=fr:Matière : Algorithmique avancée
+                DESCRIPTION;LANGUAGE=fr:Matière : Algorithmique avancée\nEnseignant : Ada Lovelace\nPromotion : L3 INFORMATIQUE (mock)\nSalle : Amphi Ada Lovelace\nType : CM\n
+                END:VEVENT
+                BEGIN:VEVENT
+                CATEGORIES:HYPERPLANNING
+                UID:Cours-33-mock
+                DTSTART:{{dateTimeShift date=(now) days=(add 14 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T101500
+                DTEND:{{dateTimeShift date=(now) days=(add 14 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T121500
+                SUMMARY;LANGUAGE=fr:Matière : Bases de données
+                DESCRIPTION;LANGUAGE=fr:Matière : Bases de données\nEnseignant : Edgar Codd\nTD : G1\nPromotion : L3 INFORMATIQUE (mock)\nSalle : S2\nType : TD\n
+                END:VEVENT
+                BEGIN:VEVENT
+                CATEGORIES:HYPERPLANNING
+                UID:Cours-34-mock
+                DTSTART:{{dateTimeShift date=(now) days=(add 14 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T140000
+                DTEND:{{dateTimeShift date=(now) days=(add 14 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T160000
+                SUMMARY;LANGUAGE=fr:Matière : Programmation web
+                DESCRIPTION;LANGUAGE=fr:Matière : Programmation web\nEnseignant : Tim Berners-Lee\nTD : G1\nPromotion : L3 INFORMATIQUE (mock)\nSalle : Salle TP 1\nType : TP\n
+                END:VEVENT
+                BEGIN:VEVENT
+                CATEGORIES:HYPERPLANNING
+                UID:Cours-35-mock
+                DTSTART:{{dateTimeShift date=(now) days=(add 15 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T090000
+                DTEND:{{dateTimeShift date=(now) days=(add 15 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T120000
+                SUMMARY;LANGUAGE=fr:Matière : Systèmes et réseaux
+                DESCRIPTION;LANGUAGE=fr:Matière : Systèmes et réseaux\nEnseignant : Radia Perlman\nTD : G1\nPromotion : L3 INFORMATIQUE (mock)\nSalle : Salle TP 2\nType : TP\n
+                END:VEVENT
+                BEGIN:VEVENT
+                CATEGORIES:HYPERPLANNING
+                UID:Cours-36-mock
+                DTSTART:{{dateTimeShift date=(now) days=(add 15 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T121500
+                DTEND:{{dateTimeShift date=(now) days=(add 15 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T131500
+                SUMMARY;LANGUAGE=fr:Temps de déplacement
+                DESCRIPTION;LANGUAGE=fr:Temps de déplacement\n
+                END:VEVENT
+                BEGIN:VEVENT
+                CATEGORIES:HYPERPLANNING
+                UID:Cours-37-mock
+                DTSTART:{{dateTimeShift date=(now) days=(add 15 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T140000
+                DTEND:{{dateTimeShift date=(now) days=(add 15 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T160000
+                SUMMARY;LANGUAGE=fr:Matière : Droit du numérique
+                DESCRIPTION;LANGUAGE=fr:Matière : Droit du numérique\nEnseignant : Olympe de Gouges\nPromotion : L3 INFORMATIQUE (mock)\nSalle : Amphi AT03\nType : CM\n
+                END:VEVENT
+                BEGIN:VEVENT
+                CATEGORIES:HYPERPLANNING
+                UID:Cours-38-mock
+                DTSTART:{{dateTimeShift date=(now) days=(add 16 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T083000
+                DTEND:{{dateTimeShift date=(now) days=(add 16 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T103000
+                SUMMARY;LANGUAGE=fr:Matière : Algorithmique avancée
+                DESCRIPTION;LANGUAGE=fr:Matière : Algorithmique avancée\nEnseignant : Ada Lovelace\nPromotion : L3 INFORMATIQUE (mock)\nSalle : Amphi Ada Lovelace\nType : Evaluation\n
+                END:VEVENT
+                BEGIN:VEVENT
+                CATEGORIES:HYPERPLANNING
+                UID:Cours-39-mock
+                DTSTART:{{dateTimeShift date=(now) days=(add 18 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T083000
+                DTEND:{{dateTimeShift date=(now) days=(add 18 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T100000
+                SUMMARY;LANGUAGE=fr:Matière : Intelligence artificielle
+                DESCRIPTION;LANGUAGE=fr:Matière : Intelligence artificielle\nEnseignant : Alan Turing\nPromotion : L3 INFORMATIQUE (mock)\nSalle : Amphi Ada Lovelace\nType : CM\n
+                END:VEVENT
+                BEGIN:VEVENT
+                CATEGORIES:HYPERPLANNING
+                UID:Cours-40-mock
+                DTSTART:{{dateTimeShift date=(now) days=(add 18 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T101500
+                DTEND:{{dateTimeShift date=(now) days=(add 18 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}T121500
+                SUMMARY;LANGUAGE=fr:Matière : Intelligence artificielle
+                DESCRIPTION;LANGUAGE=fr:Matière : Intelligence artificielle\nEnseignant : Alan Turing\nTD : G1\nPromotion : L3 INFORMATIQUE (mock)\nSalle : S2\nType : TD\n
+                END:VEVENT
+                BEGIN:VEVENT
+                CATEGORIES:HYPERPLANNING
+                UID:Ferie-41-mock
+                DTSTART;VALUE=DATE:{{dateTimeShift date=(now) days=(add 17 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}
+                DTEND;VALUE=DATE:{{dateTimeShift date=(now) days=(add 18 (subtract 1 (dateFormat (now) 'i'))) format='yyyyMMdd'}}
+                SUMMARY;LANGUAGE=fr:Férié
+                END:VEVENT
+                END:VCALENDAR
+        "404":
+          description: Unknown or invalid key.
           content:
             text/html:
               schema:
@@ -1160,6 +1539,9 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/RoomEvent"
+        hashUrl:
+          type: string
+          description: Key of the ICS export (exportAgenda/tdoption/{hash}). Not in events_salle.
     CardResponse:
       type: object
       required:

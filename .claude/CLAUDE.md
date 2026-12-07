@@ -20,9 +20,10 @@ Never answer from memory.
   define navigators); keep components, hooks and utils outside it. Import `Link`, `router` and
   `useLocalSearchParams` from `expo-router`.
 - `ios/` and `android/` are generated (Continuous Native Generation, gitignored): never edit them by hand,
-  configure native behaviour in `app.json` / `app.config.ts` and config plugins.
+  configure native behaviour in `app.json` / `app.config.ts` and config plugins. Only exception: `ios/ci_scripts/`
+  (Xcode Cloud scripts, committed; see CI below).
 - Prefer Expo modules over third-party libraries, and check your available skills before adding a dependency.
-- Releases are built by GitHub Actions (see CI below), not EAS Build; `eas.json` exists for development builds
+- Releases are built by GitHub Actions (Android) and Xcode Cloud (iOS, see CI below), not EAS Build; `eas.json` exists for development builds
   (`npx eas-cli@latest build --profile development`).
 
 ## Working rules
@@ -39,8 +40,9 @@ Never answer from memory.
   maintainer before adding a new endpoint.
 - **Privacy promises are user-facing text** (onboarding): credentials are typed on the official pages,
   stored in the device keychain and only sent to the official services; location is never stored or
-  sent; the only thing sent to the Beacon server is the daily anonymous statistics ping (opt-out in
-  Réglages). Keep the text true if you change what the app sends, and keep the iOS privacy manifest
+  sent; the Beacon server only gets the daily anonymous statistics ping (opt-out in Réglages) and, when
+  the user turns on instant timetable notifications (consent dialog), the export link of the watched
+  timetable, a push token, the language and the notification texts. Keep the text true if you change what the app sends, and keep the iOS privacy manifest
   (`ios.privacyManifests` in `app.json`), the App Store privacy labels and the hosted privacy policy in sync.
 - iOS permission texts: French in the plugin options in `app.json`, translations in `locales/<lang>.json`
   (`ios` key, one file per iOS language). A new permission needs a text in every file.
@@ -60,8 +62,18 @@ the release keystore from repo secrets → GitHub release with `Beacon-<tag>.apk
 - Changelog = commit subjects since the previous `v*` tag → write clear, imperative commit subjects
   (`feat: …`, `fix: …`, `ci: …`).
 - Android `versionCode` = workflow run number (env `BEACON_VERSION_CODE`, read in `app.config.ts`).
+- Firebase (Android push): repo secret `GOOGLE_SERVICES_JSON` → `google-services.json` (gitignored) before prebuild;
+  `app.config.ts` sets `android.googleServicesFile` only when that file exists (local builds without it skip FCM).
 - Beacon server URL: repo variable `BEACON_API_URL` → `EXPO_PUBLIC_BEACON_API_URL` at bundle time
   (unset → no statistics, and the onboarding says Beacon has no server).
+- **iOS / TestFlight (Xcode Cloud)**: the workflow (set up in App Store Connect, not in the repo) archives
+  `ios/Beacon.xcworkspace` and ships to internal + external TestFlight whenever a tag `v*` appears, i.e. when the
+  `release` job above has passed (`-build.N` re-release tags too). `ios/ci_scripts/ci_post_clone.sh` installs Node 24 and
+  CocoaPods, writes `.env.production.local` from the workflow variable `EXPO_PUBLIC_BEACON_API_URL` (or
+  `BEACON_API_URL`; the build fails without it), runs `npm ci`, `expo prebuild -p ios` and `pod install`.
+  `ci_post_xcodebuild.sh` writes the TestFlight "What to Test" notes from the commit subjects since the previous
+  `v*` tag. Build number = Xcode Cloud's `CI_BUILD_NUMBER` (read in `app.config.ts`); team = `ios.appleTeamId`.
+  To skip a version on iOS, cancel its Xcode Cloud build.
 - `.github/workflows/checks.yml` runs `npm run typecheck`, `lint`, `format:check` and `npm test` on every
   push to `dev` and on pull requests to `dev`; on `main` the release workflow calls it (`workflow_call`).
   Pushes to `dev` don't build anything.
@@ -73,17 +85,18 @@ the release keystore from repo secrets → GitHub release with `Beacon-<tag>.apk
 
 ## Features
 
-| Tab / screen   | Route                      |                                                                                                                                                                                                          |
-| -------------- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Accueil        | `src/app/(tabs)/index.tsx` | Contextual "now bar" header (class in progress, next class, lunch, bus home…), alerts (server alerts + app update), student card button, editable widgets (Aujourd'hui, Resto U, Bus, Salles favorites). |
-| Mon EDT        | `(tabs)/perso.tsx`         | Timetable of the selected favourite: one day with swipe on phones, week grid on wide screens.                                                                                                            |
-| Salles         | `(tabs)/salles.tsx`        | Room availability grid (rooms × 30-min slots) with a draggable time cursor, search, campus filter, pinned rooms.                                                                                         |
-| Payer          | `(tabs)/pay.tsx`           | Izly balance, QR payment, history. Tab hidden unless an Izly account is linked.                                                                                                                          |
-| Carte étudiant | `src/app/card.tsx`         | Digital student card with barcode (cached offline).                                                                                                                                                      |
-| Réglages       | `src/app/settings.tsx`     | Theme, language, bus stops, Izly, logout; "Développement" section in dev builds only.                                                                                                                    |
+| Tab / screen   | Route                      |                                                                                                                                                                                                                                   |
+| -------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Accueil        | `src/app/(tabs)/index.tsx` | Contextual "now bar" header (class in progress, next class, lunch, bus home…), alerts (server alerts, unread timetable changes, app update), student card button, editable widgets (Aujourd'hui, Resto U, Bus, Salles favorites). |
+| Mon EDT        | `(tabs)/perso.tsx`         | Timetable of the selected favourite: one day with swipe on phones, week grid on wide screens; history button → `changes.tsx`.                                                                                                     |
+| Salles         | `(tabs)/salles.tsx`        | Room availability grid (rooms × 30-min slots) with a draggable time cursor, search, campus filter, pinned rooms.                                                                                                                  |
+| Payer          | `(tabs)/pay.tsx`           | Izly balance, QR payment, history. Tab hidden unless an Izly account is linked.                                                                                                                                                   |
+| Carte étudiant | `src/app/card.tsx`         | Digital student card with barcode (cached offline).                                                                                                                                                                               |
+| Réglages       | `src/app/settings.tsx`     | Theme, language, bus stops, timetable notifications, Izly, logout; "Développement" section in dev builds only.                                                                                                                    |
 
 First launch shows the onboarding (`src/components/Onboarding.tsx`): university login → optional Izly
-login → preferences.
+login → preferences (theme, language, bus stops, timetable change notifications, location). The timetable
+(`PersonalDataProvider`) already loads during these steps, so the notification choice there works like in Réglages.
 
 **Demo mode** (`src/lib/demo/`, for App Review and curious users): "Essayer la démo" in the onboarding signs in
 with `DEMO_TOKEN` and links the fictional Izly account `DEMO_IZLY`. The timetable client (`withDemo` in `edt.ts`),
@@ -92,6 +105,53 @@ to today) and `assets/demo/` images (`python3 assets/demo/generate.py`); nothing
 Izly (`izly/session.ts` refuses the demo account). Buses, Crous, libraries and the Beacon server stay real. A home
 banner (`DemoBanner`) says so; Réglages → Quitter la démo signs out. A new university / Izly call → answer it in
 demo mode too.
+
+## Timetable changes (history, alert, notifications)
+
+One **watched** timetable (Réglages → Notifications, pref `edt_watch`; unset = the one shown in Mon EDT) is compared
+over the next 4 weeks; what changes goes to a history shown by `src/app/changes.tsx` (home alert "your timetable has
+changed", Mon EDT's history button, notification taps).
+
+- `src/lib/ics.ts`: parser of the ICS export `edt-api/api/exportAgenda/tdoption/<hashUrl>` (no token; `hashUrl` comes
+  with every `events_perso` / `events_favori` response, a new one each time, the old ones keep working). Its
+  `DESCRIPTION` is the JSON `title`; cancelled classes are absent, holidays are all-day `Férié` events, validity in
+  `X-CALSTART` / `X-CALEND`. `toIcs` writes one (demo mode, tests).
+- `src/lib/edtDiff.ts`: `normalizeForWatch` (drops cancelled classes, travel slots, holidays) makes the JSON and the
+  ICS of one timetable identical, so a cancellation shows as "cancelled or removed". `diffEvents` (added / removed /
+  moved, `WATCH_DAYS` = 28, classes not started yet) + the texts.
+- `src/lib/edtWatch.ts`: the "notified" snapshot (`Paths.document/edt-snapshot.json`, normalized window, written by
+  every fetch so a change is reported once; bump `VERSION` when its shape changes), the export link (keychain
+  `edt_watch_link`, readable after first unlock; replaced only when it's for another timetable, refused, past
+  `X-CALEND` or 30 days old), the watched-timetable choice.
+- `src/lib/edtChanges.ts`: foreground loads of the watched timetable (`personalData.tsx`, which also fetches it when
+  it isn't the one shown) → diff with the snapshot → `src/lib/edtHistory.ts` (`Paths.document/edt-changes.json`, 50
+  entries / 90 days, unread = newer than the last opening of the screen).
+- `src/lib/edtBackground.ts`: notification mode `edt_notify_mode` (`off` | `periodic` | `instant`). Periodic =
+  `expo-background-task` task `beacon-edt-check`, every ≥ 120 min (the OS decides; iOS rarely, never after a
+  force-quit), one request to the ICS export (no token, no CAS login, works on a locked iPhone), diff, history,
+  local notification listing the changes (`notificationBody` in `edtDiff.ts`: one line per change with an emoji
+  ➕ / ❌ / 🔁 and the day, at most 5) (`expo-notifications`, Android channel `timetable`, icon
+  `assets/notification-icon.png` from the icon generator) opening `/changes`. Nothing sent to the Beacon server.
+  Dev tools in Réglages → Développement (simulate a change, run the check, trigger the OS task).
+- `src/lib/edtPush.ts`: instant mode = a subscription to the `notify` module of BeaconServer (`/v1/notify/subscriptions`:
+  POST, PUT with the changed fields or `{}` once a day as heartbeat, DELETE; `{id, secret}` in the keychain, deletions
+  retried until confirmed; a saved subscription is reused, e.g. after an iOS reinstall). Sends the export link, the
+  native push token (`getDevicePushTokenAsync`: APNs hex / FCM), `apnsEnv` (`sandbox` in dev builds, `production`
+  otherwise) + bundle ID, the language, the 4 notification texts already translated, the line templates of
+  detailed pushes (`details`: the `edtChanges.*` texts with an emoji and `{day}`, `edtNotif.more`, the Intl locale,
+  Latin / Ancient Greek day and month names) and the app version. Kept in
+  step on launch, back to the foreground, new push token and new link (`setLinkListener` in `edtChanges.ts`);
+  `status: 'refresh'` marks the link broken so the next foreground load replaces it. The server polls the export and
+  sends a push listing the changed classes, built like `notificationBody` from those templates (the server keeps
+  each class's subject, room and group encrypted for that; generic text if it lacks anything) (`type` `edt-change` /
+  `edt-refresh` at the APNs payload root / in FCM `data`): a tap
+  opens `/changes`, and an `edt-change` push (tapped or received in the foreground) runs
+  `checkTimetable({ notify: false })` so the history has the details. Not offered in demo mode, without a server, or when the server's `GET /v1/notify` doesn't list the platform
+  (`NOTIFY_ENABLED=0`, missing push keys, server older than 1.2.1): `usePushAvailable` asks once per launch.
+  Needs `enableRemoteNotifications` (expo-notifications plugin, `aps-environment` entitlement) and, on Android,
+  `google-services.json` (see CI). Dev builds show the push token in Réglages → Développement (tap to copy) for
+  Apple's Push Notifications Console. Changing what is sent means changing `settings.edtInstantConsent`,
+  `settings.edtNotifyHint.instant` and `onboarding.privacyPush` in every language, the privacy manifest and policy.
 
 ## Code map
 
@@ -117,13 +177,16 @@ app.json / app.config.ts config; BEACON_PERSONAL_BUILD=1 → iOS bundle id with 
 ## Beacon server
 
 `GeoffreyGx/BeaconServer` (usually checked out at `../BeaconServer`) hosts what the university can't:
-anonymous statistics and static content. The app finds it through `EXPO_PUBLIC_BEACON_API_URL`
+anonymous statistics, static content and timetable change pushes (`edtPush.ts` above). The app finds it through `EXPO_PUBLIC_BEACON_API_URL`
 (`.env.local`, see `.env.example`); unset → every server feature is off and nothing is sent.
 
 - `src/lib/beaconApi.ts`: base URL + `beaconRequest()` (timeout).
 - `src/lib/analytics.ts`: one ping a day (`POST /v1/analytics/ping`: random install ID, app
   version/build, platform, OS version); opt-out in Réglages → Confidentialité calls
-  `DELETE /v1/analytics/installs/:id`. Changing the payload means changing `onboarding.privacyAnalytics`
+  `DELETE /v1/analytics/installs/:id`. Kept within the CNIL's audience measurement exempt from consent:
+  nothing before the onboarding is finished, the ID is replaced every 13 months, and the server deletes
+  installs unused for 400 days or 25 months old; no other use, no third party. Breaking one of these means
+  asking for consent instead. Changing the payload means changing `onboarding.privacyAnalytics`
   and `settings.analyticsHint` in every language.
 - `src/lib/content.ts`: manifest + file cache (`/v1/content/manifest.json`), synced by `alerts.ts`.
   The onboarding privacy text says Beacon downloads announcements and sends nothing about the user:
@@ -191,6 +254,10 @@ rules that matter most:
 - iOS sticky ScrollView headers: RN replaces the sticky child's style, so wrap the header row in an extra `<View>`.
 - `expo-location` adds "Always" permission strings by default; `app.json` disables them.
 - Bus timetable cache (`src/lib/bus.ts`): bump `CACHE_VERSION` whenever the cached shape changes.
+- Background tasks don't run in the iOS simulator (no BGTaskScheduler): test the timetable check on a
+  device. `triggerTaskWorkerForTestingAsync` only works in dev builds.
 - Native Android builds need ~5–10 GB of free disk space.
+- `npx expo prebuild --clean` deletes the committed `ios/ci_scripts/` with the rest of `ios/`: restore it with
+  `git checkout -- ios/ci_scripts`.
 - Server URL per build type: `.env.local` (development) is overridden in release bundles by
   `.env.production.local` (both gitignored; Expo reads `.env.production.local` first when `NODE_ENV=production`).

@@ -303,13 +303,17 @@ export const fr = {
   'onboarding.welcomeTitle': 'Bienvenue sur Beacon',
   'onboarding.welcomeBody': 'Votre vie étudiante à Avignon Université, réunie dans une seule app.',
   'onboarding.featureTimetable': 'Votre emploi du temps, toujours à jour',
+  'onboarding.featureNotify': 'Une alerte quand votre emploi du temps change',
+  'onboarding.notifyTitle': 'Changements d’emploi du temps',
+  'onboarding.notifyBody':
+    'Beacon peut vous prévenir quand un cours des 4 prochaines semaines est ajouté, annulé ou déplacé. Désactivé par défaut, modifiable dans les réglages.',
   'onboarding.featureRooms': 'Les salles libres en temps réel',
   'onboarding.featureBus': 'Les prochains bus et l’affluence du resto U',
   'onboarding.featureIzly': 'Votre solde Izly et le paiement par QR code',
   'onboarding.privacy':
     'Beacon ne collecte jamais vos identifiants : vous les saisissez sur la page officielle de l’université, puis ils restent dans le trousseau de cet appareil. Tout reste sur votre téléphone : Beacon n’a aucun serveur et ne partage rien.',
   'onboarding.privacyAnalytics':
-    'Beacon ne collecte jamais vos identifiants : vous les saisissez sur la page officielle de l’université, puis ils restent dans le trousseau de cet appareil. Vos données restent sur votre téléphone : seules des statistiques anonymes (version de l’app et du système) sont envoyées, désactivables dans les Réglages. Beacon télécharge aussi ses annonces depuis son serveur, sans rien envoyer vous concernant.',
+    'Beacon ne collecte jamais vos identifiants : vous les saisissez sur la page officielle de l’université, puis ils restent dans le trousseau de cet appareil. Vos données restent sur votre téléphone : seules des statistiques d’utilisation (un identifiant aléatoire renouvelé tous les 13 mois, la version de l’app et du système) sont envoyées, désactivables dans les Réglages. Beacon télécharge aussi ses annonces depuis son serveur, sans rien envoyer vous concernant.',
   'app.unofficial':
     'Beacon est une application indépendante et non officielle : elle n’est affiliée ni à Avignon Université, ni au Crous, ni à Izly.',
   'onboarding.demo': 'Essayer la démo, sans compte',
@@ -345,9 +349,9 @@ export const fr = {
   'privacy.offlineCopy': 'Hors ligne : dernière version téléchargée.',
   'settings.exitDemo': 'Quitter la démo',
   'settings.privacy': 'Confidentialité',
-  'settings.analytics': 'Statistiques anonymes',
+  'settings.analytics': 'Statistiques d’utilisation',
   'settings.analyticsHint':
-    'Une fois par jour, Beacon envoie un identifiant aléatoire, la version de l’app et celle du système, pour compter ses utilisateurs. Rien d’autre : ni compte, ni emploi du temps, ni position. Désactiver efface aussi ces données du serveur.',
+    'Une fois par jour, Beacon envoie un identifiant aléatoire (renouvelé tous les 13 mois), la version de l’app et celle du système, pour compter ses utilisateurs. Rien d’autre : ni compte, ni emploi du temps, ni position. Désactiver efface aussi ces données du serveur.',
   'update.title': 'Mise à jour disponible',
   'update.message':
     'Beacon {version} est disponible. Elle sera téléchargée depuis GitHub (environ {size} Mo), puis Android vous proposera de l’installer.',
@@ -368,6 +372,67 @@ export const fr = {
   'settings.updateDownloading': 'Téléchargement… {percent} %',
   'settings.installUpdate': 'Installer la version {version}',
   'settings.checkUpdates': 'Rechercher une mise à jour',
+  // Timetable changes (home alert, notifications)
+  'edtChanges.title': 'Votre emploi du temps a changé',
+  'edtChanges.added': 'Nouveau : {subject}, {time}, {room}',
+  'edtChanges.cancelled': 'Annulé : {subject}, {time}',
+  'edtChanges.moved': '{subject} : {from} → {to}',
+  'edtChanges.count.moved_one': '{count} cours déplacé',
+  'edtChanges.count.moved_other': '{count} cours déplacés',
+  'edtChanges.count.cancelled_one': '{count} annulé',
+  'edtChanges.count.cancelled_other': '{count} annulés',
+  'edtChanges.count.added_one': '{count} ajouté',
+  'edtChanges.count.added_other': '{count} ajoutés',
+  'edtNotif.title': 'Emploi du temps modifié',
+  'edtNotif.channel': 'Changements d’emploi du temps',
+  'settings.notifications': 'Notifications',
+  'settings.edtNotify': 'Changements d’emploi du temps',
+  'edtChanges.removed': 'Annulé ou retiré : {subject}, {time}',
+  'edtChanges.count.removed_one': '{count} annulé ou retiré',
+  'edtChanges.count.removed_other': '{count} annulés ou retirés',
+  'edtChanges.open': 'Voir les changements',
+  'edtChanges.body': 'Des cours des 4 prochaines semaines ont été modifiés.',
+  'edtNotif.body': 'Touchez pour voir les changements.',
+  'edtNotif.more': '+{count} autres changements',
+  'nav.changes': 'Changements d’emploi du temps',
+  'changes.empty': 'Aucun changement récent',
+  'changes.emptyHint':
+    'Beacon compare l’emploi du temps surveillé à chaque chargement et note ici ce qui change dans les 4 prochaines semaines.',
+  'changes.clear': 'Tout effacer',
+  'changes.clearConfirm': 'Effacer tout l’historique des changements ?',
+  'changes.detectedToday': 'Aujourd’hui à {time}',
+  'changes.detected': '{day} à {time}',
+  'perso.changesUnread': 'Changements d’emploi du temps, nouveaux changements',
+  'settings.edtNotifyMode.off': 'Désactivées',
+  'settings.edtNotifyMode.periodic': 'Périodiques',
+  'settings.edtNotifyHint.off': 'Pas de notification : les changements s’affichent sur l’accueil quand vous ouvrez Beacon.',
+  'settings.edtNotifyHint.periodic':
+    'Environ toutes les deux heures, votre téléphone vérifie l’emploi du temps surveillé auprès de l’université et vous prévient s’il change dans les 4 prochaines semaines. Rien n’est envoyé au serveur Beacon.',
+  'settings.edtNotifyHint.periodicIos':
+    'De temps en temps (iOS choisit quand, jamais si l’app a été fermée de force), votre iPhone vérifie l’emploi du temps surveillé auprès de l’université et vous prévient s’il change dans les 4 prochaines semaines. Rien n’est envoyé au serveur Beacon.',
+  'settings.edtWatch': 'Emploi du temps surveillé',
+  'settings.edtWatchShown': 'Celui affiché dans {tab}',
+  'edtNotif.refreshTitle': 'Notifications d’emploi du temps en pause',
+  'edtNotif.refreshBody': 'Ouvrez Beacon pour continuer à être prévenu des changements d’emploi du temps.',
+  'settings.edtNotifyMode.instant': 'Instantanées',
+  'settings.edtNotifyHint.instant':
+    'Le serveur Beacon vérifie l’emploi du temps surveillé plusieurs fois par heure et vous prévient dès qu’il change dans les 4 prochaines semaines. Il reçoit pour cela son lien d’export et un jeton de notification de cet appareil. Les notifications listent les cours modifiés.',
+  'settings.edtInstantConsentTitle': 'Notifications instantanées',
+  'settings.edtInstantConsent':
+    'Pour vous prévenir, le serveur Beacon recevra le lien d’export de l’emploi du temps surveillé (il permet de lire cet emploi du temps, sans vos identifiants), un jeton de notification de cet appareil et la langue de l’app. Pour décrire les changements, il garde aussi la matière, la salle et le groupe des cours (chiffrés), et les notifications, qui listent les cours modifiés, passent par Apple ou Google. Tout est supprimé quand vous changez de mode ou vous déconnectez.',
+  'settings.edtInstantAccept': 'Activer',
+  'settings.edtInstantError.noLink': 'Ouvrez d’abord l’emploi du temps surveillé dans {tab}, puis réessayez.',
+  'settings.edtInstantError.device': 'Les notifications instantanées ne sont pas encore disponibles sur cet appareil.',
+  'settings.edtInstantError.unavailable':
+    'Les notifications instantanées sont indisponibles pour le moment. Réessayez plus tard.',
+  'settings.edtInstantError.timetable': 'Le serveur Beacon n’a pas pu lire cet emploi du temps. Réessayez plus tard.',
+  'settings.edtInstantError.later': 'Impossible de joindre le serveur Beacon. Réessayez plus tard.',
+  'onboarding.privacyPush':
+    'Si vous activez les notifications instantanées, le lien d’export de l’emploi du temps surveillé et un jeton de notification sont aussi envoyés au serveur Beacon, qui garde la matière, la salle et le groupe des cours (chiffrés) ; les notifications, qui listent les cours modifiés, passent par Apple ou Google.',
+  'settings.edtInstantError.invalid': 'Le serveur Beacon a refusé la demande. Mettez Beacon à jour, puis réessayez.',
+  'settings.edtNotifyDenied': 'Notifications refusées : autorisez-les pour Beacon dans les réglages du téléphone.',
+  'settings.edtNotifyRestricted':
+    'L’actualisation en arrière-plan est désactivée pour Beacon : activez-la dans les réglages du téléphone.',
 } as const;
 
 export type TranslationKey = keyof typeof fr;

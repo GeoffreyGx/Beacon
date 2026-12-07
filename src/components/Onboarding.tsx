@@ -2,7 +2,8 @@
 //  1. "welcome" — what Beacon is, privacy, university login (required; shown
 //     again whenever the user is logged out) or the demo mode (lib/demo, no account);
 //  2. "izly"    — optional Izly login;
-//  3. "prefs"   — appearance and language, home / Agroparc stops, location.
+//  3. "prefs"   — appearance and language, home / Agroparc stops, timetable change notifications (off by
+//                default; the same control as Réglages, with its consent dialog for instant mode), location.
 // Steps 2–3 run once per device (lib/onboarding).
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
@@ -17,6 +18,7 @@ import { completeOnboarding } from '../lib/onboarding';
 import { useSession } from '../lib/sessionContext';
 import { BRAND, makeStyles, useAppTheme } from '../lib/theme';
 import { BusSettings } from './BusSettings';
+import { EdtNotifySettings } from './EdtNotifySettings';
 import { PrimaryButton, ThemePicker } from './Buttons';
 import { Icon, type IconName } from './Icon';
 import { LanguagePicker } from './LanguagePicker';
@@ -54,10 +56,13 @@ export function WelcomeStep() {
       <Text style={styles.title}>{t('onboarding.welcomeTitle')}</Text>
       <Text style={styles.body}>{t('onboarding.welcomeBody')}</Text>
       <Feature icon="calendar-2-line" text={t('onboarding.featureTimetable')} />
+      <Feature icon="history-line" text={t('onboarding.featureNotify')} />
       <Feature icon="building-2-line" text={t('onboarding.featureRooms')} />
       <Feature icon="bus-line" text={t('onboarding.featureBus')} />
       <Feature icon="wallet-3-line" text={t('onboarding.featureIzly')} />
-      <Privacy text={analyticsAvailable ? t('onboarding.privacyAnalytics') : t('onboarding.privacy')} />
+      <Privacy
+        text={analyticsAvailable ? `${t('onboarding.privacyAnalytics')} ${t('onboarding.privacyPush')}` : t('onboarding.privacy')}
+      />
       <Text style={styles.unofficial}>{t('app.unofficial')}</Text>
       {message && <Text style={styles.warning}>{message}</Text>}
     </Frame>
@@ -149,6 +154,11 @@ function PrefsStep({ onBack }: { onBack: () => void }) {
 
       <Card>
         <BusSettings />
+      </Card>
+
+      <Card title={t('onboarding.notifyTitle')}>
+        <Text style={styles.hint}>{t('onboarding.notifyBody')}</Text>
+        <EdtNotifySettings />
       </Card>
 
       <Card title={t('onboarding.locationTitle')}>

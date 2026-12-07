@@ -7,6 +7,7 @@ here as geometry so every platform variant comes from the same source:
   android-icon-foreground.png  adaptive icon foreground (transparent, framed for the 72/108 dp mask)
   android-icon-background.png  adaptive icon background (white)
   android-icon-monochrome.png  Material You themed icon (alpha only, shades by opacity)
+  notification-icon.png        Android status bar icon for notifications (white + alpha, 96 px)
   favicon.png                  web
 Requires Pillow and numpy. Run from the project root:  python3 assets/icon-src/generate.py"""
 from pathlib import Path
@@ -169,4 +170,5 @@ save(render(TINTED).convert("L").convert("RGB"), "ios-tinted.png")
 save(render(LIGHT, zoom=ANDROID_ZOOM, transparent=True), "android-icon-foreground.png")
 save(Image.new("RGB", (SIZE, SIZE), LIGHT["bg"]), "android-icon-background.png")
 save(monochrome(ANDROID_ZOOM), "android-icon-monochrome.png")
+save(monochrome(ANDROID_ZOOM).resize((96, 96), Image.LANCZOS), "notification-icon.png")
 save(render(LIGHT, size=48), "favicon.png")

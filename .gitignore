@@ -35,8 +35,9 @@ yarn-error.*
 # typescript
 *.tsbuildinfo
 
-# generated native folders
-/ios
+# generated native folders (except the Xcode Cloud scripts, which must sit next to the project)
+/ios/*
+!/ios/ci_scripts/
 /android
 
 # private agent notes (reverse-engineering details, personal setup)
@@ -51,3 +52,7 @@ yarn-error.*
 
 # personal copies of the mock API (tests/mock-api/README.md)
 tests/mock-api/local*.mockoon.json
+
+# Firebase config (Android push): kept out of git, written by CI from a secret
+google-services.json
+GoogleService-Info.plist

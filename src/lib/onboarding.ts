@@ -19,6 +19,12 @@ function load() {
   return loaded;
 }
 
+/** Whether the onboarding was completed (read from the prefs if needed). */
+export async function isOnboardingDone(): Promise<boolean> {
+  await load();
+  return store.get().done === true;
+}
+
 export function completeOnboarding() {
   store.set({ done: true });
   setPref(PREF_KEY, '1').catch(() => {});

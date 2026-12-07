@@ -36,7 +36,8 @@ function load() {
       }
       throw new Error(`unexpected request ${path}`);
     });
-    return { ...(require('../analytics') as typeof import('../analytics')), server };
+    const onboarding = require('../onboarding') as typeof import('../onboarding');
+    return { ...(require('../analytics') as typeof import('../analytics')), server, onboarding };
   });
 }
 
@@ -64,6 +65,7 @@ beforeEach(() => {
   jest.useFakeTimers({ now: new Date('2026-11-28T09:00:00Z'), doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
   config.version = '1.1.2';
   config.ios.buildNumber = '7';
+  keychain.set('pref_onboarding_done', '1');
 });
 
 describe('daily ping', () => {
@@ -91,6 +93,40 @@ describe('daily ping', () => {
     await app.foreground();
     expect(mod.server.pings).toHaveLength(2);
     expect(mod.server.pings[1].id).toBe(mod.server.pings[0].id);
+  });
+
+  it('sends nothing before the onboarding is finished, then pings right after it', async () => {
+    keychain.delete('pref_onboarding_done');
+    const mod = load();
+    const app = await launch(mod);
+    await app.foreground();
+    expect(mod.server.pings).toHaveLength(0);
+    expect(keychain.has('analytics_install_id')).toBe(false);
+    mod.onboarding.completeOnboarding();
+    await flush(20);
+    expect(mod.server.pings).toHaveLength(1);
+  });
+
+  it('replaces the install ID after 13 months', async () => {
+    await launch(load());
+    const first = keychain.get('analytics_install_id');
+    setNow('2027-12-20T09:00:00Z'); // 12 months and 3 weeks later: same ID
+    let mod = load();
+    await launch(mod);
+    expect(mod.server.pings[0].id).toBe(first);
+    setNow('2027-12-28T09:00:00Z'); // 395 days
+    mod = load();
+    await launch(mod);
+    expect(mod.server.pings[0].id).not.toBe(first);
+    expect(keychain.get('analytics_install_id')).toBe(mod.server.pings[0].id);
+  });
+
+  it('an ID saved by an older version starts its 13 months on the next launch', async () => {
+    keychain.set('analytics_install_id', '11111111-1111-4111-8111-111111111111');
+    const mod = load();
+    await launch(mod);
+    expect(mod.server.pings[0].id).toBe('11111111-1111-4111-8111-111111111111');
+    expect(Number(keychain.get('analytics_install_id_at'))).toBe(Date.now());
   });
 
   it('keeps the same install ID across launches', async () => {

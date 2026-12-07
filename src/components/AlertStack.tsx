@@ -1,14 +1,17 @@
-// Top of the home screen: the server alerts (`src/lib/alerts.ts`) and the app update banner, sorted
-// most important first: major, blockade, maintenance, app update, normal, test. Several of them are
+// Top of the home screen: the server alerts (`src/lib/alerts.ts`), the unread timetable changes
+// (`TimetableChangesBanner`) and the app update banner, sorted most important first: major,
+// blockade, maintenance, timetable changes, app update, normal, test. Several of them are
 // stacked: the first one is shown with the next ones peeking out below it and a "+N" badge; tapping
 // it expands the whole list ("Réduire" folds it back). Renders nothing when there is nothing to show.
 import { useState, type ReactNode } from 'react';
 import { LayoutAnimation, Pressable, Text, View } from 'react-native';
 import { Banner, BannerText, type BannerColors } from './Banner';
 import { Icon, type IconName } from './Icon';
+import { TimetableChangesBanner } from './TimetableChangesBanner';
 import { UpdateBanner } from './UpdateBanner';
 import { dismissAlert, localized, refreshAlerts, useVisibleAlerts, type Alert, type AlertStyle } from '../lib/alerts';
 import { refreshUpdate, useUpdateBanner } from '../lib/appUpdate';
+import { useChangeHistory } from '../lib/edtHistory';
 import { t } from '../lib/i18n';
 import { useOnRefresh } from '../lib/refresh';
 import { makeStyles, useAppTheme } from '../lib/theme';
@@ -47,6 +50,7 @@ export function AlertStack() {
   const { colors } = useAppTheme();
   const alerts = useVisibleAlerts();
   const update = useUpdateBanner();
+  const edtChanges = useChangeHistory();
   const [expanded, setExpanded] = useState(false);
   useOnRefresh(() => Promise.all([refreshAlerts(), refreshUpdate()]));
 
@@ -55,15 +59,25 @@ export function AlertStack() {
     colors: colors.alerts[a.style],
     render: (badge) => <ServerAlert key={a.key} alert={a} colors={colors.alerts[a.style]} badge={badge} />,
   });
-  // Alerts come sorted by importance; the app update goes after the maintenance ones.
+  // Alerts come sorted by importance; timetable changes and the app update go after the maintenance ones.
   const urgent = alerts.filter((a) => a.style === 'major' || a.style === 'blockade' || a.style === 'maintenance');
+  const info = { bg: colors.infoBg, border: colors.infoBorder, text: colors.infoText };
   const items: Item[] = [
     ...urgent.map(serverItem),
+    ...(edtChanges.unread
+      ? [
+          {
+            key: 'edt-changes',
+            colors: info,
+            render: (badge?: string) => <TimetableChangesBanner key="edt-changes" badge={badge} />,
+          },
+        ]
+      : []),
     ...(update
       ? [
           {
             key: 'app-update',
-            colors: { bg: colors.infoBg, border: colors.infoBorder, text: colors.infoText },
+            colors: info,
             render: (badge?: string) => <UpdateBanner key="app-update" badge={badge} />,
           },
         ]

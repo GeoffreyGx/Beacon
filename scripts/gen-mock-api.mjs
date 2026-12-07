@@ -203,6 +203,53 @@ function personalWeek(week, favori) {
 }
 const personalEvents = (favori) => [-1, 0, 1, 2].flatMap((w) => personalWeek(w, favori));
 
+/**
+ * Key of a mock timetable's ICS export (`hashUrl` of events_perso / events_favori). The real ones are long hex
+ * strings starting with `def50200` and change on every request; the mock's are fixed.
+ */
+const hashUrl = (favori) => `def50200mock${String(favori).padStart(24, '0')}`;
+
+/** Same Paris time as `isoAt`, as an iCalendar local time ("20261201T083000", read as Paris time by the app). */
+const icsAt = (iso) => iso.replace("'yyyy-MM-dd'", "'yyyyMMdd'").replace(/T(\d\d):(\d\d):00\{\{.*\}\}$/, 'T$1$200');
+const icsText = (text) => text.replace(/\\/g, '\\\\').replace(/,/g, '\\,').replace(/;/g, '\\;').replace(/\n/g, '\\n');
+const isHoliday = (e) => e.title.startsWith('Férié');
+
+/**
+ * ICS export of a mock timetable, in the university's format (see src/lib/ics.ts): validity period in
+ * X-CALSTART / X-CALEND, classes (travel slots included) with DESCRIPTION = the JSON title, holidays as
+ * all-day "Férié" events, no cancelled classes.
+ */
+function icsExport(favori) {
+  const name = FAVORIS.find((f) => f.id === favori)?.name ?? 'Mock';
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID;LANGUAGE=fr:Copyright Index-Education - HYPERPLANNING (mock)',
+    'METHOD:PUBLISH',
+    `X-CALSTART:${shifted(-60, 'yyyyMMdd')}T000000Z`,
+    `X-CALEND:${shifted(120, 'yyyyMMdd')}T000000Z`,
+    `X-WR-CALNAME;LANGUAGE=fr:HYP - <${icsText(name)}> - du … au …`,
+  ];
+  personalEvents(favori)
+    .filter((e) => e.type !== 'Annulation')
+    .forEach((e, i) => {
+      lines.push('BEGIN:VEVENT', 'CATEGORIES:HYPERPLANNING');
+      if (isHoliday(e)) {
+        lines.push(
+          `UID:Ferie-${i}-mock`,
+          `DTSTART;VALUE=DATE:${icsAt(e.start).slice(0, -7)}`,
+          `DTEND;VALUE=DATE:${icsAt(e.end).slice(0, -7)}`,
+        );
+        lines.push('SUMMARY;LANGUAGE=fr:Férié');
+      } else {
+        lines.push(`UID:Cours-${i}-mock`, `DTSTART:${icsAt(e.start)}`, `DTEND:${icsAt(e.end)}`);
+        lines.push(`SUMMARY;LANGUAGE=fr:${icsText(e.title.split('\n')[0])}`, `DESCRIPTION;LANGUAGE=fr:${icsText(e.title)}`);
+      }
+      lines.push('END:VEVENT');
+    });
+  return [...lines, 'END:VCALENDAR', ''].join('\n');
+}
+
 const SLOTS = [
   ['08:30', '10:00'],
   ['10:15', '12:15'],
@@ -387,14 +434,19 @@ const ROUTES = [
     [
       'events_favori/1',
       `Events of favori 1 (« ${FAVORIS[0].name} »), last week to in two weeks`,
-      json({ results: personalEvents(1) }),
+      json({ results: personalEvents(1), hashUrl: hashUrl(1) }),
       'EventsResponse',
     ],
-    ['events_favori/2', `Events of favori 2 (« ${FAVORIS[1].name} »)`, json({ results: personalEvents(2) }), 'EventsResponse'],
+    [
+      'events_favori/2',
+      `Events of favori 2 (« ${FAVORIS[1].name} »)`,
+      json({ results: personalEvents(2), hashUrl: hashUrl(2) }),
+      'EventsResponse',
+    ],
     [
       'events_perso',
       'Events of the default timetable (used when the user has no favoris)',
-      json({ results: personalEvents(1) }),
+      json({ results: personalEvents(1), hashUrl: hashUrl(1) }),
       'EventsResponse',
     ],
   ].map(([path, summary, body, schema]) => ({
@@ -439,6 +491,35 @@ const ROUTES = [
         headers: HTML_TYPE,
         body: '<html><head><title>404 Not Found</title></head></html>',
         description: 'Unknown favori.',
+      },
+    ],
+  },
+  {
+    method: 'get',
+    path: 'edt-api/api/exportAgenda/tdoption/:hash',
+    real: 'https://edt-api.univ-avignon.fr/api/exportAgenda/tdoption/{hash}',
+    tag: 'Timetable',
+    summary: 'ICS export of a timetable',
+    description:
+      'No token: the key is the `hashUrl` of events_perso / events_favori. Used by the background check for ' +
+      'timetable changes. Same classes as the JSON (local Paris times here, UTC in the real export), without the ' +
+      `cancelled ones. Keys: ${FAVORIS.map((f) => `\`${hashUrl(f.id)}\``).join(', ')}.`,
+    params: [{ name: 'hash', description: 'hashUrl of a timetable.' }],
+    responses: [
+      ...FAVORIS.map((f, i) => ({
+        status: 200,
+        label: f.name,
+        rules: [rule('params', 'hash', 'equals', hashUrl(f.id))],
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: icsExport(f.id),
+        hidden: i > 0,
+      })),
+      {
+        status: 404,
+        label: 'Unknown key',
+        headers: HTML_TYPE,
+        body: '<html><head><title>404 Not Found</title></head></html>',
+        description: 'Unknown or invalid key.',
       },
     ],
   },
@@ -828,7 +909,13 @@ const SCHEMAS = {
       favori: { type: 'string' },
     },
   },
-  EventsResponse: { type: 'object', properties: { results: { type: 'array', items: ref('RoomEvent') } } },
+  EventsResponse: {
+    type: 'object',
+    properties: {
+      results: { type: 'array', items: ref('RoomEvent') },
+      hashUrl: { type: 'string', description: 'Key of the ICS export (exportAgenda/tdoption/{hash}). Not in events_salle.' },
+    },
+  },
   CardResponse: {
     type: 'object',
     required: ['error'],
@@ -923,8 +1010,8 @@ function openapi() {
                 example: x.example ?? shorten(JSON.parse(exampleOf(x.body))),
               },
             }
-          : type === 'text/html' && x.body
-            ? { 'text/html': { schema: { type: 'string' }, example: exampleOf(x.body) } }
+          : (type === 'text/html' || type === 'text/plain') && x.body
+            ? { [type]: { schema: { type: 'string' }, example: exampleOf(x.body) } }
             : undefined;
       const headers =
         x.responseHeaders ?? Object.fromEntries(Object.entries(x.headers ?? {}).filter(([k]) => k !== 'Content-Type'));

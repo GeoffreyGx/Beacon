@@ -1,6 +1,6 @@
-// Bottom date bar: ‹ [date → calendar] ›, LIVE, refresh.
+// Bottom date bar: ‹ [date → calendar] ›, LIVE, optional extra actions, refresh.
 // Sits above the tab bar, so it needs no safe-area padding of its own.
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { makeStyles, useAppTheme } from '../lib/theme';
 import { addDays } from '../lib/time';
@@ -21,9 +21,11 @@ type Props = {
   live: boolean;
   onLive: () => void;
   onRefresh: () => void;
+  /** Extra buttons shown just before the refresh button. */
+  actions?: ReactNode;
 };
 
-export function DateBar({ day, onDayChange, dateLabel, dateA11yLabel, step = 1, live, onLive, onRefresh }: Props) {
+export function DateBar({ day, onDayChange, dateLabel, dateA11yLabel, step = 1, live, onLive, onRefresh, actions }: Props) {
   const styles = useStyles();
   const { colors } = useAppTheme();
   const [calendarOpen, setCalendarOpen] = useState(false);
@@ -61,6 +63,7 @@ export function DateBar({ day, onDayChange, dateLabel, dateA11yLabel, step = 1, 
       </View>
       <LiveButton live={live} onPress={onLive} />
       <View style={styles.actions}>
+        {actions}
         <IconButton icon="refresh-line" label={t('common.reload')} onPress={onRefresh} />
       </View>
 
@@ -132,5 +135,5 @@ const useStyles = makeStyles((c) => ({
   liveIdle: { opacity: 0.45 },
   livePressed: { opacity: 0.8 },
   liveText: { color: '#fff', fontWeight: '800', fontSize: 13, letterSpacing: 0.5 },
-  actions: { flexDirection: 'row', gap: 10, marginLeft: 'auto' },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: 10, marginLeft: 'auto' },
 }));

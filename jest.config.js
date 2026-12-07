@@ -16,6 +16,7 @@ module.exports = {
     '^expo-secure-store$': '<rootDir>/tests/mocks/expo-secure-store.ts',
     '^expo-file-system$': '<rootDir>/tests/mocks/expo-file-system.ts',
     '^expo/fetch$': '<rootDir>/tests/mocks/expo-fetch.ts',
+    '^expo-notifications$': '<rootDir>/tests/mocks/expo-notifications.ts',
   },
   transformIgnorePatterns: [
     'node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@sentry/react-native|native-base|react-native-svg|standard-navigation)',

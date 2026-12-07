@@ -2,6 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { casTicket, InvalidCredentialsError } from './casLogin';
 import { clearCredentials, getCredentials } from './credentials';
+import { clearEdtWatch } from './edtBackground';
 import { CAS_SERVICE, edt } from './edt';
 import { clearIzly } from './izly';
 import { clearToken, getToken, setToken } from './session';
@@ -64,7 +65,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = useCallback(async (msg?: string) => {
-    await Promise.all([clearToken(), clearStudentCard(), clearCredentials(), clearIzly()]);
+    await Promise.all([clearToken(), clearStudentCard(), clearCredentials(), clearIzly(), clearEdtWatch()]);
     setMessage(msg);
     setTokenState(null);
   }, []);

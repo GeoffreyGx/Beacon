@@ -46,6 +46,22 @@ export type RoomEvent = {
   favori: string;
 };
 
+/**
+ * A timetable as events_perso / events_favori return it: the events and `hashUrl`, the key of its ICS
+ * export (`exportAgenda/tdoption/<hashUrl>`, readable without a token, see getIcs). The API issues a new
+ * hashUrl on every request, and the older ones keep working.
+ */
+export type Timetable = { events: RoomEvent[]; hashUrl: string | null };
+
+/** What a hashUrl looks like (hex, `def50200…` in practice): anything else isn't put in a URL. */
+const HASH_URL = /^[0-9A-Za-z_-]{16,4096}$/;
+export const isHashUrl = (v: unknown): v is string => typeof v === 'string' && HASH_URL.test(v);
+
+const timetable = (data: { results: RoomEvent[]; hashUrl?: unknown }): Timetable => ({
+  events: data.results,
+  hashUrl: isHashUrl(data.hashUrl) ? data.hashUrl : null,
+});
+
 export class UnauthorizedError extends Error {
   constructor(
     message: string,
@@ -54,6 +70,9 @@ export class UnauthorizedError extends Error {
     super(message);
   }
 }
+
+/** The ICS export refused the key or answered something else: ask the API for a new hashUrl. */
+export class IcsUnavailableError extends Error {}
 
 /** Pull the CAS service ticket out of a redirect URL, if present. */
 export function extractTicket(url: string): string | null {
@@ -137,18 +156,34 @@ export function createEdtClient(apiBase: string | (() => string), extraHeaders: 
     },
 
     /** Events of one saved timetable (same endpoint the official app uses for its favourites selector). */
-    async getFavoriEvents(token: string, favoriId: number): Promise<RoomEvent[]> {
+    async getFavoriEvents(token: string, favoriId: number): Promise<Timetable> {
       const res = await fetch(`${root()}/events_favori/${favoriId}`, { headers: headers({ token }) });
-      return (await readJson(res, `Favori ${favoriId}`)).results;
+      return timetable(await readJson(res, `Favori ${favoriId}`));
     },
 
     /**
      * Events of the user's default timetable for the whole period (≈ a semester), used when they
      * have no favoris. `autre=true` returned nothing in testing, so only the default is available.
      */
-    async getPersonalEvents(token: string): Promise<RoomEvent[]> {
+    async getPersonalEvents(token: string): Promise<Timetable> {
       const res = await fetch(`${root()}/events_perso?autre=false`, { headers: headers({ token }) });
-      return (await readJson(res, 'Personal events')).results;
+      return timetable(await readJson(res, 'Personal events'));
+    },
+
+    /**
+     * ICS export of a timetable (see Timetable), as text. No token: the hash is the key. Throws
+     * `IcsUnavailableError` when the export is refused or isn't an iCalendar file (the hash must be replaced).
+     */
+    async getIcs(hashUrl: string): Promise<string> {
+      if (!isHashUrl(hashUrl)) throw new IcsUnavailableError('Invalid export key');
+      const res = await fetch(`${root()}/exportAgenda/tdoption/${hashUrl}`, {
+        headers: headers({ Accept: 'text/calendar, text/plain, */*' }),
+      });
+      const text = await res.text();
+      if (res.status >= 500) throw new Error(`ICS export failed (${res.status})`);
+      if (!res.ok || !/^\uFEFF?BEGIN:VCALENDAR/.test(text))
+        throw new IcsUnavailableError(`ICS export unavailable (${res.status})`);
+      return text;
     },
   };
 }

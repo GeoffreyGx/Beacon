@@ -9,6 +9,9 @@
 # - Android versionCode = workflow run number (always increasing, so APKs update over each other).
 # - The app checks the latest release for updates (src/lib/appUpdate.ts): it needs the APK asset and the
 #   "versionCode N" in the notes, and the release must not be a draft or prerelease.
+# - Firebase: the repo secret GOOGLE_SERVICES_JSON (contents of google-services.json, gitignored) is written to
+#   the repo root before prebuild; app.config.ts then sets android.googleServicesFile (push notifications).
+#   Without it the APK builds, without FCM.
 # - Signing: set the repo secrets ANDROID_KEYSTORE_BASE64 (base64 of the .jks), ANDROID_KEYSTORE_PASSWORD,
 #   ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD to sign with your own key. Without them the APK keeps
 #   the debug signature of the runner, which changes on every run: each release then has to be
@@ -70,6 +73,17 @@ jobs:
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Firebase config
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > google-services.json
+            node -e "JSON.parse(require('fs').readFileSync('google-services.json', 'utf8'))"
+          else
+            echo "::warning::No GOOGLE_SERVICES_JSON secret: the APK is built without Firebase (no push notifications)."
+          fi
 
       - name: Generate native Android project
         run: npx expo prebuild --platform android --clean --no-install

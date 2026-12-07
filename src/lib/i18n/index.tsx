@@ -125,6 +125,8 @@ function applyLang(next: Lang) {
 export const intlLocale = () => INTL[lang];
 
 type Params = Record<string, string | number>;
+/** Keys that have `_one` / `_other` forms, without the suffix. */
+type PluralBase = TranslationKey extends infer K ? (K extends `${infer B}_one` ? B : never) : never;
 
 /** Translated string; `{name}` placeholders are replaced by `params.name`. */
 export function t(key: TranslationKey, params?: Params): string {
@@ -133,7 +135,7 @@ export function t(key: TranslationKey, params?: Params): string {
 }
 
 /** Singular / plural form: `${base}_one` for 1 (and 0 in French), `${base}_other` otherwise. */
-export function tn(base: 'rooms.count', count: number, params?: Params): string {
+export function tn(base: PluralBase, count: number, params?: Params): string {
   const one = lang === 'fr' ? count <= 1 : count === 1;
   return t(`${base}_${one ? 'one' : 'other'}`, { count, ...params });
 }
@@ -159,6 +161,14 @@ export const useUserLang = () => userStore.use().lang ?? null;
 const forcedStore = createStore<{ lang: Lang | null }>({ lang: null });
 export const setForcedLang = (next: Lang | null) => forcedStore.set({ lang: next });
 export const useForcedLang = () => forcedStore.use().lang;
+
+/**
+ * For background tasks, which run without <I18nProvider> and may not be able to read the prefs
+ * (locked iPhone): use the language the app last ran in, saved by the caller.
+ */
+export function applySavedLang(saved: string | null | undefined) {
+  if (saved && saved in STRINGS) applyLang(saved as Lang);
+}
 
 /** Picks the language (debug > user > OS); remounts its children when it changes. */
 export function I18nProvider({ children }: { children: ReactNode }) {

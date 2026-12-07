@@ -3,7 +3,9 @@
 //   npm run test:mock-api     (MOCK_API_URL=http://localhost:3001 by default)
 // Skipped in the normal test run (no MOCK_API_URL).
 import { casTicket, InvalidCredentialsError } from '../casLogin';
-import { CAS_SERVICE, edt, UnauthorizedError } from '../edt';
+import { CAS_SERVICE, edt, IcsUnavailableError, UnauthorizedError } from '../edt';
+import { diffEvents } from '../edtDiff';
+import { parseIcs } from '../ics';
 import { fetchMobileCard } from '../mobileCard';
 import { setMockApi } from '../mockApi';
 import { addDays, mondayOf, parisParts, todayKey } from '../time';
@@ -33,7 +35,7 @@ describeLive(`mock API at ${URL}`, () => {
     ]);
 
     // Classes from last week to in two weeks, at the expected Paris times.
-    const events = await edt.getFavoriEvents(token, 1);
+    const { events, hashUrl } = await edt.getFavoriEvents(token, 1);
     const monday = mondayOf(todayKey());
     const firstThisWeek = events.find((e) => parisParts(new Date(e.start)).day === monday)!;
     expect(parisParts(new Date(firstThisWeek.start)).minutes).toBe(8 * 60 + 30);
@@ -41,7 +43,14 @@ describeLive(`mock API at ${URL}`, () => {
     expect(events.some((e) => parisParts(new Date(e.start)).day === addDays(monday, -7))).toBe(true);
     expect(events.some((e) => e.title.startsWith('Temps de déplacement'))).toBe(true);
     expect(events.some((e) => e.title.startsWith('Férié'))).toBe(true);
-    await expect(edt.getPersonalEvents(token)).resolves.toHaveLength(events.length);
+    expect((await edt.getPersonalEvents(token)).events).toHaveLength(events.length);
+
+    // The ICS export (no token) has the same classes, cancelled ones aside: no difference once normalized.
+    const ics = parseIcs(await edt.getIcs(hashUrl!));
+    expect(ics.events.length).toBeGreaterThan(10);
+    expect(ics.validUntil).toBeGreaterThan(Date.now());
+    expect(diffEvents(events, Date.now(), ics.events)).toEqual([]);
+    await expect(edt.getIcs('def50200unknown000000000')).rejects.toBeInstanceOf(IcsUnavailableError);
 
     const campuses = await edt.getSalles(token);
     expect(campuses.map((c) => c.letter)).toEqual(['CERI', 'Centre-ville', 'IUT', 'Agrosciences']);

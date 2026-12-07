@@ -131,6 +131,12 @@ const CLASSICAL: Partial<Record<ReturnType<typeof getLang>, Classical>> = {
   },
 };
 const classical = () => CLASSICAL[getLang()];
+
+/** Short weekday (Sunday first) and month names of Latin / Ancient Greek, which Intl doesn't know; null otherwise. */
+export function classicalShortNames(): { weekdays: string[]; months: string[] } | null {
+  const c = classical();
+  return c ? { weekdays: c.weekdaysShort, months: c.monthsShort } : null;
+}
 const ymd = (day: string) => day.split('-').map(Number) as [number, number, number];
 
 /** Upper-cases the first letter (French labels are lower case). */

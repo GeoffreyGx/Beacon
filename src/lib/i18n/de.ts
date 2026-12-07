@@ -274,13 +274,17 @@ export const de: Record<TranslationKey, string> = {
   'onboarding.welcomeTitle': 'Willkommen bei Beacon',
   'onboarding.welcomeBody': 'Dein Studium an der Avignon Université, in einer App.',
   'onboarding.featureTimetable': 'Dein Stundenplan, immer aktuell',
+  'onboarding.featureNotify': 'Ein Hinweis, wenn sich dein Stundenplan ändert',
+  'onboarding.notifyTitle': 'Stundenplanänderungen',
+  'onboarding.notifyBody':
+    'Beacon kann dich benachrichtigen, wenn ein Kurs in den nächsten 4 Wochen hinzugefügt, abgesagt oder verschoben wird. Standardmäßig aus, in den Einstellungen änderbar.',
   'onboarding.featureRooms': 'Freie Räume in Echtzeit',
   'onboarding.featureBus': 'Nächste Busse und Mensa-Auslastung',
   'onboarding.featureIzly': 'Dein Izly-Guthaben und Bezahlen per QR-Code',
   'onboarding.privacy':
     'Beacon sammelt niemals deine Zugangsdaten: Du gibst sie auf der offiziellen Seite der Universität ein, danach bleiben sie im Schlüsselbund dieses Geräts. Alles bleibt auf deinem Handy: Beacon hat keinen Server und teilt nichts.',
   'onboarding.privacyAnalytics':
-    'Beacon sammelt niemals deine Zugangsdaten: Du gibst sie auf der offiziellen Seite der Universität ein, danach bleiben sie im Schlüsselbund dieses Geräts. Deine Daten bleiben auf deinem Handy: Nur anonyme Statistiken (App- und Systemversion) werden gesendet, abschaltbar in den Einstellungen. Beacon lädt außerdem seine Ankündigungen von seinem Server herunter, ohne etwas über dich zu senden.',
+    'Beacon sammelt niemals deine Zugangsdaten: Du gibst sie auf der offiziellen Seite der Universität ein, danach bleiben sie im Schlüsselbund dieses Geräts. Deine Daten bleiben auf deinem Handy: Nur Nutzungsstatistiken (eine zufällige Kennung, die alle 13 Monate erneuert wird, App- und Systemversion) werden gesendet, abschaltbar in den Einstellungen. Beacon lädt außerdem seine Ankündigungen von seinem Server herunter, ohne etwas über dich zu senden.',
   'app.unofficial':
     'Beacon ist eine unabhängige, inoffizielle App. Sie steht in keiner Verbindung zur Avignon Université, zum Crous oder zu Izly.',
   'onboarding.demo': 'Demo ohne Konto testen',
@@ -316,9 +320,9 @@ export const de: Record<TranslationKey, string> = {
   'privacy.offlineCopy': 'Offline: zuletzt heruntergeladene Version.',
   'settings.exitDemo': 'Demo beenden',
   'settings.privacy': 'Datenschutz',
-  'settings.analytics': 'Anonyme Statistiken',
+  'settings.analytics': 'Nutzungsstatistiken',
   'settings.analyticsHint':
-    'Einmal am Tag sendet Beacon eine zufällige Kennung sowie die App- und Systemversion, um seine Nutzer zu zählen. Sonst nichts: kein Konto, kein Stundenplan, kein Standort. Beim Ausschalten werden diese Daten auch vom Server gelöscht.',
+    'Einmal am Tag sendet Beacon eine zufällige Kennung (alle 13 Monate erneuert) sowie die App- und Systemversion, um seine Nutzer zu zählen. Sonst nichts: kein Konto, kein Stundenplan, kein Standort. Beim Ausschalten werden diese Daten auch vom Server gelöscht.',
   'update.title': 'Update verfügbar',
   'update.message':
     'Beacon {version} ist verfügbar. Es wird von GitHub heruntergeladen (ca. {size} MB), dann bietet Android die Installation an.',
@@ -340,4 +344,67 @@ export const de: Record<TranslationKey, string> = {
   'settings.updateDownloading': 'Download… {percent} %',
   'settings.installUpdate': 'Version {version} installieren',
   'settings.checkUpdates': 'Nach Updates suchen',
+  // Timetable changes (home alert, notifications)
+  'edtChanges.title': 'Ihr Stundenplan hat sich geändert',
+  'edtChanges.added': 'Neu: {subject}, {time}, {room}',
+  'edtChanges.cancelled': 'Abgesagt: {subject}, {time}',
+  'edtChanges.moved': '{subject}: {from} → {to}',
+  'edtChanges.count.moved_one': '{count} Kurs verschoben',
+  'edtChanges.count.moved_other': '{count} Kurse verschoben',
+  'edtChanges.count.cancelled_one': '{count} abgesagt',
+  'edtChanges.count.cancelled_other': '{count} abgesagt',
+  'edtChanges.count.added_one': '{count} hinzugefügt',
+  'edtChanges.count.added_other': '{count} hinzugefügt',
+  'edtNotif.title': 'Stundenplan geändert',
+  'edtNotif.channel': 'Stundenplanänderungen',
+  'settings.notifications': 'Benachrichtigungen',
+  'settings.edtNotify': 'Stundenplanänderungen',
+  'edtChanges.removed': 'Entfallen oder entfernt: {subject}, {time}',
+  'edtChanges.count.removed_one': '{count} entfallen oder entfernt',
+  'edtChanges.count.removed_other': '{count} entfallen oder entfernt',
+  'edtChanges.open': 'Änderungen ansehen',
+  'edtChanges.body': 'Kurse in den nächsten 4 Wochen wurden geändert.',
+  'edtNotif.body': 'Tippen Sie, um die Änderungen zu sehen.',
+  'edtNotif.more': '+{count} weitere Änderungen',
+  'nav.changes': 'Stundenplanänderungen',
+  'changes.empty': 'Keine aktuellen Änderungen',
+  'changes.emptyHint':
+    'Beacon vergleicht den beobachteten Stundenplan bei jedem Laden und listet hier auf, was sich in den nächsten 4 Wochen ändert.',
+  'changes.clear': 'Alle löschen',
+  'changes.clearConfirm': 'Den gesamten Änderungsverlauf löschen?',
+  'changes.detectedToday': 'Heute um {time}',
+  'changes.detected': '{day} um {time}',
+  'perso.changesUnread': 'Stundenplanänderungen, neue Änderungen',
+  'settings.edtNotifyMode.off': 'Aus',
+  'settings.edtNotifyMode.periodic': 'Regelmäßig',
+  'settings.edtNotifyHint.off': 'Keine Benachrichtigungen: Änderungen erscheinen auf der Startseite, wenn Sie Beacon öffnen.',
+  'settings.edtNotifyHint.periodic':
+    'Etwa alle zwei Stunden prüft Ihr Telefon den beobachteten Stundenplan bei der Universität und benachrichtigt Sie, wenn er sich in den nächsten 4 Wochen ändert. Es wird nichts an den Beacon-Server gesendet.',
+  'settings.edtNotifyHint.periodicIos':
+    'Ab und zu (iOS entscheidet, wann, und nie nachdem die App zwangsweise beendet wurde) prüft Ihr iPhone den beobachteten Stundenplan bei der Universität und benachrichtigt Sie, wenn er sich in den nächsten 4 Wochen ändert. Es wird nichts an den Beacon-Server gesendet.',
+  'settings.edtWatch': 'Beobachteter Stundenplan',
+  'settings.edtWatchShown': 'Der in {tab} angezeigte',
+  'edtNotif.refreshTitle': 'Stundenplan-Benachrichtigungen pausiert',
+  'edtNotif.refreshBody': 'Öffnen Sie Beacon, um weiterhin über Stundenplanänderungen informiert zu werden.',
+  'settings.edtNotifyMode.instant': 'Sofort',
+  'settings.edtNotifyHint.instant':
+    'Der Beacon-Server prüft den beobachteten Stundenplan mehrmals pro Stunde und benachrichtigt Sie, sobald er sich in den nächsten 4 Wochen ändert. Dafür erhält er den Exportlink des Stundenplans und ein Benachrichtigungstoken dieses Geräts. Die Benachrichtigungen listen die geänderten Kurse auf.',
+  'settings.edtInstantConsentTitle': 'Sofortige Benachrichtigungen',
+  'settings.edtInstantConsent':
+    'Um Sie zu benachrichtigen, erhält der Beacon-Server den Exportlink des beobachteten Stundenplans (er erlaubt das Lesen dieses Stundenplans, ohne Ihre Zugangsdaten), ein Benachrichtigungstoken dieses Geräts und die Sprache der App. Um die Änderungen zu beschreiben, speichert er außerdem Fach, Raum und Gruppe der Kurse (verschlüsselt), und die Benachrichtigungen, die die geänderten Kurse auflisten, laufen über Apple oder Google. Alles wird gelöscht, wenn Sie den Modus wechseln oder sich abmelden.',
+  'settings.edtInstantAccept': 'Aktivieren',
+  'settings.edtInstantError.noLink': 'Öffnen Sie zuerst den beobachteten Stundenplan in {tab} und versuchen Sie es dann erneut.',
+  'settings.edtInstantError.device': 'Sofortige Benachrichtigungen sind auf diesem Gerät noch nicht verfügbar.',
+  'settings.edtInstantError.unavailable':
+    'Sofortige Benachrichtigungen sind derzeit nicht verfügbar. Versuchen Sie es später erneut.',
+  'settings.edtInstantError.timetable':
+    'Der Beacon-Server konnte diesen Stundenplan nicht lesen. Versuchen Sie es später erneut.',
+  'settings.edtInstantError.later': 'Der Beacon-Server ist nicht erreichbar. Versuchen Sie es später erneut.',
+  'onboarding.privacyPush':
+    'Wenn Sie sofortige Benachrichtigungen aktivieren, werden auch der Exportlink des beobachteten Stundenplans und ein Benachrichtigungstoken an den Beacon-Server gesendet, der Fach, Raum und Gruppe der Kurse (verschlüsselt) speichert; die Benachrichtigungen, die die geänderten Kurse auflisten, laufen über Apple oder Google.',
+  'settings.edtInstantError.invalid':
+    'Der Beacon-Server hat die Anfrage abgelehnt. Aktualisieren Sie Beacon und versuchen Sie es erneut.',
+  'settings.edtNotifyDenied': 'Benachrichtigungen blockiert: Erlauben Sie sie für Beacon in den Telefoneinstellungen.',
+  'settings.edtNotifyRestricted':
+    'Hintergrundaktualisierung ist für Beacon deaktiviert: Aktivieren Sie sie in den Telefoneinstellungen.',
 };

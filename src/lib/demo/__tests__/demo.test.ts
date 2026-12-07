@@ -108,8 +108,11 @@ describe('demo timetable client', () => {
 
     expect(await edt.getFavoris(DEMO_TOKEN)).toEqual(demoFavoris());
     expect((await edt.getSalles(DEMO_TOKEN)).length).toBe(demoSalles().length);
-    expect((await edt.getFavoriEvents(DEMO_TOKEN, 2)).length).toBeGreaterThan(0);
-    expect((await edt.getPersonalEvents(DEMO_TOKEN)).length).toBeGreaterThan(0);
+    expect((await edt.getFavoriEvents(DEMO_TOKEN, 2)).events.length).toBeGreaterThan(0);
+    const { events, hashUrl } = await edt.getPersonalEvents(DEMO_TOKEN);
+    expect(events.length).toBeGreaterThan(0);
+    // Its ICS export is answered on the device too, with the same classes.
+    expect(await edt.getIcs(hashUrl!)).toContain('BEGIN:VCALENDAR');
     const code = demoSalles()[0].names[0].code;
     expect((await edt.getRoomEvents(DEMO_TOKEN, code)).length).toBeGreaterThan(0);
     expect(await edt.isTokenValid(DEMO_TOKEN)).toBe(true);

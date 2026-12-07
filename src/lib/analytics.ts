@@ -1,9 +1,15 @@
-// Anonymous usage statistics, sent to the Beacon server (`beaconApi.ts`).
+// Usage statistics, sent to the Beacon server (`beaconApi.ts`).
 //
 // At most once a day, plus once after each app update (on launch / when the app comes back to the
 // foreground), the app sends a
 // random install ID generated on this device, the app version/build, the platform and the OS
-// version: POST /v1/analytics/ping. Nothing else: no account, timetable or location, and the server
+// version: POST /v1/analytics/ping.
+//
+// Audience measurement exempt from consent (CNIL guidelines, art. 82 of the Loi Informatique et Libertés):
+// - nothing is sent before the onboarding is finished (its first screen explains the statistics and the
+//   opt-out);
+// - the ID is replaced every 13 months (ID_MAX_AGE_MS); the server deletes an install unused for 400 days
+//   or 25 months after its first ping. Nothing else: no account, timetable or location, and the server
 // stores no IP address. Users can turn it off in Réglages → Confidentialité; turning it off asks the
 // server to delete the install (DELETE /v1/analytics/installs/:id) and forgets the ID. If the server
 // can't be reached, the ID is queued in PENDING_DELETE_KEY and the deletion is retried on every launch /
@@ -19,10 +25,15 @@ import Constants from 'expo-constants';
 import { beaconApiAvailable, beaconRequest } from './beaconApi';
 import { getPref, setPref } from './prefs';
 import { getItem, getJson, removeItem, setItem, setJson } from './storage';
+import { isOnboardingDone, useOnboardingDone } from './onboarding';
 import { createStore } from './store';
 import { todayKey } from './time';
 
 const ID_KEY = 'analytics_install_id';
+/** When the current ID was created (ms, as a string). */
+const ID_AT_KEY = 'analytics_install_id_at';
+/** 13 months: the longest an ID is used. */
+export const ID_MAX_AGE_MS = 395 * 86_400_000;
 const LAST_PING_KEY = 'analytics_last_ping';
 const PENDING_DELETE_KEY = 'analytics_pending_delete';
 const ENABLED_PREF = 'analytics';
@@ -45,11 +56,16 @@ function randomId() {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
+/** The install ID, replaced by a new one once it is 13 months old. */
 async function installId() {
   let id = await getItem(ID_KEY);
-  if (!id) {
+  const at = Number(await getItem(ID_AT_KEY));
+  if (id && !at) {
+    // ID from a version that didn't record its age: its 13 months start now.
+    await setItem(ID_AT_KEY, String(Date.now()));
+  } else if (!id || Date.now() - at >= ID_MAX_AGE_MS) {
     id = randomId();
-    await setItem(ID_KEY, id);
+    await Promise.all([setItem(ID_KEY, id), setItem(ID_AT_KEY, String(Date.now()))]);
   }
   return id;
 }
@@ -109,7 +125,7 @@ function pingIfDue() {
 async function sendPing() {
   try {
     await load();
-    if (!store.get().enabled) return;
+    if (!store.get().enabled || !(await isOnboardingDone())) return;
     const version = Constants.expoConfig?.version ?? '0.0.0';
     const build = buildNumber();
     // Day + version: an update installed after today's ping sends a new one, so the server sees
@@ -134,20 +150,24 @@ async function sendPing() {
   }
 }
 
-/** Root-layout hook: pings on launch and whenever the app returns to the foreground. */
+/**
+ * Root-layout hook: pings on launch and whenever the app returns to the foreground, once the onboarding is
+ * finished (so right after it, the first time).
+ */
 export function useAnalytics() {
+  const onboarded = useOnboardingDone();
   useEffect(() => {
     if (!analyticsAvailable) return;
     const run = () => {
       flushPendingDeletes();
-      pingIfDue();
+      if (onboarded) pingIfDue();
     };
     run();
     const sub = AppState.addEventListener('change', (s) => {
       if (s === 'active') run();
     });
     return () => sub.remove();
-  }, []);
+  }, [onboarded]);
 }
 
 export function useAnalyticsEnabled(): boolean | undefined {
@@ -174,7 +194,7 @@ export async function setAnalyticsEnabled(enabled: boolean) {
   const queue = await pendingDeletes();
   // Capped so the keychain value stays small (only reachable by toggling a lot while offline).
   if (!queue.includes(id)) await setJson(PENDING_DELETE_KEY, [...queue, id].slice(-20));
-  await Promise.all([removeItem(ID_KEY), removeItem(LAST_PING_KEY)]);
+  await Promise.all([removeItem(ID_KEY), removeItem(ID_AT_KEY), removeItem(LAST_PING_KEY)]);
   flushPendingDeletes();
 }
 

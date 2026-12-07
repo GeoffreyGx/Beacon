@@ -18,7 +18,6 @@ export default function TabsLayout() {
   const styles = useStyles();
 
   const onboarded = useOnboardingDone();
-  const izlyLinked = useIzlyLinked();
 
   if (token === undefined || onboarded === undefined) {
     return (
@@ -28,53 +27,58 @@ export default function TabsLayout() {
     );
   }
   if (!token) return <WelcomeStep />;
-  if (!onboarded) return <SetupSteps />;
 
+  // The timetable already loads during the setup steps: the notification choice there needs its favoris and
+  // its export link (instant mode), and the tabs then open with it ready.
+  return <PersonalDataProvider>{onboarded ? <AppTabs /> : <SetupSteps />}</PersonalDataProvider>;
+}
+
+function AppTabs() {
+  const { colors } = useAppTheme();
+  const izlyLinked = useIzlyLinked();
   return (
-    <PersonalDataProvider>
-      <Tabs
-        screenOptions={{
-          headerShown: false,
-          tabBarActiveTintColor: colors.primary,
-          tabBarInactiveTintColor: colors.textMuted,
-          tabBarStyle: {
-            backgroundColor: colors.bg,
-            borderTopColor: colors.border,
-          },
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.textMuted,
+        tabBarStyle: {
+          backgroundColor: colors.bg,
+          borderTopColor: colors.border,
+        },
+      }}
+    >
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: t('tabs.home'),
+          tabBarIcon: ({ color, size }) => <Icon name="home-5-line" color={color} size={size} />,
         }}
-      >
-        <Tabs.Screen
-          name="index"
-          options={{
-            title: t('tabs.home'),
-            tabBarIcon: ({ color, size }) => <Icon name="home-5-line" color={color} size={size} />,
-          }}
-        />
-        <Tabs.Screen
-          name="perso"
-          options={{
-            title: t('tabs.timetable'),
-            tabBarIcon: ({ color, size }) => <Icon name="calendar-2-line" color={color} size={size} />,
-          }}
-        />
-        <Tabs.Screen
-          name="salles"
-          options={{
-            title: t('tabs.rooms'),
-            tabBarIcon: ({ color, size }) => <Icon name="building-2-line" color={color} size={size} />,
-          }}
-        />
-        <Tabs.Screen
-          name="pay"
-          options={{
-            // Hidden (no tab button) without an Izly account: connect one in the settings.
-            href: izlyLinked ? undefined : null,
-            title: t('tabs.pay'),
-            tabBarIcon: ({ color, size }) => <Icon name="wallet-3-line" color={color} size={size} />,
-          }}
-        />
-      </Tabs>
-    </PersonalDataProvider>
+      />
+      <Tabs.Screen
+        name="perso"
+        options={{
+          title: t('tabs.timetable'),
+          tabBarIcon: ({ color, size }) => <Icon name="calendar-2-line" color={color} size={size} />,
+        }}
+      />
+      <Tabs.Screen
+        name="salles"
+        options={{
+          title: t('tabs.rooms'),
+          tabBarIcon: ({ color, size }) => <Icon name="building-2-line" color={color} size={size} />,
+        }}
+      />
+      <Tabs.Screen
+        name="pay"
+        options={{
+          // Hidden (no tab button) without an Izly account: connect one in the settings.
+          href: izlyLinked ? undefined : null,
+          title: t('tabs.pay'),
+          tabBarIcon: ({ color, size }) => <Icon name="wallet-3-line" color={color} size={size} />,
+        }}
+      />
+    </Tabs>
   );
 }
 

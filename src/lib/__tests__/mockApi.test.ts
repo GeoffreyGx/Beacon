@@ -90,6 +90,7 @@ test('every university and Izly endpoint the app calls exists in the mock', () =
     'GET /edt-api/api/events_salle/:code',
     'GET /edt-api/api/events_favori/:id',
     'GET /edt-api/api/events_perso',
+    'GET /edt-api/api/exportAgenda/tdoption/:hash',
     'GET /backend-mobile/casauth',
     'POST /backend-mobile/api/card',
     'GET /izly/Home/Logon',
