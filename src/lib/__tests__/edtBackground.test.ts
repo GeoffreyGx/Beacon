@@ -63,6 +63,7 @@ function load() {
       history: require('../edtHistory') as typeof import('../edtHistory'),
       watch: require('../edtWatch') as typeof import('../edtWatch'),
       push: require('../edtPush') as typeof import('../edtPush'),
+      time: require('../time') as typeof import('../time'),
       notifications: require('expo-notifications') as typeof import('../../../tests/mocks/expo-notifications'),
     };
   });
@@ -90,7 +91,12 @@ describe('checkTimetable (periodic mode)', () => {
     // In the language saved with the snapshot (English in this fresh module copy): the prefs may be locked.
     expect(m.notifications.scheduled).toEqual([
       {
-        content: { title: 'Timetable changed', body: '🔁 Wed 9 Dec · Réseaux: S1 → S5', data: { url: '/changes' } },
+        content: {
+          title: 'Timetable changed',
+          // The events are relative to now: the day label is today's + 2 days, in Paris.
+          body: `🔁 ${m.time.shortDayLabel(m.time.parisParts(new Date(V2[1].start)).day)} · Réseaux: S1 → S5`,
+          data: { url: '/changes' },
+        },
         trigger: null,
       },
     ]);

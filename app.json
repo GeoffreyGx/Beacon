@@ -2,7 +2,7 @@
   "expo": {
     "name": "Beacon",
     "slug": "Beacon",
-    "version": "1.2.0",
+    "version": "1.2.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -73,6 +73,14 @@
       "expo-secure-store",
       "expo-status-bar",
       "expo-background-task",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "extraProguardRules": "# WorkManager (expo-background-task) creates its Room database by reflection: keep the generated constructors\n-keep class * extends androidx.room.RoomDatabase { <init>(); }\n-keep class androidx.work.impl.WorkDatabase_Impl { *; }"
+          }
+        }
+      ],
       [
         "expo-notifications",
         {
