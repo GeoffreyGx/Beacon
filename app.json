@@ -69,6 +69,7 @@
       "package": "com.geoffreygx.beacon"
     },
     "plugins": [
+      "./plugins/withAndroidAbis",
       "expo-router",
       "expo-secure-store",
       "expo-status-bar",

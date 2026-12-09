@@ -1,0 +1,54 @@
+# Manual build of an emulator APK (x86 + x86_64: Android Studio AVDs, BlueStacks…), kept as the run's
+# `apk-x86` artifact. Nothing is released, signed with the release key or announced, and the production
+# build (android-release.yml, ARM only) is unchanged. The ABIs come from plugins/withAndroidAbis.js
+# (BEACON_ANDROID_ABIS below). The APK has the runner's debug signature: uninstall the previous one first.
+name: Android x86 (emulators)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      BEACON_ANDROID_ABIS: x86,x86_64
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v5 # v6 needs accepting Gradle's proprietary Terms of Use (caching component)
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate native Android project
+        run: npx expo prebuild --platform android --clean --no-install
+
+      - name: Check the ABIs
+        run: grep -x "reactNativeArchitectures=$BEACON_ANDROID_ABIS" android/gradle.properties
+
+      - name: Build release APK (x86, x86_64)
+        working-directory: android
+        env:
+          EXPO_PUBLIC_BEACON_API_URL: ${{ vars.BEACON_API_URL }}
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Keep the APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: apk-x86
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error

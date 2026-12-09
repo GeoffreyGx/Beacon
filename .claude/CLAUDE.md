@@ -77,6 +77,10 @@ the release keystore from repo secrets → GitHub release with `Beacon-<tag>.apk
 - `.github/workflows/checks.yml` runs `npm run typecheck`, `lint`, `format:check` and `npm test` on every
   push to `dev` and on pull requests to `dev`; on `main` the release workflow calls it (`workflow_call`).
   Pushes to `dev` don't build anything.
+- **Emulator APKs** (x86 / x86_64): `plugins/withAndroidAbis.js` writes `reactNativeArchitectures` into
+  `android/gradle.properties` at prebuild (`BEACON_ANDROID_ABIS`, default every ABI; a `-PreactNativeArchitectures`
+  Gradle flag still wins, which is how the release workflow stays ARM only). `.github/workflows/android-x86.yml`
+  (manual) builds an x86 + x86_64 APK as the run artifact `apk-x86`, debug-signed, never released.
 - **Android auto-update** (`src/lib/appUpdate.ts`): once a day the app reads GitHub's latest release
   (`api.github.com/repos/GeoffreyGx/Beacon/releases/latest`), compares the `versionCode N` in the notes
   with its own, downloads the `.apk` asset, checks GitHub's SHA-256 digest and opens the Android installer
@@ -257,6 +261,9 @@ rules that matter most:
 - Background tasks don't run in the iOS simulator (no BGTaskScheduler): test the timetable check on a
   device. `triggerTaskWorkerForTestingAsync` only works in dev builds.
 - Native Android builds need ~5–10 GB of free disk space.
+- Native Android builds on Windows: the `ninja` bundled with CMake 3.22.1 can't create the long object paths of
+  Reanimated (`ninja: error: mkdir(...)`). Point `cmake.dir` in `android/local.properties` to a CMake ≥ 3.31 from
+  the SDK (its ninja handles long paths), delete `node_modules/*/android/.cxx`, and rebuild.
 - `npx expo prebuild --clean` deletes the committed `ios/ci_scripts/` with the rest of `ios/`: restore it with
   `git checkout -- ios/ci_scripts`.
 - Server URL per build type: `.env.local` (development) is overridden in release bundles by

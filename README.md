@@ -23,7 +23,16 @@ npx expo prebuild -p android --clean
 cd android && ./gradlew assembleRelease
 ```
 
-Official signed APKs are built automatically by GitHub Actions on every push to `main`.
+Official signed APKs are built automatically by GitHub Actions on every push to `main` (ARM only).
+
+For x86 / x86_64 emulators (Android Studio AVDs, BlueStacks…), choose the architectures at prebuild time
+(`plugins/withAndroidAbis.js`), or run the manual **Android x86 (emulators)** workflow (artifact `apk-x86`):
+
+```sh
+BEACON_ANDROID_ABIS=x86,x86_64 npx expo prebuild -p android --clean
+cd android && ./gradlew assembleRelease
+adb install -r app/build/outputs/apk/release/app-release.apk
+```
 
 **iOS**
 
