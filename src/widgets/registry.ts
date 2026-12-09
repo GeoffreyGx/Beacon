@@ -3,6 +3,7 @@
 import type { ComponentType } from 'react';
 import type { IconName } from '../components/Icon';
 import { BusWidget } from './BusWidget';
+import { ExamsWidget } from './ExamsWidget';
 import { LibrariesWidget } from './LibrariesWidget';
 import { RestaurantsWidget } from './RestaurantsWidget';
 import { RoomsWidget } from './RoomsWidget';
@@ -52,6 +53,13 @@ export const WIDGETS: WidgetDef[] = [
     description: () => t('widget.rooms.description'),
     icon: 'star-line',
     Component: RoomsWidget,
+  },
+  {
+    id: 'exams',
+    title: () => t('widget.exams.title'),
+    description: () => t('widget.exams.description'),
+    icon: 'file-edit-line',
+    Component: ExamsWidget,
   },
 ];
 
