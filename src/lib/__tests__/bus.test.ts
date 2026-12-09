@@ -9,6 +9,7 @@ import {
   formatHeadsign,
   isKeptLine,
   loadTimetable,
+  realtimeMismatch,
   nearestStop,
   nextDepartures,
   parseGtfs,
@@ -283,6 +284,23 @@ test('stopDepartures lists every departure from a stop, not arrivals at the end 
   expect(hhmm(d.arrival)).toBe('10:15'); // terminus
 });
 
+describe('realtimeMismatch', () => {
+  const feed = (ids: string[]) => ({
+    timestamp: 0,
+    trips: new Map(ids.map((id) => [id, { canceled: false, stops: new Map() }])),
+  });
+  const many = (prefix: string) => Array.from({ length: 30 }, (_, i) => `${prefix}${i}`);
+
+  it('flags a sizeable feed whose trips are all unknown (new timetable published)', () => {
+    expect(realtimeMismatch(tt, feed(many('renewed-')))).toBe(true);
+  });
+  it('accepts a feed with at least one known trip, a small feed or no feed', () => {
+    expect(realtimeMismatch(tt, feed([...many('other-'), tt.trips[0].id]))).toBe(false);
+    expect(realtimeMismatch(tt, feed(['renewed-1']))).toBe(false);
+    expect(realtimeMismatch(tt, null)).toBe(false);
+  });
+});
+
 describe('loadTimetable', () => {
   const cache = () => new File(Paths.document, 'bus-timetable.json');
 
@@ -320,6 +338,20 @@ describe('loadTimetable (fresh module)', () => {
     const { loadTimetable: load } = fresh();
     const fetch = mockFetch(() => new Response(feedZip()));
     await load();
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('re-downloads an outdated cache (realtime mismatch) unless it is less than 6 h old', async () => {
+    jest.useFakeTimers({ now: new Date('2026-12-08T08:00:00Z'), doNotFake: ['nextTick', 'setImmediate'] });
+    await writeCache(Date.now() - 2 * 3600_000);
+    const { loadTimetable: load } = fresh();
+    const fetch = mockFetch(() => new Response(feedZip()));
+    await load({ outdated: true });
+    expect(fetch).not.toHaveBeenCalled(); // 2 h old: the realtime feed may just lag behind
+    jest.setSystemTime(Date.now() + 5 * 3600_000);
+    await load();
+    expect(fetch).not.toHaveBeenCalled(); // not stale without the hint
+    await load({ outdated: true });
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 

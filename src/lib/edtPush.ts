@@ -138,10 +138,25 @@ async function usableLink() {
   return link.hashUrl;
 }
 
+/** The device's push token as last seen (asked here or reported by a token event). */
+let knownToken: string | null = null;
+
 async function pushToken(): Promise<string> {
   const token = await Notifications.getDevicePushTokenAsync();
   if (typeof token.data !== 'string' || !token.data) throw new Error('no push token');
+  knownToken = token.data;
   return token.data;
+}
+
+/**
+ * For the push-token listener: whether `token` is new (then sync). Asking iOS for the token (syncPush does)
+ * fires a token event too, with the same token: syncing on every event looped forever (thousands of keychain
+ * reads a second, a hot phone).
+ */
+export function isNewPushToken(token: string): boolean {
+  if (token === knownToken) return false;
+  knownToken = token;
+  return true;
 }
 
 function deviceFields(token: string): Pick<Fields, 'platform' | 'pushToken' | 'apnsEnv' | 'bundleId'> {
@@ -313,59 +328,71 @@ export const unsubscribePush = () =>
     await flushPendingDeletes();
   });
 
+/** A sync waiting for its turn: further calls join it rather than queueing more of the same. */
+let waiting: { enabled: boolean; run: Promise<void> } | null = null;
+
 /**
  * Keeps the subscription in step (launch, back to the foreground, new push token, new link, other
  * language): sends what changed, else a heartbeat once a day. `enabled` = instant mode is on. Never throws.
  */
-export const syncPush = (enabled: boolean) =>
-  serial(async () => {
-    if (!beaconApiAvailable) return;
-    await flushPendingDeletes();
-    if (!enabled) {
-      // Instant mode off but a subscription is still saved (mode changed while offline, data restored…).
-      const stale = await readSub();
-      if (stale) {
-        await dropSub(stale);
-        await flushPendingDeletes();
-      }
-      return;
-    }
-    const sub = await readSub();
-    if (!sub) {
-      // Deleted by the server (dead token, 60 days without news…): sign up again, quietly.
-      await quietSubscribe();
-      return;
-    }
-
-    const patch: Partial<Fields> = {};
-    const token = await pushToken().catch(() => null);
-    if (token && token !== sub.sent.pushToken) Object.assign(patch, deviceFields(token));
-    const hash = await usableLink();
-    if (hash && hash !== sub.sent.hash) patch.hash = hash;
-    if (getLang() !== sub.sent.lang) Object.assign(patch, { lang: getLang(), texts: texts() });
-    // Other language, or a subscription from a version without detailed pushes.
-    const details = detailTexts();
-    if (JSON.stringify(details) !== JSON.stringify(sub.sent.details)) patch.details = details;
-    if (appVersion() !== sub.sent.appVersion) patch.appVersion = appVersion();
-    if (!Object.keys(patch).length && Date.now() - sub.heartbeatAt < HEARTBEAT_MS) return;
-
-    const res = await request(
-      `${PATH}/${encodeURIComponent(sub.id)}`,
-      authed(sub.secret, { method: 'PUT', body: JSON.stringify(patch) }),
-      patch.hash ? SLOW_TIMEOUT_MS : undefined,
-    ).catch(() => null);
-    if (!res) return; // offline: next time
-    if (res.status === 401 || res.status === 404) {
-      await removeItem(SUB_KEY);
-      await quietSubscribe();
-      return;
-    }
-    if (res.status !== 200) return;
-    const sent = { ...sub.sent, ...patch };
-    await saveSub({ ...sub, sent, heartbeatAt: Date.now() });
-    // The server can't use the link any more: have the next foreground load replace it.
-    if (res.body.status === 'refresh') await updateWatchLink({ hashUrl: sent.hash, broken: true });
+export function syncPush(enabled: boolean): Promise<void> {
+  if (waiting?.enabled === enabled) return waiting.run;
+  const run = serial(async () => {
+    if (waiting?.run === run) waiting = null;
+    await doSyncPush(enabled);
   });
+  waiting = { enabled, run };
+  return run;
+}
+
+async function doSyncPush(enabled: boolean) {
+  if (!beaconApiAvailable) return;
+  await flushPendingDeletes();
+  if (!enabled) {
+    // Instant mode off but a subscription is still saved (mode changed while offline, data restored…).
+    const stale = await readSub();
+    if (stale) {
+      await dropSub(stale);
+      await flushPendingDeletes();
+    }
+    return;
+  }
+  const sub = await readSub();
+  if (!sub) {
+    // Deleted by the server (dead token, 60 days without news…): sign up again, quietly.
+    await quietSubscribe();
+    return;
+  }
+
+  const patch: Partial<Fields> = {};
+  const token = await pushToken().catch(() => null);
+  if (token && token !== sub.sent.pushToken) Object.assign(patch, deviceFields(token));
+  const hash = await usableLink();
+  if (hash && hash !== sub.sent.hash) patch.hash = hash;
+  if (getLang() !== sub.sent.lang) Object.assign(patch, { lang: getLang(), texts: texts() });
+  // Other language, or a subscription from a version without detailed pushes.
+  const details = detailTexts();
+  if (JSON.stringify(details) !== JSON.stringify(sub.sent.details)) patch.details = details;
+  if (appVersion() !== sub.sent.appVersion) patch.appVersion = appVersion();
+  if (!Object.keys(patch).length && Date.now() - sub.heartbeatAt < HEARTBEAT_MS) return;
+
+  const res = await request(
+    `${PATH}/${encodeURIComponent(sub.id)}`,
+    authed(sub.secret, { method: 'PUT', body: JSON.stringify(patch) }),
+    patch.hash ? SLOW_TIMEOUT_MS : undefined,
+  ).catch(() => null);
+  if (!res) return; // offline: next time
+  if (res.status === 401 || res.status === 404) {
+    await removeItem(SUB_KEY);
+    await quietSubscribe();
+    return;
+  }
+  if (res.status !== 200) return;
+  const sent = { ...sub.sent, ...patch };
+  await saveSub({ ...sub, sent, heartbeatAt: Date.now() });
+  // The server can't use the link any more: have the next foreground load replace it.
+  if (res.body.status === 'refresh') await updateWatchLink({ hashUrl: sent.hash, broken: true });
+}
 
 /** Sign-out: delete the subscription (now or later). */
 export const clearPush = unsubscribePush;

@@ -210,8 +210,8 @@ export function NowBar({ focused, insets }: { focused: boolean; insets: EdgeInse
 
   // Not fetched while a class is about to start: that view doesn't show the bus.
   const showBus = !!bus && !soon;
-  const { timetable, error: busError } = useTimetable(focused && showBus);
   const rt = useRealtime(focused && showBus);
+  const { timetable, error: busError } = useTimetable(focused && showBus, rt);
 
   const lunchCampus = campusOf(lunchRef?.room);
   const restoId = lunch && lunchCampus !== undefined ? restoForCampus(lunchCampus) : null;

@@ -20,7 +20,8 @@ Jest (`jest-expo` preset) + React Native Testing Library: `npm test`, `npm run t
   Screens aren't unit-tested: Expo recommends end-to-end tests (Maestro) for whole screens.
 - Native wrappers get in-memory mocks (`jest.config.js` → `tests/mocks/`): keychain (`__store` from
   `expo-secure-store`), files (`__files` / `__dirs` from `expo-file-system`), `expo/fetch` → global fetch,
-  `expo-notifications` (`scheduled` lists the scheduled notifications). They are reset before each test.
+  `expo-notifications` (`scheduled` lists the scheduled notifications), `expo-network` (`__emit(state)` plays a
+  connectivity change). They are reset before each test.
 - Network: `mockFetch(handler)` from `tests/helpers.ts`. Never make a real request (university servers included).
 - Modules that keep state (caches, "already loaded"): load a fresh copy with `freshModule(() => require(…))`
   (option `platform: 'android'`), and call `mockFetch` after it. `flush()` lets async work run.

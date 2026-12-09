@@ -75,7 +75,7 @@ describe('live hooks', () => {
     expect(result.current).toBe(1_000_000);
   });
 
-  it('useAttendance polls every 5 s while active and reports errors', async () => {
+  it('useAttendance polls every 30 s while active and reports errors', async () => {
     let n = 0;
     const fetch = mockFetch(() =>
       n++ === 1 ? new Response('', { status: 500 }) : json({ lieux: [{ libelle: 'R', repas: n }] }),
@@ -84,13 +84,13 @@ describe('live hooks', () => {
     await act(() => flush());
     expect(result.current).toMatchObject({ attendance: { count: 1 }, error: null });
     await act(async () => {
-      await jest.advanceTimersByTimeAsync(5000);
+      await jest.advanceTimersByTimeAsync(30_000);
       await flush();
     });
     expect(result.current.error).toContain('500');
     expect(result.current.attendance).toMatchObject({ count: 1 }); // keeps the last value
     await act(async () => {
-      await jest.advanceTimersByTimeAsync(5000);
+      await jest.advanceTimersByTimeAsync(30_000);
       await flush();
     });
     expect(result.current).toMatchObject({ attendance: { count: 3 }, error: null });

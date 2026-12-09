@@ -2,7 +2,7 @@
   "expo": {
     "name": "Beacon",
     "slug": "Beacon",
-    "version": "1.2.1",
+    "version": "1.2.2",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -69,6 +69,7 @@
       "package": "com.geoffreygx.beacon"
     },
     "plugins": [
+      "./plugins/withAndroidAbis",
       "expo-router",
       "expo-secure-store",
       "expo-status-bar",

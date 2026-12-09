@@ -1,6 +1,7 @@
 // "Salles favorites": whether each pinned room is free now and in 1 h 30, with
 // the time its state changes. Rooms are pinned with the star on the "Salles"
-// tab; tapping the widget opens it.
+// tab; tapping the widget opens it. Each download is kept on the device: without network, the saved copy is
+// shown (with "Hors ligne" and since when) and the rooms are downloaded again as soon as the network is back.
 import { useMemo } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { router, useIsFocused } from 'expo-router';
@@ -10,7 +11,7 @@ import { t } from '../lib/i18n';
 import { usePinnedRooms, type PinnedRoom } from '../lib/pinnedRooms';
 import { useSession } from '../lib/sessionContext';
 import { makeStyles, useAppTheme } from '../lib/theme';
-import { formatMinutes, parisParts } from '../lib/time';
+import { formatMinutes, parisParts, savedAtLabel } from '../lib/time';
 import { useNow } from '../lib/useLive';
 import { useOnRefresh } from '../lib/refresh';
 import { useRoomEvents, type RoomEventsState } from '../lib/useRoomEvents';
@@ -60,17 +61,27 @@ export function RoomsWidget() {
 
 function PinnedRooms({ token, rooms, onUnauthorized }: { token: string; rooms: PinnedRoom[]; onUnauthorized: () => void }) {
   const styles = useStyles();
+  const { colors } = useAppTheme();
   const focused = useIsFocused();
   const now = useNow(30_000, focused);
   const codes = useMemo(() => rooms.map((r) => r.code), [rooms]);
-  const { get, revalidate } = useRoomEvents(token, codes, onUnauthorized);
-  useOnRefresh(revalidate);
+  const { get, savedAt, refresh } = useRoomEvents(token, codes, onUnauthorized, { offlineCodes: codes });
+  useOnRefresh(refresh);
   const later = now + LATER_MS;
+  // Oldest offline copy shown, if any.
+  const saved = rooms.map((r) => savedAt(r.code)).filter((v): v is number => v !== undefined);
+  const oldest = saved.length ? Math.min(...saved) : null;
 
   return (
     <View style={styles.wrap}>
       <View style={styles.headerRow}>
-        <View style={styles.nameCol} />
+        <View style={[styles.nameCol, styles.offline]}>
+          {oldest !== null && (
+            <View accessible accessibilityLabel={t('offline.short', { when: savedAtLabel(oldest) })}>
+              <Icon name="wifi-off-line" size={14} color={colors.textMuted} />
+            </View>
+          )}
+        </View>
         <Text style={styles.colTitle} accessibilityLabel={t('roomsWidget.now')}>
           {t('roomsWidget.colNow')}
         </Text>
@@ -158,6 +169,7 @@ function SlotCell({ slot }: { slot: Slot }) {
 
 const useStyles = makeStyles((c) => ({
   wrap: { paddingHorizontal: 12, paddingVertical: 8 },
+  offline: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   empty: { padding: 12 },
   emptyText: { fontSize: 13, color: c.textMuted },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingBottom: 4 },

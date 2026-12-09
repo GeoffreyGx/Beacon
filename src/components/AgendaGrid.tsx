@@ -6,6 +6,7 @@ import type { RoomEvent } from '../lib/edt';
 import { clusterWidths, placeEvents, titleField, type PlacedEvent } from '../lib/events';
 import { eventColors, makeStyles, useAppTheme } from '../lib/theme';
 import { formatMinutes, parisParts, shortDayLabel, todayKey } from '../lib/time';
+import { useNow } from '../lib/useLive';
 import { DAY_END, DAY_START } from './RoomTimeline';
 import { t } from '../lib/i18n';
 
@@ -16,6 +17,8 @@ const GRID_H = toY(DAY_END);
 const HOURS = Array.from({ length: (DAY_END - DAY_START) / 60 }, (_, i) => DAY_START + i * 60);
 
 type Props = {
+  /** Whether the screen is shown: the current-time line only ticks then. Default true. */
+  active?: boolean;
   days: string[];
   events: RoomEvent[];
   onSelect: (event: RoomEvent) => void;
@@ -23,19 +26,13 @@ type Props = {
   recenter: number;
 };
 
-function useNowMinutes() {
-  const [now, setNow] = useState(() => parisParts(new Date()).minutes);
-  useEffect(() => {
-    const id = setInterval(() => setNow(parisParts(new Date()).minutes), 30_000);
-    return () => clearInterval(id);
-  }, []);
-  return now;
-}
+/** Paris minutes of the day, ticking every 30 s while `active` (tab shown, app in the foreground). */
+const useNowMinutes = (active: boolean) => parisParts(new Date(useNow(30_000, active))).minutes;
 
-export function AgendaGrid({ days, events, onSelect, recenter }: Props) {
+export function AgendaGrid({ active = true, days, events, onSelect, recenter }: Props) {
   const styles = useStyles();
   const { colors } = useAppTheme();
-  const now = useNowMinutes();
+  const now = useNowMinutes(active);
   const today = todayKey();
   const nowVisible = now >= DAY_START && now < DAY_END;
   const showHeader = days.length > 1;

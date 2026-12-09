@@ -77,6 +77,10 @@ the release keystore from repo secrets → GitHub release with `Beacon-<tag>.apk
 - `.github/workflows/checks.yml` runs `npm run typecheck`, `lint`, `format:check` and `npm test` on every
   push to `dev` and on pull requests to `dev`; on `main` the release workflow calls it (`workflow_call`).
   Pushes to `dev` don't build anything.
+- **Emulator APKs** (x86 / x86_64): `plugins/withAndroidAbis.js` writes `reactNativeArchitectures` into
+  `android/gradle.properties` at prebuild (`BEACON_ANDROID_ABIS`, default every ABI; a `-PreactNativeArchitectures`
+  Gradle flag still wins, which is how the release workflow stays ARM only). `.github/workflows/android-x86.yml`
+  (manual) builds an x86 + x86_64 APK as the run artifact `apk-x86`, debug-signed, never released.
 - **Android auto-update** (`src/lib/appUpdate.ts`): once a day the app reads GitHub's latest release
   (`api.github.com/repos/GeoffreyGx/Beacon/releases/latest`), compares the `versionCode N` in the notes
   with its own, downloads the `.apk` asset, checks GitHub's SHA-256 digest and opens the Android installer
@@ -85,14 +89,14 @@ the release keystore from repo secrets → GitHub release with `Beacon-<tag>.apk
 
 ## Features
 
-| Tab / screen   | Route                      |                                                                                                                                                                                                                                   |
-| -------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Accueil        | `src/app/(tabs)/index.tsx` | Contextual "now bar" header (class in progress, next class, lunch, bus home…), alerts (server alerts, unread timetable changes, app update), student card button, editable widgets (Aujourd'hui, Resto U, Bus, Salles favorites). |
-| Mon EDT        | `(tabs)/perso.tsx`         | Timetable of the selected favourite: one day with swipe on phones, week grid on wide screens; history button → `changes.tsx`.                                                                                                     |
-| Salles         | `(tabs)/salles.tsx`        | Room availability grid (rooms × 30-min slots) with a draggable time cursor, search, campus filter, pinned rooms.                                                                                                                  |
-| Payer          | `(tabs)/pay.tsx`           | Izly balance, QR payment, history. Tab hidden unless an Izly account is linked.                                                                                                                                                   |
-| Carte étudiant | `src/app/card.tsx`         | Digital student card with barcode (cached offline).                                                                                                                                                                               |
-| Réglages       | `src/app/settings.tsx`     | Theme, language, bus stops, timetable notifications, Izly, logout; "Développement" section in dev builds only.                                                                                                                    |
+| Tab / screen   | Route                      |                                                                                                                                                                                                                                                        |
+| -------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Accueil        | `src/app/(tabs)/index.tsx` | Contextual "now bar" header (class in progress, next class, lunch, bus home…), alerts (server alerts, unread timetable changes, app update), student card button, editable widgets (Aujourd'hui, Resto U, Bus, Salles favorites, Évaluations à venir). |
+| Mon EDT        | `(tabs)/perso.tsx`         | Timetable of the selected favourite: one day with swipe on phones, week grid on wide screens; history button → `changes.tsx`.                                                                                                                          |
+| Salles         | `(tabs)/salles.tsx`        | Room availability grid (rooms × 30-min slots) with a draggable time cursor, search, campus filter, pinned rooms.                                                                                                                                       |
+| Payer          | `(tabs)/pay.tsx`           | Izly balance, QR payment, history. Tab hidden unless an Izly account is linked.                                                                                                                                                                        |
+| Carte étudiant | `src/app/card.tsx`         | Digital student card with barcode (cached offline).                                                                                                                                                                                                    |
+| Réglages       | `src/app/settings.tsx`     | Theme, language, bus stops, timetable notifications, Izly, logout; "Développement" section in dev builds only.                                                                                                                                         |
 
 First launch shows the onboarding (`src/components/Onboarding.tsx`): university login → optional Izly
 login → preferences (theme, language, bus stops, timetable change notifications, location). The timetable
@@ -105,6 +109,17 @@ to today) and `assets/demo/` images (`python3 assets/demo/generate.py`); nothing
 Izly (`izly/session.ts` refuses the demo account). Buses, Crous, libraries and the Beacon server stay real. A home
 banner (`DemoBanner`) says so; Réglages → Quitter la démo signs out. A new university / Izly call → answer it in
 demo mode too.
+
+**Offline copy** (`src/lib/offlineCache.ts`, for spotty campus networks): the favoris, the last 3 timetables shown
+(`Paths.document/offline-timetable.json`), the room list (`offline-room-list.json`) and the pinned rooms' events from
+today on (`offline-rooms.json`; never the other rooms) are saved by every successful download and deleted at logout.
+Saved copies are shown at once and replaced by the download, so Mon EDT, the now bar, the timetable widgets, the
+favourite rooms widget and the pinned rooms of Salles work without network (`useRoomEvents(…, { offlineCodes })`: the
+pinned codes). A failed download (not a session error) keeps the copy shown (`sync: 'offline'`, `useRoomEvents().offline`)
+and is retried by `useRetryWhileOffline` (`src/lib/connectivity.ts`: `expo-network` reconnect, back to the foreground,
+every 30 s in the foreground). Refreshing keeps what is shown (`refreshing` → spinner in the `DateBar` button). Offline
+indicators: `OfflineNotice` (home card with a retry; an icon in Mon EDT's status bar), an icon in the rooms widget header
+and in the Salles status bar. Bump `VERSION` in `offlineCache.ts` when a saved shape changes.
 
 ## Timetable changes (history, alert, notifications)
 
@@ -215,6 +230,10 @@ anonymous statistics, static content and timetable change pushes (`edtPush.ts` a
   `setItem` records every key in an index so the dev "Effacer toutes les données" button
   (`src/debug/wipe.ts`: keychain, files, cookies, server statistics, then reload → onboarding) finds them all.
 - **Shared state outside React**: `createStore(initial)` from `src/lib/store.ts` (`useSyncExternalStore`).
+- **Polling** (live data: Crous, libraries, bus realtime): `createPoller(fetcher, ms)` from `src/lib/poller.ts`, one
+  request per key for every component watching it, paused in the background. Keep intervals ≥ 30 s: every request
+  keeps the radio awake (heat and battery, low-end Android phones). Clocks: `useNow(ms, active)` with the screen's
+  focus, never a bare `setInterval`.
 - **Theme**: `makeStyles((c) => ({…}))` from `src/lib/theme.tsx` → `useStyles()`; colours come from the
   palette (light / OLED dark), never hard-coded per screen.
 - **WebViews** (login, student card, Izly) must use `allowOnly(req, HOSTS)` in `onShouldStartLoadWithRequest`
@@ -257,6 +276,9 @@ rules that matter most:
 - Background tasks don't run in the iOS simulator (no BGTaskScheduler): test the timetable check on a
   device. `triggerTaskWorkerForTestingAsync` only works in dev builds.
 - Native Android builds need ~5–10 GB of free disk space.
+- Native Android builds on Windows: the `ninja` bundled with CMake 3.22.1 can't create the long object paths of
+  Reanimated (`ninja: error: mkdir(...)`). Point `cmake.dir` in `android/local.properties` to a CMake ≥ 3.31 from
+  the SDK (its ninja handles long paths), delete `node_modules/*/android/.cxx`, and rebuild.
 - `npx expo prebuild --clean` deletes the committed `ios/ci_scripts/` with the rest of `ios/`: restore it with
   `git checkout -- ios/ci_scripts`.
 - Server URL per build type: `.env.local` (development) is overridden in release bundles by

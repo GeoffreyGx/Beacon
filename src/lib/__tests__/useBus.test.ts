@@ -1,7 +1,12 @@
 import { act, renderHook } from '@testing-library/react-native';
 import { flush, freshModule, mockFetch } from '../../../tests/helpers';
+import type { RealtimeFeed } from '../gtfsRt';
 
-jest.mock('../bus', () => ({ loadTimetable: jest.fn() }));
+jest.mock('../bus', () => ({
+  loadTimetable: jest.fn(),
+  realtimeMismatch: (tt: { trips: { id: string }[] }, rt: { trips: Map<string, unknown> } | null) =>
+    !!rt && rt.trips.size > 0 && !tt.trips.some((trip) => rt.trips.has(trip.id)),
+}));
 jest.mock('../gtfsRt', () => ({ fetchRealtime: jest.fn() }));
 
 function load() {
@@ -33,6 +38,26 @@ test('useTimetable does nothing while inactive', async () => {
   await renderHook(() => m.useTimetable(false));
   await settle();
   expect(m.bus.loadTimetable).not.toHaveBeenCalled();
+});
+
+test('useTimetable re-downloads the timetable once when the realtime feed matches none of its trips', async () => {
+  const m = load();
+  const old = { trips: [{ id: 'old-1' }] };
+  const renewed = { trips: [{ id: 'new-1' }] };
+  m.bus.loadTimetable.mockResolvedValueOnce(old).mockResolvedValue(renewed);
+  const rt = { timestamp: 1, trips: new Map([['new-1', { canceled: false, stops: new Map() }]]) };
+  const { result, rerender } = await renderHook(({ feed }: { feed: RealtimeFeed | null }) => m.useTimetable(true, feed), {
+    initialProps: { feed: null },
+  });
+  await settle();
+  expect(result.current.timetable).toBe(old);
+  await rerender({ feed: rt });
+  await settle();
+  expect(m.bus.loadTimetable).toHaveBeenLastCalledWith({ outdated: true });
+  expect(result.current.timetable).toBe(renewed);
+  await rerender({ feed: { ...rt } }); // next poll, still matching
+  await settle();
+  expect(m.bus.loadTimetable).toHaveBeenCalledTimes(2);
 });
 
 test('useRealtime polls every 30 s and falls back to the timetable (null) on failure', async () => {

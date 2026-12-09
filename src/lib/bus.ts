@@ -50,6 +50,11 @@ export const samePlace = (a: string, b: string) => a === b || (isCentre(a) && is
 /** Re-download the timetable after this long (the feed is published every few days). */
 const MAX_AGE_MS = 3 * 24 * 3600_000;
 const CACHE_VERSION = 6;
+/** A realtime feed that matches none of the cached trips means a new timetable was published (new trip IDs):
+ * re-download it, at most this often (the realtime feed can briefly lag behind a new timetable too). */
+const MISMATCH_MAX_AGE_MS = 6 * 3600_000;
+/** Below this many trips the realtime feed is too small to tell (e.g. late at night). */
+const MISMATCH_MIN_TRIPS = 20;
 
 /** [stop_id, seconds since the start of the service day (may exceed 24 h)], in stop order. */
 type StopTime = [string, number];
@@ -264,8 +269,22 @@ async function download(): Promise<Timetable> {
   return tt;
 }
 
-/** Cached timetable, re-downloaded when older than MAX_AGE_MS (falls back to the stale copy offline). */
-export function loadTimetable(): Promise<Timetable> {
+/**
+ * True when `rt` was built for another timetable than `tt`: a sizeable feed whose trip IDs are all unknown.
+ * The operator renews trip IDs with each new timetable, so a cached timetable from before that never
+ * matches the realtime feed and every departure falls back to its scheduled time.
+ */
+export function realtimeMismatch(tt: Timetable, rt: RealtimeFeed | null): boolean {
+  if (!rt || rt.trips.size < MISMATCH_MIN_TRIPS) return false;
+  return !tt.trips.some((trip) => rt.trips.has(trip.id));
+}
+
+/**
+ * Cached timetable, re-downloaded when older than MAX_AGE_MS (falls back to the stale copy offline).
+ * `outdated`: the caller knows the cache is out of date (see `realtimeMismatch`): re-download it unless it is
+ * younger than MISMATCH_MAX_AGE_MS.
+ */
+export function loadTimetable({ outdated = false }: { outdated?: boolean } = {}): Promise<Timetable> {
   loading ??= (async () => {
     if (!memory) {
       try {
@@ -278,7 +297,8 @@ export function loadTimetable(): Promise<Timetable> {
         // corrupted cache: download again
       }
     }
-    const stale = !!memory && Date.now() - memory.fetchedAt > MAX_AGE_MS;
+    const age = memory ? Date.now() - memory.fetchedAt : 0;
+    const stale = age > MAX_AGE_MS || (outdated && age > MISMATCH_MAX_AGE_MS);
     if (!memory || (stale && Date.now() - lastFailure > RETRY_AFTER_MS)) {
       try {
         memory = await download();

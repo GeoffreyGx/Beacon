@@ -21,11 +21,24 @@ type Props = {
   live: boolean;
   onLive: () => void;
   onRefresh: () => void;
+  /** A refresh is running: spinner in place of the refresh icon. */
+  refreshing?: boolean;
   /** Extra buttons shown just before the refresh button. */
   actions?: ReactNode;
 };
 
-export function DateBar({ day, onDayChange, dateLabel, dateA11yLabel, step = 1, live, onLive, onRefresh, actions }: Props) {
+export function DateBar({
+  day,
+  onDayChange,
+  dateLabel,
+  dateA11yLabel,
+  step = 1,
+  live,
+  onLive,
+  onRefresh,
+  refreshing,
+  actions,
+}: Props) {
   const styles = useStyles();
   const { colors } = useAppTheme();
   const [calendarOpen, setCalendarOpen] = useState(false);
@@ -64,7 +77,7 @@ export function DateBar({ day, onDayChange, dateLabel, dateA11yLabel, step = 1, 
       <LiveButton live={live} onPress={onLive} />
       <View style={styles.actions}>
         {actions}
-        <IconButton icon="refresh-line" label={t('common.reload')} onPress={onRefresh} />
+        <IconButton icon="refresh-line" label={t('common.reload')} onPress={onRefresh} busy={refreshing} />
       </View>
 
       <CalendarSheet

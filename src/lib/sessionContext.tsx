@@ -5,6 +5,7 @@ import { clearCredentials, getCredentials } from './credentials';
 import { clearEdtWatch } from './edtBackground';
 import { CAS_SERVICE, edt } from './edt';
 import { clearIzly } from './izly';
+import { clearOfflineData } from './offlineCache';
 import { clearToken, getToken, setToken } from './session';
 import { clearStudentCard } from './studentCard';
 import { t } from './i18n';
@@ -65,7 +66,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = useCallback(async (msg?: string) => {
-    await Promise.all([clearToken(), clearStudentCard(), clearCredentials(), clearIzly(), clearEdtWatch()]);
+    await Promise.all([clearToken(), clearStudentCard(), clearCredentials(), clearIzly(), clearEdtWatch(), clearOfflineData()]);
     setMessage(msg);
     setTokenState(null);
   }, []);

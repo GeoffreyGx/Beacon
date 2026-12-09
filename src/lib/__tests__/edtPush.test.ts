@@ -1,4 +1,4 @@
-import { freshModule, headersOf, json, mockFetch } from '../../../tests/helpers';
+import { flush, freshModule, headersOf, json, mockFetch } from '../../../tests/helpers';
 
 const BEACON = 'https://beacon.test';
 const SUBS = `${BEACON}/v1/notify/subscriptions`;
@@ -176,6 +176,39 @@ describe('subscribePush', () => {
 });
 
 describe('syncPush', () => {
+  it('asking for the token reports it again (iOS): that event must not sync again (it looped forever)', async () => {
+    const m = load();
+    await subscribed(m);
+    server();
+    // What useEdtTaskSync does with token events, and what iOS does when asked for the token.
+    let syncs = 0;
+    const onTokenEvent = (token: string) => {
+      if (m.push.isNewPushToken(token)) {
+        syncs++;
+        m.push.syncPush(true);
+      }
+    };
+    m.notifications.getDevicePushTokenAsync.mockImplementation(async () => {
+      onTokenEvent(TOKEN);
+      return { type: 'ios', data: TOKEN };
+    });
+    await m.push.syncPush(true);
+    await flush(20);
+    expect(syncs).toBeLessThanOrEqual(1);
+    expect(m.notifications.getDevicePushTokenAsync.mock.calls.length).toBeLessThanOrEqual(2);
+    expect(m.push.isNewPushToken(TOKEN)).toBe(false);
+    expect(m.push.isNewPushToken('cd'.repeat(32))).toBe(true); // a real change still syncs
+  });
+
+  it('calls made while one is waiting join it', async () => {
+    const m = load();
+    await subscribed(m);
+    server();
+    m.notifications.getDevicePushTokenAsync.mockClear();
+    await Promise.all(Array.from({ length: 50 }, () => m.push.syncPush(true)));
+    expect(m.notifications.getDevicePushTokenAsync.mock.calls.length).toBeLessThanOrEqual(2);
+  });
+
   it('sends nothing more the same day when nothing changed', async () => {
     const m = load();
     await subscribed(m);

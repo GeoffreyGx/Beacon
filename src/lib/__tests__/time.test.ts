@@ -10,6 +10,7 @@ import {
   monthLabel,
   parisEpoch,
   parisParts,
+  savedAtLabel,
   shortDayLabel,
   todayKey,
   weekday,
@@ -135,4 +136,11 @@ describe('labels', () => {
     // Midnight UTC is still the previous evening in Los Angeles: the label must not shift.
     expect(dateLabel('2026-12-01')).toBe('Tuesday 1 December');
   });
+});
+
+test('savedAtLabel: the time today, the day and time before (Paris)', async () => {
+  await setLang('fr');
+  const now = Date.parse('2026-12-09T18:00:00+01:00');
+  expect(savedAtLabel(Date.parse('2026-12-09T00:30:00+01:00'), now)).toBe('00:30');
+  expect(savedAtLabel(Date.parse('2026-12-08T23:45:00+01:00'), now)).toMatch(/^Mar\.? 8 déc\.?, 23:45$/);
 });

@@ -107,8 +107,8 @@ export function BusWidget() {
   const { colors } = useAppTheme();
   const prefs = useBusPrefs();
   const { homeStop, centreStop, campusStop, widgetStop } = prefs;
-  const { timetable, error } = useTimetable(focused);
   const rt = useRealtime(focused);
+  const { timetable, error } = useTimetable(focused, rt);
   const now = useNow(15_000, focused);
   const { limitedBuses } = useDebug();
   const [pickerOpen, setPickerOpen] = useState(false);

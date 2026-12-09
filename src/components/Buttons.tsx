@@ -1,25 +1,40 @@
 // Shared controls: icon button, filled / outlined buttons, theme toggle (cycling) and theme picker (segmented).
-import { Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { makeStyles, useAppTheme, type ThemeMode } from '../lib/theme';
 import { Icon, type IconName } from './Icon';
 import { t } from '../lib/i18n';
 
+/** Icon-only button; `busy` shows a spinner in place of the icon (and ignores taps). */
 export function IconButton({
   icon,
   label,
   onPress,
   color,
+  busy = false,
 }: {
   icon: IconName;
   label: string;
   onPress: () => void;
   color?: string;
+  busy?: boolean;
 }) {
   const styles = useStyles();
   const { colors } = useAppTheme();
   return (
-    <Pressable onPress={onPress} hitSlop={8} accessibilityRole="button" accessibilityLabel={label} style={styles.iconButton}>
-      <Icon name={icon} size={22} color={color ?? colors.primary} />
+    <Pressable
+      onPress={onPress}
+      disabled={busy}
+      hitSlop={8}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ busy }}
+      style={styles.iconButton}
+    >
+      {busy ? (
+        <ActivityIndicator size="small" color={color ?? colors.primary} style={styles.iconSpinner} />
+      ) : (
+        <Icon name={icon} size={22} color={color ?? colors.primary} />
+      )}
     </Pressable>
   );
 }
@@ -152,6 +167,7 @@ export function Segmented<T extends string>({
 
 const useStyles = makeStyles((c) => ({
   iconButton: { padding: 4 },
+  iconSpinner: { width: 22, height: 22 },
   button: {
     flexDirection: 'row',
     alignItems: 'center',

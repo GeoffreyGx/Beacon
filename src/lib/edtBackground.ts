@@ -34,7 +34,7 @@ import {
   updateWatchLink,
   writeSnapshot,
 } from './edtWatch';
-import { clearPush, PushError, subscribePush, syncPush, unsubscribePush, type PushFailure } from './edtPush';
+import { clearPush, isNewPushToken, PushError, subscribePush, syncPush, unsubscribePush, type PushFailure } from './edtPush';
 import { parseIcs } from './ics';
 import { applySavedLang, t } from './i18n';
 import { getPref, removePref, setPref } from './prefs';
@@ -216,7 +216,10 @@ export function useEdtTaskSync() {
     const app = AppState.addEventListener('change', (state) => {
       if (state === 'active') syncEdtPush();
     });
-    const token = Notifications.addPushTokenListener(() => syncEdtPush());
+    // Only a token that changed: asking for the token (syncPush does) reports it again.
+    const token = Notifications.addPushTokenListener((t) => {
+      if (typeof t.data === 'string' && isNewPushToken(t.data)) syncEdtPush();
+    });
     return () => {
       app.remove();
       token.remove();

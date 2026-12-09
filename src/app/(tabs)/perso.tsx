@@ -3,13 +3,14 @@
 // the timetable changes (/changes), with a dot while some are unread.
 import { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useIsFocused } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AgendaGrid } from '../../components/AgendaGrid';
 import { DateBar } from '../../components/DateBar';
 import { DayPager } from '../../components/DayPager';
 import { EventSheet } from '../../components/EventSheet';
 import { Icon } from '../../components/Icon';
+import { OfflineNotice } from '../../components/OfflineNotice';
 import { OptionSheet } from '../../components/OptionSheet';
 import type { RoomEvent } from '../../lib/edt';
 import { useChangeHistory } from '../../lib/edtHistory';
@@ -27,9 +28,10 @@ export default function PersonalScreen() {
   const insets = useSafeAreaInsets();
   const styles = useStyles();
   const { colors } = useAppTheme();
-  const { favoris, selected: favori, selectFavori, events, error, reload } = usePersonalData();
+  const { favoris, selected: favori, selectFavori, events, error, reload, refreshing } = usePersonalData();
   const [pickerOpen, setPickerOpen] = useState(false);
   const { unread } = useChangeHistory();
+  const focused = useIsFocused();
 
   const [day, setDay] = useState(todayKey);
   const [recenter, setRecenter] = useState(0);
@@ -65,7 +67,7 @@ export default function PersonalScreen() {
             <ActivityIndicator color={colors.textMuted} />
           </View>
         ) : wide ? (
-          <AgendaGrid days={weekDays} events={events} onSelect={setSelected} recenter={recenter} />
+          <AgendaGrid active={focused} days={weekDays} events={events} onSelect={setSelected} recenter={recenter} />
         ) : (
           <DayPager
             day={day}
@@ -73,7 +75,7 @@ export default function PersonalScreen() {
             renderDay={(d) => (
               <View style={styles.flex}>
                 <Text style={styles.dayTitle}>{dayLabel(d)}</Text>
-                <AgendaGrid days={[d]} events={events} onSelect={setSelected} recenter={recenter} />
+                <AgendaGrid active={focused} days={[d]} events={events} onSelect={setSelected} recenter={recenter} />
               </View>
             )}
           />
@@ -89,6 +91,7 @@ export default function PersonalScreen() {
         live={live}
         onLive={goLive}
         onRefresh={reload}
+        refreshing={refreshing}
         actions={
           <Pressable
             onPress={() => router.push('/changes')}
@@ -122,6 +125,7 @@ export default function PersonalScreen() {
           <Text style={styles.muted} numberOfLines={1}>
             {events ? t(wide ? 'perso.countWeek' : 'perso.countDay', { count }) : t('perso.loading')}
           </Text>
+          <OfflineNotice variant="inline" />
         </View>
       </View>
 
