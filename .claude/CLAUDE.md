@@ -230,6 +230,10 @@ anonymous statistics, static content and timetable change pushes (`edtPush.ts` a
   original artwork from `assets/icon-src/generate.py`.
 - **Debug code** stays behind `__DEV__` (Metro strips it from release bundles).
 - Tabs: `import { Tabs } from 'expo-router/js-tabs'` (JS tabs, so SVG icons work everywhere).
+- **Polling** (live data: Crous, libraries, bus realtime): `createPoller(fetcher, ms)` from `src/lib/poller.ts`, one
+  request per key for every component watching it, paused in the background. Keep intervals ≥ 30 s: every request
+  keeps the radio awake (heat and battery, low-end Android phones). Clocks: `useNow(ms, active)` with the screen's
+  focus, never a bare `setInterval`.
 - RN 0.88 typing: refs are `useRef<ComponentRef<typeof View>>`; `WebView` is typed as a function
   component, so use the `injectedJavaScript` prop rather than a ref.
 

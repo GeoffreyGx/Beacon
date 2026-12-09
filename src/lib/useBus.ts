@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { loadTimetable, realtimeMismatch, type Timetable } from './bus';
 import { fetchRealtime, type RealtimeFeed } from './gtfsRt';
 import { useOnRefresh } from './refresh';
-import { useNow } from './useLive';
+import { createPoller } from './poller';
 
 const RT_REFRESH_MS = 30_000;
 
@@ -48,34 +48,11 @@ export function useTimetable(active: boolean, rt: RealtimeFeed | null = null) {
   return { timetable, error };
 }
 
+// One poll of the feed for every screen showing buses (the now bar and the bus widget share it).
+const realtime = createPoller(() => fetchRealtime(), RT_REFRESH_MS);
+
 /** Latest realtime feed, or null if unavailable (then show the timetable). */
 export function useRealtime(active: boolean): RealtimeFeed | null {
-  const [rt, setRt] = useState<RealtimeFeed | null>(null);
-  const [failed, setFailed] = useState(false);
-  const tick = useNow(RT_REFRESH_MS, active);
-  useEffect(() => {
-    if (!active) return;
-    let cancelled = false;
-    fetchRealtime()
-      .then((feed) => {
-        if (cancelled) return;
-        setRt(feed);
-        setFailed(false);
-      })
-      .catch(() => !cancelled && setFailed(true));
-    return () => {
-      cancelled = true;
-    };
-  }, [active, tick]);
-  useOnRefresh(() => {
-    if (!active) return;
-    return fetchRealtime().then(
-      (feed) => {
-        setRt(feed);
-        setFailed(false);
-      },
-      () => setFailed(true),
-    );
-  });
-  return failed ? null : rt;
+  const { value, error } = realtime.usePolled('feed', active);
+  return error ? null : value;
 }

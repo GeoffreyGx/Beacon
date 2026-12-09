@@ -26,6 +26,7 @@ import { placeEvents, type PlacedEvent } from '../lib/events';
 import { formatMinutes, parisParts, todayKey } from '../lib/time';
 import { eventColors, makeStyles, useAppTheme } from '../lib/theme';
 import type { RoomEventsState } from '../lib/useRoomEvents';
+import { useNow } from '../lib/useLive';
 import { t } from '../lib/i18n';
 import { Icon } from './Icon';
 
@@ -43,6 +44,8 @@ const PRELOAD_ROWS = 15;
 const MIN_ROW_H = LANE_H + ROW_PAD * 2;
 
 type Props = {
+  /** Whether the screen is shown: the current-time cursor only ticks then. Default true. */
+  active?: boolean;
   rooms: Salle[];
   day: string;
   getEvents: (code: string) => RoomEventsState;
@@ -69,14 +72,8 @@ const layoutCache = new WeakMap<RoomEvent[], Map<string, { placed: PlacedEvent[]
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
-function useNowMinutes() {
-  const [now, setNow] = useState(() => parisParts(new Date()).minutes);
-  useEffect(() => {
-    const id = setInterval(() => setNow(parisParts(new Date()).minutes), 30_000);
-    return () => clearInterval(id);
-  }, []);
-  return now;
-}
+/** Paris minutes of the day, ticking every 30 s while `active` (tab shown, app in the foreground). */
+const useNowMinutes = (active: boolean) => parisParts(new Date(useNow(30_000, active))).minutes;
 
 /** True if a (non-cancelled) class occupies the room at `minute`. */
 const isOccupied = (placed: PlacedEvent[], minute: number) =>
@@ -86,6 +83,7 @@ const isOccupied = (placed: PlacedEvent[], minute: number) =>
 const eventX = (e: GestureResponderEvent) => e.nativeEvent.pageX;
 
 export function RoomTimeline({
+  active = true,
   rooms,
   day,
   getEvents,
@@ -106,7 +104,7 @@ export function RoomTimeline({
   const styles = useStyles();
 
   // Effective cursor: the user's choice, else the current time (clamped to the grid).
-  const now = useNowMinutes();
+  const now = useNowMinutes(active);
   const isLive = cursor === null && day === todayKey() && now >= DAY_START && now < DAY_END;
   const at = cursor ?? clamp(now, DAY_START, DAY_END - 1);
   const cursorColor = isLive ? colors.live : colors.moved;
