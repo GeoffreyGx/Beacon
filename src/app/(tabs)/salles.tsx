@@ -1,6 +1,6 @@
 // "Salles": room availability timeline (one row per room, 30-minute columns).
 // Pinned (starred) rooms come first in their campus.
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -18,8 +18,11 @@ import { RoomTimeline } from '../../components/RoomTimeline';
 import { DateBar } from '../../components/DateBar';
 import { edt, UnauthorizedError, type Campus } from '../../lib/edt';
 import { normalizeSearch } from '../../lib/events';
+import { readOfflineRoomList, saveOfflineRoomList } from '../../lib/offlineCache';
 import { pinnedFirst, togglePinnedRoom, usePinnedRooms } from '../../lib/pinnedRooms';
+import { useIsFocused } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useRetryWhileOffline } from '../../lib/connectivity';
 import { useSession } from '../../lib/sessionContext';
 import { makeStyles, useAppTheme } from '../../lib/theme';
 import { dayLabel, shortDayLabel, todayKey } from '../../lib/time';
@@ -57,22 +60,66 @@ function RoomsView({ token, onExpired }: { token: string; onExpired: () => void 
   const styles = useStyles();
   const { colors, scheme } = useAppTheme();
   const insets = useSafeAreaInsets();
+  const focused = useIsFocused();
 
   // Renews the token in the background (or logs out if that fails).
   const onUnauthorized = useCallback(() => onExpired(), [onExpired]);
 
+  // The room list: its saved copy (offlineCache.ts) is shown at once, then replaced by the download. A failure
+  // other than the session (no network…) keeps the copy and is tried again by the refresh button and as soon as
+  // the network comes back.
+  const [listAttempt, setListAttempt] = useState(0);
+  const [listFailed, setListFailed] = useState(false);
+  const [listLoading, setListLoading] = useState(true);
+  const listFresh = useRef(false);
+  const savedShown = useRef(false);
   useEffect(() => {
+    if (listFresh.current) return;
+    let cancelled = false;
+    const show = (list: Campus[]) => {
+      setCampuses(list);
+      if (!list.some((c) => c.letter === DEFAULT_CAMPUS)) setCampus(ALL);
+    };
+    // The saved copy, unless the download (or the copy) is already shown.
+    const showSaved = (list: Campus[]) => {
+      if (savedShown.current || listFresh.current) return;
+      savedShown.current = true;
+      show(list);
+    };
+    readOfflineRoomList().then((saved) => {
+      if (!cancelled && saved) showSaved(saved.data);
+    });
     edt
       .getSalles(token)
       .then((list) => {
-        setCampuses(list);
-        if (!list.some((c) => c.letter === DEFAULT_CAMPUS)) setCampus(ALL);
+        if (cancelled) return;
+        listFresh.current = true;
+        setListLoading(false);
+        show(list);
+        setError(null);
+        setListFailed(false);
+        saveOfflineRoomList(list);
       })
       .catch(async (e) => {
-        if (e instanceof UnauthorizedError && !(await edt.isTokenValid(token))) onUnauthorized();
-        else setError(String(e));
+        if (cancelled) return;
+        setListLoading(false);
+        if (e instanceof UnauthorizedError && !(await edt.isTokenValid(token))) return onUnauthorized();
+        if (__DEV__) console.warn('[rooms] room list:', e instanceof Error ? e.message : e);
+        setListFailed(true);
+        const saved = await readOfflineRoomList();
+        if (cancelled) return;
+        if (saved) showSaved(saved.data);
+        else setError(e instanceof Error ? e.message : String(e));
       });
-  }, [token, onUnauthorized]);
+    return () => {
+      cancelled = true;
+    };
+  }, [token, onUnauthorized, listAttempt]);
+  const retryList = useCallback(() => {
+    setListLoading(true);
+    setListAttempt((n) => n + 1);
+  }, []);
+  useRetryWhileOffline(listFailed, retryList);
 
   const pinned = usePinnedRooms();
   const pinnedCodes = useMemo(() => new Set(pinned.map((p) => p.code)), [pinned]);
@@ -90,7 +137,15 @@ function RoomsView({ token, onExpired }: { token: string; onExpired: () => void 
   const [reach, setReach] = useState(INITIAL_REACH);
   const onReach = useCallback((rows: number) => setReach((r) => Math.max(r, Math.ceil(rows / REACH_STEP) * REACH_STEP)), []);
   const codes = useMemo(() => rooms.slice(0, reach).map((r) => r.code), [rooms, reach]);
-  const { get, version, refresh } = useRoomEvents(token, codes, onUnauthorized);
+  const pinnedList = useMemo(() => pinned.map((p) => p.code), [pinned]);
+  const { get, version, offline, refresh, refreshing } = useRoomEvents(token, codes, onUnauthorized, {
+    offlineCodes: pinnedList,
+  });
+  // Keeps what is shown; the room list too when it is only the saved copy.
+  const onRefresh = () => {
+    if (listFailed) retryList();
+    refresh();
+  };
   const loaded = codes.filter((c) => get(c) !== undefined).length;
 
   // LIVE = cursor follows the current time on today's timetable.
@@ -158,7 +213,8 @@ function RoomsView({ token, onExpired }: { token: string; onExpired: () => void 
       <View style={styles.flex}>
         {error ? (
           <View style={styles.center}>
-            <Text style={styles.error}>{error}</Text>
+            <Text style={styles.error}>{t('rooms.loadError')}</Text>
+            <Text style={styles.muted}>{error}</Text>
           </View>
         ) : !campuses ? (
           <View style={styles.center}>
@@ -166,6 +222,7 @@ function RoomsView({ token, onExpired }: { token: string; onExpired: () => void 
           </View>
         ) : (
           <RoomTimeline
+            active={focused}
             rooms={rooms}
             day={day}
             getEvents={get}
@@ -189,15 +246,21 @@ function RoomsView({ token, onExpired }: { token: string; onExpired: () => void 
         dateA11yLabel={dayLabel(day)}
         live={isLive}
         onLive={goLive}
-        onRefresh={refresh}
+        onRefresh={onRefresh}
+        refreshing={refreshing || listLoading}
       />
 
       {/* Status line, always at the bottom (the tab bar handles the safe area below it) */}
-      <View style={styles.statusBar}>
+      <View style={[styles.statusBar, styles.statusRow]}>
         <Text style={styles.muted}>
           {tn('rooms.count', rooms.length)}
           {loaded < codes.length ? t('rooms.loadingCount', { loaded, total: codes.length }) : ''}
         </Text>
+        {(offline || (listFailed && !!campuses)) && (
+          <View accessible accessibilityLabel={t('offline.title')}>
+            <Icon name="wifi-off-line" size={14} color={colors.textMuted} />
+          </View>
+        )}
       </View>
 
       <OptionSheet
@@ -253,6 +316,7 @@ const useStyles = makeStyles((c) => ({
   },
   campusText: { fontSize: 14, color: c.text, flexShrink: 1 },
 
+  statusRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   statusBar: {
     paddingHorizontal: 12,
     paddingVertical: 6,

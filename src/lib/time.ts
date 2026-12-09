@@ -1,7 +1,7 @@
 // Date helpers pinned to Europe/Paris, whatever the device's time zone.
 // Days are handled as "YYYY-MM-DD" keys to avoid DST pitfalls.
 // Labels follow the app language (lib/i18n).
-import { getLang, intlLocale } from './i18n';
+import { getLang, intlLocale, t } from './i18n';
 
 const TZ = 'Europe/Paris';
 
@@ -213,4 +213,11 @@ export function dateLabel(day: string): string {
   const c = classical();
   if (c) return `${c.weekdays[weekday(day)]}, ${d} ${c.monthsOf[m - 1]}`;
   return capitalize(dateFormatter().format(new Date(Date.UTC(y, m - 1, d))));
+}
+
+/** When something was saved: "14:30" today, "Lun. 8 déc., 14:30" another day. */
+export function savedAtLabel(ms: number, now = Date.now()): string {
+  const at = parisParts(new Date(ms));
+  const time = formatMinutes(at.minutes);
+  return at.day === parisParts(new Date(now)).day ? time : t('offline.savedOn', { day: shortDayLabel(at.day), time });
 }

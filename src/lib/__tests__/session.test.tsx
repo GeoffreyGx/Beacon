@@ -216,16 +216,16 @@ describe('useRoomEvents', () => {
     expect(onUnauthorized).toHaveBeenCalledTimes(1);
   });
 
-  it('revalidate re-downloads every room and keeps the data on failure', async () => {
+  it('refresh re-downloads every room and keeps the data on failure', async () => {
     const { server, fetch } = edtServer();
     server.events['/events_salle/A'] = [event('A')];
     const { result } = await renderHook(() => useRoomEvents('tok', ['A'], () => {}));
     await settle();
     server.events['/events_salle/A'] = [event('A2')];
-    await act(() => result.current.revalidate());
+    await act(() => result.current.refresh());
     expect((result.current.get('A') as { title: string }[])[0].title).toBe('A2');
     fetch.mockImplementation(() => Promise.reject(new TypeError('offline')));
-    await act(() => result.current.revalidate());
+    await act(() => result.current.refresh());
     expect((result.current.get('A') as { title: string }[])[0].title).toBe('A2');
   });
 });

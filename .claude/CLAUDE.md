@@ -110,6 +110,17 @@ Izly (`izly/session.ts` refuses the demo account). Buses, Crous, libraries and t
 banner (`DemoBanner`) says so; Réglages → Quitter la démo signs out. A new university / Izly call → answer it in
 demo mode too.
 
+**Offline copy** (`src/lib/offlineCache.ts`, for spotty campus networks): the favoris, the last 3 timetables shown
+(`Paths.document/offline-timetable.json`), the room list (`offline-room-list.json`) and the pinned rooms' events from
+today on (`offline-rooms.json`; never the other rooms) are saved by every successful download and deleted at logout.
+Saved copies are shown at once and replaced by the download, so Mon EDT, the now bar, the timetable widgets, the
+favourite rooms widget and the pinned rooms of Salles work without network (`useRoomEvents(…, { offlineCodes })`: the
+pinned codes). A failed download (not a session error) keeps the copy shown (`sync: 'offline'`, `useRoomEvents().offline`)
+and is retried by `useRetryWhileOffline` (`src/lib/connectivity.ts`: `expo-network` reconnect, back to the foreground,
+every 30 s in the foreground). Refreshing keeps what is shown (`refreshing` → spinner in the `DateBar` button). Offline
+indicators: `OfflineNotice` (home card with a retry; an icon in Mon EDT's status bar), an icon in the rooms widget header
+and in the Salles status bar. Bump `VERSION` in `offlineCache.ts` when a saved shape changes.
+
 ## Timetable changes (history, alert, notifications)
 
 One **watched** timetable (Réglages → Notifications, pref `edt_watch`; unset = the one shown in Mon EDT) is compared
@@ -219,6 +230,10 @@ anonymous statistics, static content and timetable change pushes (`edtPush.ts` a
   `setItem` records every key in an index so the dev "Effacer toutes les données" button
   (`src/debug/wipe.ts`: keychain, files, cookies, server statistics, then reload → onboarding) finds them all.
 - **Shared state outside React**: `createStore(initial)` from `src/lib/store.ts` (`useSyncExternalStore`).
+- **Polling** (live data: Crous, libraries, bus realtime): `createPoller(fetcher, ms)` from `src/lib/poller.ts`, one
+  request per key for every component watching it, paused in the background. Keep intervals ≥ 30 s: every request
+  keeps the radio awake (heat and battery, low-end Android phones). Clocks: `useNow(ms, active)` with the screen's
+  focus, never a bare `setInterval`.
 - **Theme**: `makeStyles((c) => ({…}))` from `src/lib/theme.tsx` → `useStyles()`; colours come from the
   palette (light / OLED dark), never hard-coded per screen.
 - **WebViews** (login, student card, Izly) must use `allowOnly(req, HOSTS)` in `onShouldStartLoadWithRequest`
@@ -230,10 +245,6 @@ anonymous statistics, static content and timetable change pushes (`edtPush.ts` a
   original artwork from `assets/icon-src/generate.py`.
 - **Debug code** stays behind `__DEV__` (Metro strips it from release bundles).
 - Tabs: `import { Tabs } from 'expo-router/js-tabs'` (JS tabs, so SVG icons work everywhere).
-- **Polling** (live data: Crous, libraries, bus realtime): `createPoller(fetcher, ms)` from `src/lib/poller.ts`, one
-  request per key for every component watching it, paused in the background. Keep intervals ≥ 30 s: every request
-  keeps the radio awake (heat and battery, low-end Android phones). Clocks: `useNow(ms, active)` with the screen's
-  focus, never a bare `setInterval`.
 - RN 0.88 typing: refs are `useRef<ComponentRef<typeof View>>`; `WebView` is typed as a function
   component, so use the `injectedJavaScript` prop rather than a ref.
 

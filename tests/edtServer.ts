@@ -16,9 +16,12 @@ export function edtServer() {
     calls: [] as string[],
     /** Rooms whose events answer 403 even with a valid token (a restricted room). */
     restricted: new Set<string>(),
+    /** No network: every request fails like fetch does offline. */
+    offline: false,
   };
   const fetch = mockFetch((url, init) => {
     server.calls.push(url);
+    if (server.offline) return Promise.reject(new TypeError('Network request failed'));
     if (url.startsWith('https://cas.univ-avignon.fr')) {
       if (server.password === null) return Promise.reject(new TypeError('Network request failed'));
       if (init.method !== 'POST') return new Response('<input name="execution" value="e1"/>');

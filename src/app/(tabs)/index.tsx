@@ -11,6 +11,7 @@ import { Icon } from '../../components/Icon';
 import { AlertStack } from '../../components/AlertStack';
 import { DemoBanner } from '../../components/DemoBanner';
 import { NowBar } from '../../components/NowBar';
+import { OfflineNotice } from '../../components/OfflineNotice';
 import { useDebug } from '../../lib/debugOverride';
 import { refreshAll } from '../../lib/refresh';
 import { makeStyles, useAppTheme } from '../../lib/theme';
@@ -64,6 +65,7 @@ export default function HomeScreen() {
         <View style={[styles.content, side]}>
           {DebugPanel && debugPanel && <DebugPanel />}
           <DemoBanner />
+          <OfflineNotice variant="card" />
           <AlertStack />
 
           <Pressable
