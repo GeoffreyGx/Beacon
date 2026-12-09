@@ -284,6 +284,42 @@ test('stopDepartures lists every departure from a stop, not arrivals at the end 
   expect(hhmm(d.arrival)).toBe('10:15'); // terminus
 });
 
+describe('pickup and drop-off rules', () => {
+  const MON = '2026-11-30';
+  // 04-a lets riders off only at Grand Avignon and on only at St Lazare (like a coach crossing a town it doesn't
+  // serve); c3-morning has the usual rules at its ends only.
+  const ruled = parseGtfs(
+    feedZip({
+      'stop_times.txt': csv([
+        ['trip_id', 'arrival_time', 'departure_time', 'stop_id', 'stop_sequence', 'pickup_type', 'drop_off_type'],
+        ['c3-morning', '08:00:00', '08:00:00', 'SL1', '1', '0', '1'],
+        ['c3-morning', '08:05:00', '08:06:00', 'UNI', '2', '0', '0'],
+        ['c3-morning', '08:20:00', '08:20:00', 'GA', '3', '1', '0'],
+        ['04-a', '10:00:00', '10:00:00', 'AG', '1', '0', '1'],
+        ['04-a', '10:05:00', '10:05:00', 'GA', '2', '1', '0'],
+        ['04-a', '10:10:00', '10:10:00', 'SL1', '3', '0', '1'],
+        ['04-a', '10:15:00', '10:15:00', 'PO', '4', '1', '2'], // 2: on request, allowed
+      ]),
+    }),
+  );
+  const ids = (from: string, to: string) => nextDepartures(ruled, null, from, to, at(MON, '07:00')).map((d) => d.tripId);
+
+  it('keeps the stops where riders can’t get on / off, except at the ends', () => {
+    const byId = Object.fromEntries(ruled.trips.map((t) => [t.id, t]));
+    expect(byId['04-a']).toMatchObject({ noPickup: [1], noDropOff: [2] });
+    expect(byId['c3-morning'].noPickup).toBeUndefined();
+    expect(byId['c3-morning'].noDropOff).toBeUndefined();
+  });
+
+  it('only lists trips riders can take from one stop to the other', () => {
+    expect(ids('Agrosciences', 'Grand Avignon')).toEqual(['04-a']);
+    expect(ids('Agrosciences', 'St Lazare')).toEqual([]); // no getting off
+    expect(ids('Grand Avignon', "Porte de l'Oulle, centre")).toEqual([]); // no getting on
+    expect(ids('St Lazare', "Porte de l'Oulle, centre")).toEqual(['04-a']);
+    expect(stopDepartures(ruled, null, 'Grand Avignon', at(MON, '07:00')).map((d) => d.tripId)).not.toContain('04-a');
+  });
+});
+
 describe('realtimeMismatch', () => {
   const feed = (ids: string[]) => ({
     timestamp: 0,
@@ -317,7 +353,7 @@ describe('loadTimetable', () => {
 describe('loadTimetable (fresh module)', () => {
   // The module keeps the timetable in memory: load a fresh copy for each scenario.
   const fresh = () => freshModule(() => require('../bus') as typeof import('../bus'));
-  const writeCache = async (fetchedAt: number, version = 6) =>
+  const writeCache = async (fetchedAt: number, version = 7) =>
     new File(Paths.document, 'bus-timetable.json').write(JSON.stringify({ ...parseGtfs(feedZip()), fetchedAt, version }));
 
   it('keeps using a stale cache when the download fails, and waits before retrying', async () => {
@@ -325,7 +361,7 @@ describe('loadTimetable (fresh module)', () => {
     await writeCache(Date.now() - 5 * 24 * 3600_000); // older than 3 days
     const { loadTimetable: load } = fresh();
     const fetch = mockFetch(() => new Response('', { status: 502 }));
-    await expect(load()).resolves.toMatchObject({ version: 6 });
+    await expect(load()).resolves.toMatchObject({ version: 7 });
     await load();
     expect(fetch).toHaveBeenCalledTimes(1); // not retried right away
     jest.setSystemTime(Date.now() + 11 * 60_000);

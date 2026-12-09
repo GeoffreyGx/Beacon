@@ -15,6 +15,7 @@ NAMES = [
     "global-line", "focus-3-line", "star-fill", "star-line", "lock-line", "graduation-cap-line", "flashlight-fill",
     "delete-bin-line", "alert-line", "hammer-line", "barricade-line", "flask-line", "information-line", "history-line",
     "close-circle-line", "indeterminate-circle-line", "arrow-left-right-line",
+    "walk-line", "route-line", "flag-2-line", "subtract-line", "arrow-right-line", "map-pin-user-line",
 ]
 
 root = pathlib.Path(sys.argv[1]) / "icons"
