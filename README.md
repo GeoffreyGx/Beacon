@@ -2,12 +2,13 @@
 
 A student app for **Université d'Avignon**, for iOS and Android.
 
-- **Timetable**: today's classes at a glance, day and week views.
+- **Timetable**: today's classes at a glance, day view in portrait and week view in landscape.
 - **Rooms**: see which rooms are free right now or later.
 - **Buses**: real-time Grand Avignon (ORIZO) departures.
 - **Student card**: digital card with barcode, works offline.
 - **Izly**: balance, history and QR code payment.
-- Customisable home widgets, Crous restaurant attendance, 18 languages, light and dark themes.
+- Customisable home widgets, Crous restaurant attendance, 18 languages, light and dark themes, portrait and
+  landscape (following the system rotation lock).
 
 Your credentials are typed on the official login pages and stay in your phone's keychain.
 Beacon is not affiliated with the university, Crous or Izly.

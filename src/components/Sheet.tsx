@@ -32,11 +32,19 @@ export function Sheet({ visible, onClose, children, avoidKeyboard }: Props) {
   // iOS: KeyboardAvoidingView lifts the sheet. Android: the modal window isn't resized
   // for the keyboard (the sheet would stay behind it), so pad it by the keyboard height.
   const androidKeyboard = Platform.OS === 'android' ? keyboard : 0;
-  // Keep the whole sheet on screen above the keyboard (its list shrinks).
-  const maxHeight = height - keyboard - insets.top - 16;
+  // Keep the whole sheet on screen, above the keyboard and in short windows (phone in landscape):
+  // its scrolling part shrinks.
+  const maxHeight = height - keyboard - insets.top - (wide ? insets.bottom + 32 : 16);
 
   return (
-    <Modal visible={visible} transparent animationType={wide ? 'fade' : 'slide'} onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType={wide ? 'fade' : 'slide'}
+      // iOS modals are portrait-only unless told otherwise: follow the app (landscape included).
+      supportedOrientations={['portrait', 'landscape']}
+      onRequestClose={onClose}
+    >
       <KeyboardAvoidingView
         style={[styles.backdrop, wide ? styles.center : styles.bottom, androidKeyboard > 0 && { paddingBottom: androidKeyboard }]}
         behavior={avoidKeyboard && Platform.OS === 'ios' ? 'padding' : undefined}
@@ -46,7 +54,7 @@ export function Sheet({ visible, onClose, children, avoidKeyboard }: Props) {
         <View
           style={[
             styles.card,
-            avoidKeyboard && { maxHeight },
+            { maxHeight },
             wide ? styles.cardWide : [styles.cardSheet, { paddingBottom: keyboard > 0 ? 12 : insets.bottom + 12 }],
           ]}
         >

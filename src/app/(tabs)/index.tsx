@@ -1,9 +1,10 @@
 // "Accueil": contextual header (now bar), the alerts (server alerts + Android update), the student card,
 // widgets, and at the bottom the widget editor and the settings button. The now bar stays pinned at the
-// top; the rest scrolls, and pulling it down refreshes everything on the screen (`src/lib/refresh.ts`).
+// top (it scrolls with the rest in short windows, e.g. a phone in landscape); the rest scrolls, and pulling
+// it down refreshes everything on the screen (`src/lib/refresh.ts`).
 // In development builds a debug panel can be shown at the top to fake now-bar scenarios.
 import { useState, type ComponentType } from 'react';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { router, useIsFocused } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -25,8 +26,15 @@ const DebugPanel: ComponentType | null = __DEV__
     require('../../debug/DebugPanel').DebugPanel
   : null;
 
+/** Window height (dp) below which the now bar scrolls instead of staying pinned. */
+const PINNED_MIN_HEIGHT = 520;
+
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
+  // A pinned now bar would take half of a short window (phone in landscape): there it scrolls away,
+  // below a plain status bar strip.
+  const pinned = height >= PINNED_MIN_HEIGHT;
   const styles = useStyles();
   const { colors } = useAppTheme();
   const { ids, add, remove, move } = useWidgetLayout();
@@ -43,10 +51,10 @@ export default function HomeScreen() {
   const side = { paddingLeft: insets.left + 16, paddingRight: insets.right + 16 };
 
   return (
-    <View style={styles.flex}>
+    <View style={[styles.flex, !pinned && { paddingTop: insets.top }]}>
       {/* Every header background is dark: light status bar text, only while this tab is shown. */}
-      {focused && <StatusBar style="light" />}
-      <NowBar focused={focused} insets={insets} />
+      {focused && pinned && <StatusBar style="light" />}
+      {pinned && <NowBar focused={focused} insets={insets} />}
       <ScrollView
         style={styles.flex}
         showsVerticalScrollIndicator={false}
@@ -61,6 +69,7 @@ export default function HomeScreen() {
           />
         }
       >
+        {!pinned && <NowBar focused={focused} insets={{ ...insets, top: 0 }} />}
         <View style={[styles.content, side]}>
           {DebugPanel && debugPanel && <DebugPanel />}
           <DemoBanner />

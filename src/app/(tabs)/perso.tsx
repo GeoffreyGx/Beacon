@@ -1,6 +1,7 @@
-// "Mon EDT": the user's default timetable (events_perso). Phones: one day,
-// swipe left/right to change day. Wide screens: Monday–Friday week. The date bar's history button (next to reload) opens
-// the timetable changes (/changes), with a dot while some are unread.
+// "Mon EDT": the user's default timetable (events_perso). Portrait: one day, swipe left/right to change day.
+// Landscape: Monday–Friday week. The orientation is the window's, i.e. what the OS decided (it follows the
+// rotation lock), and the view switches as soon as it changes. The date bar's history button (next to reload)
+// opens the timetable changes (/changes), with a dot while some are unread.
 import { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
@@ -19,11 +20,9 @@ import { makeStyles, useAppTheme } from '../../lib/theme';
 import { addDays, dayLabel, mondayOf, shortDayLabel, todayKey } from '../../lib/time';
 import { t } from '../../lib/i18n';
 
-const WIDE_BREAKPOINT = 768;
-
 export default function PersonalScreen() {
-  const { width } = useWindowDimensions();
-  const wide = width >= WIDE_BREAKPOINT;
+  const { width, height } = useWindowDimensions();
+  const week = width > height;
   const insets = useSafeAreaInsets();
   const styles = useStyles();
   const { colors } = useAppTheme();
@@ -35,17 +34,17 @@ export default function PersonalScreen() {
   const [recenter, setRecenter] = useState(0);
   const [selected, setSelected] = useState<RoomEvent | null>(null);
 
-  // Wide screens: Mon–Fri of the selected day's week (+ Sat/Sun if they have classes).
+  // Landscape: Mon–Fri of the selected day's week (+ Sat/Sun if they have classes).
   const weekDays = useMemo(() => {
     const monday = mondayOf(day);
-    const week = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
+    const all = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
     const hasEvents = (d: string) => events?.some((e) => eventDay(e) === d);
-    return week.filter((d, i) => i < 5 || hasEvents(d));
+    return all.filter((d, i) => i < 5 || hasEvents(d));
   }, [day, events]);
-  const shownDays = wide ? weekDays : [day];
+  const shownDays = week ? weekDays : [day];
 
   const today = todayKey();
-  const live = wide ? mondayOf(day) === mondayOf(today) : day === today;
+  const live = week ? mondayOf(day) === mondayOf(today) : day === today;
   const goLive = useCallback(() => {
     setDay(todayKey());
     setRecenter((n) => n + 1);
@@ -64,7 +63,7 @@ export default function PersonalScreen() {
           <View style={styles.center}>
             <ActivityIndicator color={colors.textMuted} />
           </View>
-        ) : wide ? (
+        ) : week ? (
           <AgendaGrid days={weekDays} events={events} onSelect={setSelected} recenter={recenter} />
         ) : (
           <DayPager
@@ -83,9 +82,9 @@ export default function PersonalScreen() {
       <DateBar
         day={day}
         onDayChange={setDay}
-        step={wide ? 7 : 1}
-        dateLabel={wide ? t('perso.weekOf', { day: shortDayLabel(mondayOf(day)) }) : shortDayLabel(day)}
-        dateA11yLabel={wide ? t('perso.weekOf', { day: dayLabel(mondayOf(day)) }) : dayLabel(day)}
+        step={week ? 7 : 1}
+        dateLabel={week ? t('perso.weekOf', { day: shortDayLabel(mondayOf(day)) }) : shortDayLabel(day)}
+        dateA11yLabel={week ? t('perso.weekOf', { day: dayLabel(mondayOf(day)) }) : dayLabel(day)}
         live={live}
         onLive={goLive}
         onRefresh={reload}
@@ -120,7 +119,7 @@ export default function PersonalScreen() {
         </Pressable>
         <View style={styles.statusRight}>
           <Text style={styles.muted} numberOfLines={1}>
-            {events ? t(wide ? 'perso.countWeek' : 'perso.countDay', { count }) : t('perso.loading')}
+            {events ? t(week ? 'perso.countWeek' : 'perso.countDay', { count }) : t('perso.loading')}
           </Text>
         </View>
       </View>

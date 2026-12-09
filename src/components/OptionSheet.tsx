@@ -44,7 +44,7 @@ export function OptionSheet({ visible, title, options, value, onSelect, onClose 
 
 const useStyles = makeStyles((c) => ({
   title: { fontSize: 16, fontWeight: '700', color: c.text, paddingHorizontal: 8, paddingBottom: 8 },
-  list: { maxHeight: 420 },
+  list: { maxHeight: 420, flexShrink: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 12, paddingHorizontal: 8, borderRadius: 8 },
   pressed: { backgroundColor: c.pressed },
   label: { flex: 1, fontSize: 15, color: c.text },

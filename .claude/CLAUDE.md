@@ -92,7 +92,7 @@ the release keystore from repo secrets → GitHub release with `Beacon-<tag>.apk
 | Tab / screen   | Route                      |                                                                                                                                                                                                                                   |
 | -------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Accueil        | `src/app/(tabs)/index.tsx` | Contextual "now bar" header (class in progress, next class, lunch, bus home…), alerts (server alerts, unread timetable changes, app update), student card button, editable widgets (Aujourd'hui, Resto U, Bus, Salles favorites). |
-| Mon EDT        | `(tabs)/perso.tsx`         | Timetable of the selected favourite: one day with swipe on phones, week grid on wide screens; history button → `changes.tsx`.                                                                                                     |
+| Mon EDT        | `(tabs)/perso.tsx`         | Timetable of the selected favourite: one day with swipe in portrait, week grid in landscape (window width > height); history button → `changes.tsx`.                                                                              |
 | Salles         | `(tabs)/salles.tsx`        | Room availability grid (rooms × 30-min slots) with a draggable time cursor, search, campus filter, pinned rooms.                                                                                                                  |
 | Payer          | `(tabs)/pay.tsx`           | Izly balance, QR payment, history. Tab hidden unless an Izly account is linked.                                                                                                                                                   |
 | Carte étudiant | `src/app/card.tsx`         | Digital student card with barcode (cached offline).                                                                                                                                                                               |
@@ -244,6 +244,14 @@ rules that matter most:
 - Add tests for every change in `src/lib/` (and for components with behaviour), in `src/**/__tests__/`, never in
   `src/app/`. Never make real network requests: `mockFetch()` from `tests/helpers.ts`.
 - Tests run in `America/Los_Angeles`: code that uses the device's time zone instead of Paris fails.
+
+## Orientation
+
+`app.json` `orientation: "default"`: Android follows the system auto-rotate setting (`screenOrientation`
+unspecified, never the sensor directly), iOS the Control Center lock. Layouts read `useWindowDimensions()` (never
+sensors). `Modal`s need `supportedOrientations={['portrait', 'landscape']}` (iOS defaults to portrait); `Sheet`
+caps its height to the window, so sheet contents must scroll (`flexShrink: 1` on their ScrollView). The home now bar
+scrolls with the page in windows shorter than 520 dp.
 
 ## Gotchas
 

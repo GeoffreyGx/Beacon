@@ -48,7 +48,14 @@ export function FullscreenBarcode({ uri, visible, onClose }: { uri: string; visi
   const imgW = Math.min(maxW, maxH * ratio);
 
   return (
-    <Modal visible={visible} animationType="fade" presentationStyle="fullScreen" onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      animationType="fade"
+      presentationStyle="fullScreen"
+      // iOS modals are portrait-only unless told otherwise: follow the app (landscape included).
+      supportedOrientations={['portrait', 'landscape']}
+      onRequestClose={onClose}
+    >
       <StatusBar hidden />
       <Pressable
         onPress={onClose}

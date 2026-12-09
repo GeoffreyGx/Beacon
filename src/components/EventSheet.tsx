@@ -1,5 +1,5 @@
 // Details of a class: subject, time, room, teachers, groups…
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { RoomEvent } from '../lib/edt';
 import { parseTitle } from '../lib/events';
 import { eventColors, makeStyles, useAppTheme } from '../lib/theme';
@@ -21,7 +21,12 @@ const FIELD_ICONS: Record<string, IconName> = {
 export function EventSheet({ event, onClose }: { event: RoomEvent | null; onClose: () => void }) {
   return (
     <Sheet visible={!!event} onClose={onClose}>
-      {event && <Details event={event} />}
+      {/* Scrolls when the sheet is taller than the window (long titles, phone in landscape). */}
+      {event && (
+        <ScrollView style={{ flexShrink: 1 }} bounces={false}>
+          <Details event={event} />
+        </ScrollView>
+      )}
     </Sheet>
   );
 }

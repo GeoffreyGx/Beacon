@@ -1,7 +1,8 @@
 // Full-screen Izly payment QR code: requested from Izly each time it opens (codes
 // are short-lived), shown on white at max brightness with a countdown; a new one
 // can be asked for once it expires. Tapping the bottom strip closes it (like the
-// barcode screen, but only there, so the buttons above keep working).
+// barcode screen, but only there, so the buttons above keep working). In landscape the
+// code sits left of the title and countdown, so it stays large.
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Modal, Pressable, StatusBar, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -19,7 +20,8 @@ type State = { status: 'loading' } | { status: 'ready'; qr: IzlyQrCode } | { sta
 
 export function QrPayModal({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   useMaxBrightness(visible);
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
+  const landscape = width > height;
   const insets = useSafeAreaInsets();
   const [state, setState] = useState<State>({ status: 'loading' });
   const [request, setRequest] = useState(0);
@@ -46,15 +48,36 @@ export function QrPayModal({ visible, onClose }: { visible: boolean; onClose: ()
     setState({ status: 'loading' }); // never show a stale code next time
   };
 
-  const size = Math.min(width - 64, 340);
+  // Portrait: as wide as fits. Landscape: as tall as fits above the bottom strip.
+  const size = landscape ? Math.max(120, Math.min(height - insets.top - insets.bottom - 140, 340)) : Math.min(width - 64, 340);
   const left = state.status === 'ready' && state.qr.validUntil != null ? state.qr.validUntil - now : null;
   const expired = left != null && left <= 0;
 
+  const title = <Text style={{ fontSize: 20, fontWeight: '800', color: '#111' }}>{t('qr.title')}</Text>;
+
   return (
-    <Modal visible={visible} animationType="fade" presentationStyle="fullScreen" onRequestClose={close}>
+    <Modal
+      visible={visible}
+      animationType="fade"
+      presentationStyle="fullScreen"
+      // iOS modals are portrait-only unless told otherwise: follow the app (landscape included).
+      supportedOrientations={['portrait', 'landscape']}
+      onRequestClose={close}
+    >
       <StatusBar hidden />
       <View style={{ flex: 1, backgroundColor: '#fff' }}>
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 20, padding: 24 }}>
+        <View
+          style={{
+            flex: 1,
+            flexDirection: landscape ? 'row' : 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: landscape ? 32 : 20,
+            padding: 24,
+            paddingLeft: insets.left + 24,
+            paddingRight: insets.right + 24,
+          }}
+        >
           <Pressable
             onPress={close}
             hitSlop={12}
@@ -65,7 +88,7 @@ export function QrPayModal({ visible, onClose }: { visible: boolean; onClose: ()
             <Icon name="close-line" size={28} color="#6b7280" />
           </Pressable>
 
-          <Text style={{ fontSize: 20, fontWeight: '800', color: '#111' }}>{t('qr.title')}</Text>
+          {!landscape && title}
 
           <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
             {state.status === 'loading' && <ActivityIndicator color="#6b7280" />}
@@ -80,37 +103,40 @@ export function QrPayModal({ visible, onClose }: { visible: boolean; onClose: ()
             )}
           </View>
 
-          {state.status === 'ready' && state.qr.validUntil != null && left != null && (
-            <View style={{ alignItems: 'center', gap: 4 }} accessibilityLiveRegion="polite">
-              <Text
-                style={{ fontSize: 17, fontWeight: '600', color: expired ? '#c0392b' : '#111', fontVariant: ['tabular-nums'] }}
-              >
-                {expired ? t('qr.expired') : t('qr.expiresIn', { left: formatLeft(left) })}
-              </Text>
-              <Text style={{ fontSize: 13, color: '#6b7280' }}>
-                {expired ? t('qr.askNew') : t('qr.validUntil', { time: clockTime(state.qr.validUntil) })}
-              </Text>
-            </View>
-          )}
+          <View style={{ alignItems: 'center', gap: 20, flexShrink: 1 }}>
+            {landscape && title}
+            {state.status === 'ready' && state.qr.validUntil != null && left != null && (
+              <View style={{ alignItems: 'center', gap: 4 }} accessibilityLiveRegion="polite">
+                <Text
+                  style={{ fontSize: 17, fontWeight: '600', color: expired ? '#c0392b' : '#111', fontVariant: ['tabular-nums'] }}
+                >
+                  {expired ? t('qr.expired') : t('qr.expiresIn', { left: formatLeft(left) })}
+                </Text>
+                <Text style={{ fontSize: 13, color: '#6b7280' }}>
+                  {expired ? t('qr.askNew') : t('qr.validUntil', { time: clockTime(state.qr.validUntil) })}
+                </Text>
+              </View>
+            )}
 
-          {(expired || state.status === 'error') && (
-            <Pressable
-              onPress={renew}
-              accessibilityRole="button"
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 8,
-                backgroundColor: IZLY_RED,
-                paddingHorizontal: 18,
-                paddingVertical: 10,
-                borderRadius: 8,
-              }}
-            >
-              <Icon name="refresh-line" size={18} color="#fff" />
-              <Text style={{ color: '#fff', fontSize: 16, fontWeight: '600' }}>{t('qr.new')}</Text>
-            </Pressable>
-          )}
+            {(expired || state.status === 'error') && (
+              <Pressable
+                onPress={renew}
+                accessibilityRole="button"
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 8,
+                  backgroundColor: IZLY_RED,
+                  paddingHorizontal: 18,
+                  paddingVertical: 10,
+                  borderRadius: 8,
+                }}
+              >
+                <Icon name="refresh-line" size={18} color="#fff" />
+                <Text style={{ color: '#fff', fontSize: 16, fontWeight: '600' }}>{t('qr.new')}</Text>
+              </Pressable>
+            )}
+          </View>
         </View>
 
         {/* Bottom strip: tap to close. A sibling of the content, so it never covers its buttons. */}

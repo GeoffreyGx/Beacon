@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { makeStyles, useAppTheme } from '../lib/theme';
 import { addMonths, monthGrid, monthLabel, todayKey } from '../lib/time';
 import { Icon } from './Icon';
@@ -15,7 +15,12 @@ export function CalendarSheet({ visible, value, onSelect, onClose }: Props) {
   return (
     <Sheet visible={visible} onClose={onClose}>
       {/* Remount on open so the month resets to the selected day. */}
-      {visible && <MonthView value={value} onSelect={onSelect} />}
+      {visible && (
+        // Scrolls in windows shorter than the month grid (phone in landscape).
+        <ScrollView style={{ flexShrink: 1 }} bounces={false}>
+          <MonthView value={value} onSelect={onSelect} />
+        </ScrollView>
+      )}
     </Sheet>
   );
 }
