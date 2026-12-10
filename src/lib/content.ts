@@ -172,7 +172,7 @@ export function useContentMeta(): Record<string, unknown> {
   useEffect(() => {
     load();
   }, []);
-  return store.use().manifest?.meta ?? EMPTY;
+  return store.useValue().manifest?.meta ?? EMPTY;
 }
 const EMPTY: Record<string, unknown> = {};
 

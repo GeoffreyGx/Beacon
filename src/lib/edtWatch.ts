@@ -149,7 +149,7 @@ export function loadWatchPref(): Promise<void> {
   return loading;
 }
 
-export const useWatchState = () => store.use();
+export const useWatchState = () => store.useValue();
 
 export async function setWatchedTimetable(favoriKey: number | null) {
   store.set({ pref: favoriKey });

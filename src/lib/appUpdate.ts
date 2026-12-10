@@ -274,12 +274,12 @@ export function useAutoUpdate() {
 }
 
 export function useUpdateStatus(): UpdateStatus {
-  return store.use().status;
+  return store.useValue().status;
 }
 
 /** What the home banner shows, or null when it's hidden or there's nothing to offer. */
 export function useUpdateBanner(): { status: UpdateStatus; release: Release } | null {
-  const { status, banner } = store.use();
+  const { status, banner } = store.useValue();
   const release = 'release' in status ? status.release : undefined;
   return banner && release ? { status, release } : null;
 }
@@ -288,7 +288,7 @@ export function useAutoUpdateEnabled(): boolean | undefined {
   useEffect(() => {
     load();
   }, []);
-  return store.use().enabled;
+  return store.useValue().enabled;
 }
 
 export async function setAutoUpdateEnabled(enabled: boolean) {

@@ -64,5 +64,5 @@ export function useBusPrefs(): BusPrefs {
   useEffect(() => {
     load();
   }, []);
-  return store.use();
+  return store.useValue();
 }

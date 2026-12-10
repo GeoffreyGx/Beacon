@@ -7,7 +7,7 @@ import { useAttendance, useNow } from '../useLive';
 
 test('createStore: merges patches and notifies subscribers', async () => {
   const store = createStore({ a: 1, b: 'x' });
-  const { result } = await renderHook(() => store.use());
+  const { result } = await renderHook(() => store.useValue());
   await act(async () => store.set({ a: 2 }));
   expect(result.current).toEqual({ a: 2, b: 'x' });
   expect(store.get()).toBe(result.current);

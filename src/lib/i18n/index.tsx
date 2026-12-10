@@ -152,7 +152,7 @@ export function setUserLang(next: ClassicalLang | null) {
   userStore.set({ lang: next });
   setPref(PREF_KEY, next ?? 'system').catch(() => {});
 }
-export const useUserLang = () => userStore.use().lang ?? null;
+export const useUserLang = () => userStore.useValue().lang ?? null;
 
 // ---- Debug override (development builds) ---------------------------------------
 
@@ -160,7 +160,7 @@ export const useUserLang = () => userStore.use().lang ?? null;
 // only written by the development settings, so inert in release builds.
 const forcedStore = createStore<{ lang: Lang | null }>({ lang: null });
 export const setForcedLang = (next: Lang | null) => forcedStore.set({ lang: next });
-export const useForcedLang = () => forcedStore.use().lang;
+export const useForcedLang = () => forcedStore.useValue().lang;
 
 /**
  * For background tasks, which run without <I18nProvider> and may not be able to read the prefs
@@ -173,7 +173,7 @@ export function applySavedLang(saved: string | null | undefined) {
 /** Picks the language (debug > user > OS); remounts its children when it changes. */
 export function I18nProvider({ children }: { children: ReactNode }) {
   const os = pick(useLocales());
-  const user = userStore.use().lang;
+  const user = userStore.useValue().lang;
   const forced = useForcedLang();
   const [ready, setReady] = useState(user !== undefined);
 

@@ -210,7 +210,7 @@ export function usePushAvailable(): boolean {
   useEffect(() => {
     checkPushAvailability();
   }, []);
-  return availability.use().offered === true;
+  return availability.useValue().offered === true;
 }
 
 const describe = ({ status, body }: Answer) =>

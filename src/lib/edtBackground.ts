@@ -231,7 +231,7 @@ export function useEdtNotifyMode() {
   useEffect(() => {
     load();
   }, []);
-  return store.use();
+  return store.useValue();
 }
 
 /**

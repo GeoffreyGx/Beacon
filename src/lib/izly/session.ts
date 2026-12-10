@@ -55,7 +55,7 @@ export function useIzlyLinked(): boolean | undefined {
       })
       .catch(() => linkedStore.set({ linked: false }));
   }, []);
-  return linkedStore.use().linked;
+  return linkedStore.useValue().linked;
 }
 
 // ---- Cookie jar (memory + Keychain) -------------------------------------------

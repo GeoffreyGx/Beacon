@@ -42,7 +42,7 @@ type CardState = {
 const store = createStore<CardState>({ card: undefined, refreshing: false, error: null, needsLogin: false });
 
 /** Card, refresh state and errors, shared by every screen. */
-export const useStudentCard = store.use;
+export const useStudentCard = store.useValue;
 export const studentCardState = store.get;
 
 /** Bumped on logout so in-flight fetches don't bring the card back. */

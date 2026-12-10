@@ -34,5 +34,5 @@ export function useOnboardingDone(): boolean | undefined {
   useEffect(() => {
     load();
   }, []);
-  return store.use().done;
+  return store.useValue().done;
 }

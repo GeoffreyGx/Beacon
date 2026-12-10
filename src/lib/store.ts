@@ -18,6 +18,6 @@ export function createStore<T extends object>(initial: T) {
       listeners.forEach((l) => l());
     },
     /** React hook returning the current state. */
-    use: () => useSyncExternalStore(subscribe, get),
+    useValue: () => useSyncExternalStore(subscribe, get),
   };
 }

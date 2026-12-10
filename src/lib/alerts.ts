@@ -161,7 +161,7 @@ export async function dismissAlert(key: string) {
 
 /** Alerts to show now, most severe first (file name order within a style). */
 export function useVisibleAlerts(): Alert[] {
-  const { alerts, dismissed, now } = store.use();
+  const { alerts, dismissed, now } = store.useValue();
   const { testAlerts } = useDebug();
   return alerts
     .filter(

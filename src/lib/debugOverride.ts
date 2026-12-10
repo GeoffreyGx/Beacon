@@ -34,4 +34,4 @@ export const withDebugLimited = (deps: Departure[], on: boolean): Departure[] =>
   __DEV__ && on ? deps.map((d, i) => (i % 2 === 0 ? { ...d, limited: true } : d)) : deps;
 export const setNowOverride = (override: NowOverride | null) => set({ override });
 
-export const useDebug = (): DebugState => store.use();
+export const useDebug = (): DebugState => store.useValue();

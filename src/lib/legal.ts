@@ -100,5 +100,5 @@ export function usePrivacyPolicy(): State {
   useEffect(() => {
     refreshPrivacyPolicy();
   }, []);
-  return store.use();
+  return store.useValue();
 }

@@ -46,7 +46,7 @@ export function useMockApi(): { url: string | null; loaded: boolean } {
   useEffect(() => {
     loadMockApi();
   }, []);
-  return store.use();
+  return store.useValue();
 }
 
 /** The mock origin in use, or null (always null in release builds). */

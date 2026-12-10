@@ -68,6 +68,9 @@
       "blockedPermissions": ["android.permission.WRITE_SETTINGS"],
       "package": "com.geoffreygx.beacon"
     },
+    "experiments": {
+      "reactCompiler": true
+    },
     "plugins": [
       "./plugins/withAndroidAbis",
       "expo-router",

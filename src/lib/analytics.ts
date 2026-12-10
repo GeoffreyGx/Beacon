@@ -174,7 +174,7 @@ export function useAnalyticsEnabled(): boolean | undefined {
   useEffect(() => {
     load();
   }, []);
-  return store.use().enabled;
+  return store.useValue().enabled;
 }
 
 export async function setAnalyticsEnabled(enabled: boolean) {

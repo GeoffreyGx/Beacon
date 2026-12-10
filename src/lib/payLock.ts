@@ -25,7 +25,7 @@ export function usePayLockEnabled(): boolean | undefined {
   useEffect(() => {
     load();
   }, []);
-  return store.use().enabled;
+  return store.useValue().enabled;
 }
 
 export function setPayLockEnabled(enabled: boolean) {

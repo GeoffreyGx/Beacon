@@ -101,6 +101,6 @@ export function useChangeHistory() {
   useEffect(() => {
     ensureLoaded();
   }, []);
-  const s = store.use();
+  const s = store.useValue();
   return { ...s, unread: s.entries.some((e) => e.at > s.viewedAt) };
 }

@@ -48,7 +48,7 @@ export function usePinnedRooms(): PinnedRoom[] {
   useEffect(() => {
     load();
   }, []);
-  return store.use().rooms;
+  return store.useValue().rooms;
 }
 
 /** `rooms` with the pinned ones first (in pinning order), the others in their original order. */
