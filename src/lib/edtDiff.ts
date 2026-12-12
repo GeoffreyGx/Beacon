@@ -8,7 +8,7 @@
 // disappear), so they are dropped from the JSON too and a cancellation shows up as a removal; travel slots and
 // holidays are dropped from both. The diff never sees the 'cancelled' kind from normalized data; it stays for older history entries.
 import type { RoomEvent } from './edt-core';
-import { eventDay, isHoliday, isTravelTime, titleField } from './events';
+import { eventDay, isHoliday, isTravelTime, isWeekendEvent, titleField } from './events';
 import { formatMinutes, parisParts, shortDayLabel } from './time';
 import { t, tn } from './i18n';
 
@@ -34,13 +34,13 @@ const sameEvent = (a: RoomEvent, b: RoomEvent) =>
   ms(a.start) === ms(b.start) && ms(a.end) === ms(b.end) && a.title === b.title && a.type === b.type && a.code === b.code;
 
 /**
- * The same event whatever its source (JSON API or ICS export): cancelled classes, travel slots and
- * public holidays removed; `type` read from the title, `code` / `memo` / `favori` cleared (the ICS doesn't
+ * The same event whatever its source (JSON API or ICS export): cancelled classes, travel slots,
+ * public holidays and weekend classes (planning software mistakes: never shown nor notified) removed; `type` read from the title, `code` / `memo` / `favori` cleared (the ICS doesn't
  * have them). Only the start, end and title are compared.
  */
 export function normalizeForWatch(events: RoomEvent[]): RoomEvent[] {
   return events
-    .filter((e) => !isCancelled(e) && !isTravelTime(e) && !isHoliday(e))
+    .filter((e) => !isCancelled(e) && !isTravelTime(e) && !isHoliday(e) && !isWeekendEvent(e))
     .map((e) => ({ ...e, type: titleField(e.title, 'Type') ?? '', code: null, memo: null, favori: '' }));
 }
 

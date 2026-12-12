@@ -14,6 +14,9 @@ import {
   shortDayLabel,
   todayKey,
   weekday,
+  addWeekdays,
+  isWeekend,
+  weekdayOnOrAfter,
 } from '../time';
 
 describe('parisParts', () => {
@@ -56,6 +59,19 @@ describe('day keys', () => {
     expect(weekday('2026-11-29')).toBe(0);
     expect(weekday('2026-11-30')).toBe(1);
     expect(weekday('2026-11-28')).toBe(6);
+  });
+
+  it('weekends: skipped by addWeekdays, moved to Monday by weekdayOnOrAfter', () => {
+    // 2026-11-27 = Friday, 28 = Saturday, 29 = Sunday, 30 = Monday.
+    expect(['2026-11-27', '2026-11-28', '2026-11-29', '2026-11-30'].map(isWeekend)).toEqual([false, true, true, false]);
+    expect(weekdayOnOrAfter('2026-11-28')).toBe('2026-11-30');
+    expect(weekdayOnOrAfter('2026-11-29')).toBe('2026-11-30');
+    expect(weekdayOnOrAfter('2026-11-27')).toBe('2026-11-27');
+    expect(addWeekdays('2026-11-27', 1)).toBe('2026-11-30');
+    expect(addWeekdays('2026-11-30', -1)).toBe('2026-11-27');
+    expect(addWeekdays('2026-11-26', 1)).toBe('2026-11-27');
+    expect(addWeekdays('2026-11-27', 6)).toBe('2026-12-07');
+    expect(addWeekdays('2026-11-30', 0)).toBe('2026-11-30');
   });
 
   it('mondayOf', () => {

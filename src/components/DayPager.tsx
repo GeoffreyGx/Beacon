@@ -11,12 +11,14 @@ type Props = {
   day: string;
   onDayChange: (day: string) => void;
   renderDay: (day: string) => ReactNode;
+  /** Moves `day` by `delta` days (default: calendar days; Mon EDT skips weekends). */
+  move?: (day: string, delta: number) => string;
 };
 
-export function DayPager({ day, onDayChange, renderDay }: Props) {
+export function DayPager({ day, onDayChange, renderDay, move = addDays }: Props) {
   const [width, setWidth] = useState(0);
   const ref = useRef<ComponentRef<typeof ScrollView>>(null);
-  const days = [addDays(day, -1), day, addDays(day, 1)];
+  const days = [move(day, -1), day, move(day, 1)];
 
   // Keep the current day on the middle page (before paint, to avoid a flash).
   useLayoutEffect(() => {

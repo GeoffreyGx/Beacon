@@ -4,6 +4,7 @@ import {
   eventDay,
   isHoliday,
   isTravelTime,
+  isWeekendEvent,
   normalizeSearch,
   parseTitle,
   placeEvents,
@@ -121,5 +122,15 @@ describe('placeEvents', () => {
   it('reports one lane for an empty day', () => {
     expect(placeEvents([], day, 0, 1440)).toEqual({ placed: [], lanes: 1 });
     expect(clusterWidths([])).toEqual([]);
+  });
+});
+
+describe('isWeekendEvent', () => {
+  it('flags classes starting on a Saturday or Sunday (Paris time)', () => {
+    expect(isWeekendEvent(ev('2026-11-28T09:00:00Z', '2026-11-28T10:00:00Z'))).toBe(true); // Saturday
+    expect(isWeekendEvent(ev('2026-11-29T09:00:00Z', '2026-11-29T10:00:00Z'))).toBe(true); // Sunday
+    expect(isWeekendEvent(ev('2026-11-30T09:00:00Z', '2026-11-30T10:00:00Z'))).toBe(false); // Monday
+    // Sunday 23:30 UTC = Monday 00:30 in Paris.
+    expect(isWeekendEvent(ev('2026-11-29T23:30:00Z', '2026-11-30T01:00:00Z'))).toBe(false);
   });
 });

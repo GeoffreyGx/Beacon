@@ -1,10 +1,11 @@
 // "Aujourd'hui": today's classes from the personal timetable, with the current
-// class and the next one highlighted. Tapping opens the "Mon EDT" tab.
+// class and the next one highlighted. Tapping opens the "Mon EDT" tab on that class (or today / the next class).
 import { useMemo } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { router, useIsFocused } from 'expo-router';
 import type { RoomEvent } from '../lib/edt';
 import { titleField } from '../lib/events';
+import { timetableLink } from '../lib/homeLinks';
 import { usePersonalData } from '../lib/personalData';
 import { eventColors, makeStyles, useAppTheme } from '../lib/theme';
 import { formatMinutes, parisParts, shortDayLabel, todayKey } from '../lib/time';
@@ -55,7 +56,8 @@ export function TodayWidget() {
   if (loading) return <ActivityIndicator color={colors.textMuted} style={styles.pad} />;
   if (error) return <Text style={[styles.muted, styles.pad]}>{error}</Text>;
 
-  const open = () => router.navigate('/perso');
+  // Always with a day: Mon EDT keeps the day it was left on otherwise.
+  const open = (item?: Item) => router.navigate(item ? timetableLink(item.day, item.start) : timetableLink(today));
 
   const caption = selected && (
     <Text style={styles.caption} numberOfLines={1}>
@@ -65,7 +67,7 @@ export function TodayWidget() {
 
   if (todays.length === 0) {
     return (
-      <Pressable onPress={open} accessibilityRole="button" style={styles.empty}>
+      <Pressable onPress={() => open(next)} accessibilityRole="button" style={styles.empty}>
         {caption}
         <Text style={styles.emptyTitle}>{t('today.noClass')}</Text>
         {next && (
@@ -90,7 +92,7 @@ export function TodayWidget() {
         return (
           <Pressable
             key={idx}
-            onPress={open}
+            onPress={() => open(i)}
             accessibilityRole="button"
             accessibilityLabel={`${t('common.timeRange', { start: formatMinutes(i.start), end: formatMinutes(i.end) })}, ${i.subject}${i.room ? `, ${i.room}` : ''}${current ? t('today.currentA11y') : ''}`}
             style={({ pressed }) => [styles.row, idx > 0 && styles.rowDivider, pressed && styles.pressed, done && styles.done]}

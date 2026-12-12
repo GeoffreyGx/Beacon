@@ -18,6 +18,8 @@ type Props = {
   dateA11yLabel: string;
   /** Days moved by the arrows (1 for a day view, 7 for a week view). */
   step?: number;
+  /** Moves `day` by `delta` days (default: calendar days; Mon EDT skips weekends). */
+  move?: (day: string, delta: number) => string;
   live: boolean;
   onLive: () => void;
   onRefresh: () => void;
@@ -33,6 +35,7 @@ export function DateBar({
   dateLabel,
   dateA11yLabel,
   step = 1,
+  move = addDays,
   live,
   onLive,
   onRefresh,
@@ -48,7 +51,7 @@ export function DateBar({
     <View style={styles.bar}>
       <View style={styles.dayNav}>
         <Pressable
-          onPress={() => onDayChange(addDays(day, -step))}
+          onPress={() => onDayChange(move(day, -step))}
           accessibilityRole="button"
           accessibilityLabel={week ? t('date.prevWeek') : t('date.prevDay')}
           style={[styles.navButton, styles.navLeft]}
@@ -66,7 +69,7 @@ export function DateBar({
           </Text>
         </Pressable>
         <Pressable
-          onPress={() => onDayChange(addDays(day, step))}
+          onPress={() => onDayChange(move(day, step))}
           accessibilityRole="button"
           accessibilityLabel={week ? t('date.nextWeek') : t('date.nextDay')}
           style={[styles.navButton, styles.navRight]}

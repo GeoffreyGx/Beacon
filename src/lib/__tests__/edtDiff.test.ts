@@ -40,6 +40,14 @@ describe('normalizeForWatch', () => {
     expect(out).toEqual([{ ...event(1, 8, 'Maths'), code: null, memo: null, favori: '', type: 'CM' }]);
   });
 
+  it('drops weekend classes, so they are never notified (even from a snapshot saved before this rule)', () => {
+    // NOW is a Monday: +5 = Saturday, +6 = Sunday.
+    const week = [event(1, 8, 'Maths'), event(4, 8, 'Vendredi')];
+    expect(normalizeForWatch([...week, event(5, 8, 'Samedi'), event(6, 8, 'Dimanche')])).toHaveLength(2);
+    expect(diffEvents(week, NOW, [...week, event(5, 8, 'Samedi')], NOW)).toEqual([]);
+    expect(diffEvents([...week, event(6, 8, 'Dimanche')], NOW, week, NOW)).toEqual([]);
+  });
+
   it('makes the JSON API and the ICS export of one timetable identical', () => {
     // JSON: a cancelled class (kept with type "Annulation") and a class without a Type line.
     const json = [event(1, 8, 'Maths'), event(2, 9, 'Réseaux', 'S2', 'Annulation'), { ...event(3, 9, 'Anglais'), type: '' }];
@@ -52,10 +60,10 @@ describe('normalizeForWatch', () => {
 
 describe('watchWindow', () => {
   it(`keeps the next ${WATCH_DAYS} days, normalized`, () => {
-    const events = [event(-1, 8, 'Hier'), event(0, 9, 'Aujourd’hui'), event(27, 9, 'Dans 27 jours'), event(29, 9, 'Trop loin')];
+    const events = [event(-1, 8, 'Hier'), event(0, 9, 'Aujourd’hui'), event(25, 9, 'Dans 25 jours'), event(29, 9, 'Trop loin')];
     expect(watchWindow(events, NOW).map((e) => e.title.split('\n')[0])).toEqual([
       'Matière : Aujourd’hui',
-      'Matière : Dans 27 jours',
+      'Matière : Dans 25 jours',
     ]);
   });
 });
@@ -113,7 +121,9 @@ describe('notificationBody', () => {
   });
 
   it('5 lines at most: 4 and a count beyond', () => {
-    const added = (n: number) => Array.from({ length: n }, (_, i) => event(1 + i, 8, `Cours ${i + 1}`));
+    // Weekdays only (weekend classes are never notified): Tue 8 → Fri 11, then Mon 14…
+    const days = [1, 2, 3, 4, 7, 8, 9];
+    const added = (n: number) => days.slice(0, n).map((d, i) => event(d, 8, `Cours ${i + 1}`));
     expect(notificationBody(diffEvents([], NOW, added(5), NOW)).split('\n')).toHaveLength(5);
     const lines = notificationBody(diffEvents([], NOW, added(7), NOW)).split('\n');
     expect(lines).toHaveLength(5);

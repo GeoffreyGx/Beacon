@@ -1,12 +1,13 @@
 // "Évaluations à venir": the next exams of the personal timetable, the closest first, with a
-// countdown on each. Tapping opens the "Mon EDT" tab.
+// countdown on each. Tapping an exam opens the "Mon EDT" tab on its day.
 import { useMemo } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { router, useIsFocused } from 'expo-router';
 import { daysUntil, upcomingExams, type Exam } from '../lib/exams';
+import { timetableLink } from '../lib/homeLinks';
 import { usePersonalData } from '../lib/personalData';
 import { eventColors, makeStyles, useAppTheme } from '../lib/theme';
-import { formatMinutes, parisParts, shortDayLabel } from '../lib/time';
+import { formatMinutes, parisParts, shortDayLabel, todayKey } from '../lib/time';
 import { useNow } from '../lib/useLive';
 import { t, tn } from '../lib/i18n';
 
@@ -35,7 +36,8 @@ export function ExamsWidget() {
   if (loading) return <ActivityIndicator color={colors.textMuted} style={styles.pad} />;
   if (error) return <Text style={[styles.muted, styles.pad]}>{error}</Text>;
 
-  const open = () => router.navigate('/perso');
+  // Always with a day: Mon EDT keeps the day it was left on otherwise.
+  const open = (exam?: Exam) => router.navigate(exam ? timetableLink(exam.day, exam.start) : timetableLink(todayKey()));
   const caption = selected && (
     <Text style={styles.caption} numberOfLines={1}>
       {selected.name}
@@ -44,7 +46,7 @@ export function ExamsWidget() {
 
   if (!exams?.length) {
     return (
-      <Pressable onPress={open} accessibilityRole="button" style={styles.empty}>
+      <Pressable onPress={() => open()} accessibilityRole="button" style={styles.empty}>
         {caption}
         <Text style={styles.emptyTitle}>{t('exams.none')}</Text>
       </Pressable>
@@ -63,7 +65,7 @@ export function ExamsWidget() {
         return (
           <Pressable
             key={`${exam.event.start}|${exam.subject}`}
-            onPress={open}
+            onPress={() => open(exam)}
             accessibilityRole="button"
             accessibilityLabel={`${exam.subject}, ${date}, ${time}${exam.room ? `, ${exam.room}` : ''}, ${when}`}
             style={({ pressed }) => [styles.row, idx > 0 && styles.rowDivider, pressed && styles.pressed]}
@@ -92,7 +94,7 @@ export function ExamsWidget() {
         );
       })}
       {exams.length > MAX_SHOWN && (
-        <Pressable onPress={open} accessibilityRole="button" style={[styles.more, styles.rowDivider]}>
+        <Pressable onPress={() => open(exams[MAX_SHOWN])} accessibilityRole="button" style={[styles.more, styles.rowDivider]}>
           <Text style={styles.muted}>{tn('exams.more', exams.length - MAX_SHOWN)}</Text>
         </Pressable>
       )}

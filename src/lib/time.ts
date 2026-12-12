@@ -49,6 +49,22 @@ export function weekday(day: string): number {
   return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
 }
 
+/** Saturday or Sunday (the university is closed). */
+export const isWeekend = (day: string) => weekday(day) % 6 === 0;
+
+/** `day` on a weekday, else the next Monday. */
+export const weekdayOnOrAfter = (day: string) => (isWeekend(day) ? addDays(day, weekday(day) === 6 ? 2 : 1) : day);
+
+/** `delta` weekdays (Monday–Friday) away from `day`, skipping weekends. */
+export function addWeekdays(day: string, delta: number): string {
+  let d = day;
+  for (let left = Math.abs(delta); left > 0;) {
+    d = addDays(d, Math.sign(delta));
+    if (!isWeekend(d)) left--;
+  }
+  return d;
+}
+
 /** Intl formatter for the current language (built once per language: slow on mobile). */
 function localized(options: Intl.DateTimeFormatOptions) {
   const cache = new Map<string, Intl.DateTimeFormat>();

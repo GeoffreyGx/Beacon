@@ -15,7 +15,7 @@ import { useRetryWhileOffline } from './connectivity';
 import { timetableLoaded } from './edtChanges';
 import { reloadChangeHistory } from './edtHistory';
 import { loadWatchPref, NO_FAVORI, publishFavoris, resolveWatchKey, useWatchState } from './edtWatch';
-import { isHoliday, isTravelTime } from './events';
+import { isHoliday, isTravelTime, isWeekendEvent } from './events';
 import { readOfflineTimetables, saveOfflineFavoris, saveOfflineTimetable } from './offlineCache';
 import { getPref, setPref } from './prefs';
 import { useOnRefresh } from './refresh';
@@ -289,7 +289,8 @@ export function PersonalDataProvider({ children }: { children: ReactNode }) {
     () =>
       raw
         ? {
-            events: raw.filter((e) => !isTravelTime(e) && !isHoliday(e)),
+            // Weekend classes are planning software mistakes (the university is closed): not shown anywhere.
+            events: raw.filter((e) => !isTravelTime(e) && !isHoliday(e) && !isWeekendEvent(e)),
             travel: raw.filter(isTravelTime),
             holidays: raw.filter(isHoliday),
           }

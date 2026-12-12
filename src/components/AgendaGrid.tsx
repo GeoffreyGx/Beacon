@@ -24,12 +24,14 @@ type Props = {
   onSelect: (event: RoomEvent) => void;
   /** Change to scroll the current time back to the centre. */
   recenter: number;
+  /** Minutes (since midnight) to centre instead, e.g. a class opened from a home widget. */
+  focus?: number;
 };
 
 /** Paris minutes of the day, ticking every 30 s while `active` (tab shown, app in the foreground). */
 const useNowMinutes = (active: boolean) => parisParts(new Date(useNow(30_000, active))).minutes;
 
-export function AgendaGrid({ active = true, days, events, onSelect, recenter }: Props) {
+export function AgendaGrid({ active = true, days, events, onSelect, recenter, focus }: Props) {
   const styles = useStyles();
   const { colors } = useAppTheme();
   const now = useNowMinutes(active);
@@ -46,13 +48,13 @@ export function AgendaGrid({ active = true, days, events, onSelect, recenter }: 
     [days, events],
   );
 
-  // Centre the current time (or the first class of the day) when opened / on LIVE.
+  // Centre `focus`, else the current time (or the first class of the day) when opened / on LIVE.
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const [viewportH, setViewportH] = useState(0);
   useEffect(() => {
     if (!viewportH) return;
-    const focus = days.includes(today) && nowVisible ? now : (columns[0]?.placed[0]?.startMin ?? DAY_START);
-    const y = Math.min(Math.max(0, toY(focus) - viewportH / 2), Math.max(0, GRID_H - viewportH));
+    const target = focus ?? (days.includes(today) && nowVisible ? now : (columns[0]?.placed[0]?.startMin ?? DAY_START));
+    const y = Math.min(Math.max(0, toY(target) - viewportH / 2), Math.max(0, GRID_H - viewportH));
     scrollRef.current?.scrollTo({ y, animated: recenter > 0 });
     // Only on open / LIVE / resize / changing day, not every minute.
     // eslint-disable-next-line react-hooks/exhaustive-deps

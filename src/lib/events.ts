@@ -1,5 +1,5 @@
 import type { RoomEvent } from './edt-core';
-import { parisParts } from './time';
+import { isWeekend, parisParts } from './time';
 
 /** "Matière : X\nType : TD" → { Matière: 'X', Type: 'TD' }. Lines without " : " are kept under their own text. */
 export function parseTitle(title: string): { key: string; value: string }[] {
@@ -26,6 +26,9 @@ function eventParts(event: RoomEvent) {
 
 /** Paris calendar day an event starts on (cached per event). */
 export const eventDay = (event: RoomEvent) => eventParts(event).s.day;
+
+/** Starts on a Saturday or Sunday: the university is closed then, so these are mistakes of the planning software. */
+export const isWeekendEvent = (event: RoomEvent) => isWeekend(eventDay(event));
 
 export type PlacedEvent = {
   event: RoomEvent;

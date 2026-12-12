@@ -92,7 +92,7 @@ the release keystore from repo secrets → GitHub release with `Beacon-<tag>.apk
 | Tab / screen   | Route                      |                                                                                                                                                                                                                                                        |
 | -------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Accueil        | `src/app/(tabs)/index.tsx` | Contextual "now bar" header (class in progress, next class, lunch, bus home…), alerts (server alerts, unread timetable changes, app update), student card button, editable widgets (Aujourd'hui, Resto U, Bus, Salles favorites, Évaluations à venir). |
-| Mon EDT        | `(tabs)/perso.tsx`         | Timetable of the selected favourite: one day with swipe on phones, week grid on wide screens; history button → `changes.tsx`.                                                                                                                          |
+| Mon EDT        | `(tabs)/perso.tsx`         | Timetable of the selected favourite: one weekday with swipe on phones, Mon–Fri grid on wide screens (weekends skipped); history button → `changes.tsx`.                                                                                                |
 | Salles         | `(tabs)/salles.tsx`        | Room availability grid (rooms × 30-min slots) with a draggable time cursor, search, campus filter, pinned rooms.                                                                                                                                       |
 | Payer          | `(tabs)/pay.tsx`           | Izly balance, QR payment, history. Tab hidden unless an Izly account is linked.                                                                                                                                                                        |
 | Carte étudiant | `src/app/card.tsx`         | Digital student card with barcode (cached offline).                                                                                                                                                                                                    |
@@ -131,7 +131,7 @@ changed", Mon EDT's history button, notification taps).
   with every `events_perso` / `events_favori` response, a new one each time, the old ones keep working). Its
   `DESCRIPTION` is the JSON `title`; cancelled classes are absent, holidays are all-day `Férié` events, validity in
   `X-CALSTART` / `X-CALEND`. `toIcs` writes one (demo mode, tests).
-- `src/lib/edtDiff.ts`: `normalizeForWatch` (drops cancelled classes, travel slots, holidays) makes the JSON and the
+- `src/lib/edtDiff.ts`: `normalizeForWatch` (drops cancelled classes, travel slots, holidays, weekend classes) makes the JSON and the
   ICS of one timetable identical, so a cancellation shows as "cancelled or removed". `diffEvents` (added / removed /
   moved, `WATCH_DAYS` = 28, classes not started yet) + the texts.
 - `src/lib/edtWatch.ts`: the "notified" snapshot (`Paths.document/edt-snapshot.json`, normalized window, written by
@@ -223,6 +223,8 @@ anonymous statistics, static content and timetable change pushes (`edtPush.ts` a
   `t('key', { param })` / `tn('key', n)`. Module-level strings must be lazy (functions), because the
   language can change at runtime. University/Izly/Crous data, stop names and the debug panel aren't
   translated. Dates go through the formatters in `src/lib/time.ts`.
+- **Weekends**: the university is closed, so Saturday / Sunday classes are planning software mistakes: `personalData`
+  drops them (`isWeekendEvent`), Mon EDT skips weekends, and they are never notified (app and BeaconServer's `onWeekend`).
 - **Times**: API times are UTC; always convert to **Europe/Paris** with `src/lib/time.ts` (DST-safe,
   days as `YYYY-MM-DD` keys).
 - **Storage**: only `src/lib/storage.ts` imports `expo-secure-store` (keychain, `WHEN_UNLOCKED_THIS_DEVICE_ONLY`).

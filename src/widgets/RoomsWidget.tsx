@@ -1,12 +1,13 @@
 // "Salles favorites": whether each pinned room is free now and in 1 h 30, with
 // the time its state changes. Rooms are pinned with the star on the "Salles"
-// tab; tapping the widget opens it. Each download is kept on the device: without network, the saved copy is
+// tab; tapping a room opens it on that room's campus. Each download is kept on the device: without network, the saved copy is
 // shown (with "Hors ligne" and since when) and the rooms are downloaded again as soon as the network is back.
 import { useMemo } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { router, useIsFocused } from 'expo-router';
 import { Icon } from '../components/Icon';
 import type { RoomEvent } from '../lib/edt';
+import { roomLink } from '../lib/homeLinks';
 import { t } from '../lib/i18n';
 import { usePinnedRooms, type PinnedRoom } from '../lib/pinnedRooms';
 import { useSession } from '../lib/sessionContext';
@@ -118,7 +119,7 @@ function RoomRow({
 
   return (
     <Pressable
-      onPress={() => router.navigate('/salles')}
+      onPress={() => router.navigate(roomLink(room.code))}
       accessibilityRole="button"
       style={({ pressed }) => [styles.row, divider && styles.divider, pressed && styles.pressed]}
       accessibilityLabel={

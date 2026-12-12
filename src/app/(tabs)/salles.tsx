@@ -1,5 +1,6 @@
 // "Salles": room availability timeline (one row per room, 30-minute columns).
-// Pinned (starred) rooms come first in their campus.
+// Pinned (starred) rooms come first in their campus. The home "Salles favorites" widget opens it on a room's campus
+// (`roomLink` in homeLinks.ts).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -18,9 +19,10 @@ import { RoomTimeline } from '../../components/RoomTimeline';
 import { DateBar } from '../../components/DateBar';
 import { edt, UnauthorizedError, type Campus } from '../../lib/edt';
 import { normalizeSearch } from '../../lib/events';
+import { campusOfRoom, parseRoomLink } from '../../lib/homeLinks';
 import { readOfflineRoomList, saveOfflineRoomList } from '../../lib/offlineCache';
 import { pinnedFirst, togglePinnedRoom, usePinnedRooms } from '../../lib/pinnedRooms';
-import { useIsFocused } from 'expo-router';
+import { useIsFocused, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRetryWhileOffline } from '../../lib/connectivity';
 import { useSession } from '../../lib/sessionContext';
@@ -78,7 +80,8 @@ function RoomsView({ token, onExpired }: { token: string; onExpired: () => void 
     let cancelled = false;
     const show = (list: Campus[]) => {
       setCampuses(list);
-      if (!list.some((c) => c.letter === DEFAULT_CAMPUS)) setCampus(ALL);
+      // A campus that isn't in the list (anymore) → all campuses; a campus chosen by a link is kept.
+      setCampus((c) => (c === ALL || list.some((l) => l.letter === c) ? c : ALL));
     };
     // The saved copy, unless the download (or the copy) is already shown.
     const showSaved = (list: Campus[]) => {
@@ -120,6 +123,18 @@ function RoomsView({ token, onExpired }: { token: string; onExpired: () => void 
     setListAttempt((n) => n + 1);
   }, []);
   useRetryWhileOffline(listFailed, retryList);
+
+  // A link from the home widget: show the room's campus, now (once per link, when the room list is there).
+  const link = parseRoomLink(useLocalSearchParams());
+  const [linkOpened, setLinkOpened] = useState<string | null>(null);
+  if (link && campuses && link.open !== linkOpened) {
+    setLinkOpened(link.open);
+    setCampus(campusOfRoom(campuses, link.room) ?? ALL);
+    setQuery('');
+    setCursor(null);
+    setDay(todayKey());
+    setRecenter((n) => n + 1);
+  }
 
   const pinned = usePinnedRooms();
   const pinnedCodes = useMemo(() => new Set(pinned.map((p) => p.code)), [pinned]);
