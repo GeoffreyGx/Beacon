@@ -16,8 +16,17 @@
 // bar, except when a bus or the restaurant fills it. A debug override (dev builds) can fake it all.
 import { useEffect, useMemo, useState } from 'react';
 import type { EdgeInsets } from 'react-native-safe-area-context';
-import { ActivityIndicator, Text, View } from 'react-native';
-import { campusChangeStop, nextDepartures, samePlace, type CampusStop, type Departure, type Timetable } from '../lib/bus';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import {
+  campusChangeStop,
+  lineColor,
+  nextDepartures,
+  samePlace,
+  type CampusStop,
+  type Departure,
+  type Timetable,
+} from '../lib/bus';
 import { useBusPrefs } from '../lib/busPrefs';
 import { attendancePercent, campusOfRoom, isRestoOpen, RESTOS, restoForCampus, spansLunch, type Attendance } from '../lib/crous';
 import type { RoomEvent } from '../lib/edt';
@@ -535,7 +544,7 @@ function BusCard({
   );
 
   const [d, ...later] = deps ?? [];
-  const lineColor = d ? (timetable!.lineColors[d.line]?.bg ?? colors.accent) : colors.accent;
+  const badgeColor = d ? (lineColor(timetable!, d)?.bg ?? colors.accent) : colors.accent;
 
   // Two lines: route + next departure, then the arrival note (or the trip kind) + later departures.
   let note: string = t(BUS_TITLES[plan.kind]);
@@ -543,8 +552,14 @@ function BusCard({
   else if (deps && !d) note = t('now.noBus24h');
   else if (d && plan.arriveBy && plan.context) note = arrivalNote(d, plan.arriveBy, plan.context);
 
+  // Tap: the journeys between the two stops, step by step (transfers, ZOU! coaches…).
   return (
-    <View style={styles.bus}>
+    <Pressable
+      onPress={() => router.push({ pathname: '/itinerary', params: { from: plan.from, to: plan.to } })}
+      accessibilityRole="button"
+      accessibilityHint={t('now.busItineraryA11y')}
+      style={({ pressed }) => [styles.bus, pressed && { opacity: 0.75 }]}
+    >
       <View style={styles.row}>
         <Icon name="bus-line" size={16} color={colors.onAccent} />
         <Text style={styles.route} numberOfLines={1}>
@@ -555,7 +570,7 @@ function BusCard({
             {/* Stretched together: the limited-stop tag is exactly as tall as the line badge. */}
             <View style={styles.badges}>
               <View style={[styles.lineBadge, { backgroundColor: colors.onAccent }]}>
-                <Text style={[styles.lineText, { color: lineColor }]}>{d.line}</Text>
+                <Text style={[styles.lineText, { color: badgeColor }]}>{d.line}</Text>
               </View>
               {d.limited && <LimitedTag />}
             </View>
@@ -576,7 +591,7 @@ function BusCard({
           </Text>
         )}
       </View>
-    </View>
+    </Pressable>
   );
 }
 

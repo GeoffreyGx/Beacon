@@ -66,6 +66,7 @@ function ThemedStack() {
         <Stack.Screen name="settings" options={{ title: t('nav.settings') }} />
         <Stack.Screen name="privacy" options={{ title: t('nav.privacy') }} />
         <Stack.Screen name="changes" options={{ title: t('nav.changes') }} />
+        <Stack.Screen name="itinerary" options={{ title: t('nav.itinerary') }} />
       </Stack>
     </ThemeProvider>
   );
