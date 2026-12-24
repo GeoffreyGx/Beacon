@@ -7,10 +7,12 @@
 // shown, a tag next to the date says where you are. A debug override (dev builds) can fake it all.
 import { useEffect, useMemo, useState } from 'react';
 import type { EdgeInsets } from 'react-native-safe-area-context';
-import { ActivityIndicator, Text, View } from 'react-native';
-import { nextDepartures, type Departure, type Timetable } from '../lib/bus';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { lineColor, nextDepartures, type Timetable } from '../lib/bus';
 import { useBusPrefs } from '../lib/busPrefs';
 import { attendancePercent, campusOfRoom, RESTOS, type Attendance } from '../lib/crous';
+import { planJourneys, type RideLeg } from '../lib/journey';
 import { LIBRARIES, type Flow, type LibraryStatus, hoursLabel } from '../lib/libraries';
 import { dayContext, planNow, resolveBus, toItems, type BusPlan, type Item } from '../lib/nowPlan';
 import { usePersonalData } from '../lib/personalData';
@@ -19,11 +21,12 @@ import { useSession } from '../lib/sessionContext';
 import { makeStyles, useAppTheme } from '../lib/theme';
 import { useDebug, withDebugLimited } from '../lib/debugOverride';
 import { dateLabel, formatMinutes, parisParts } from '../lib/time';
-import { useRealtime, useTimetable } from '../lib/useBus';
+import { useRealtime, useTimetable, useZouTimetable } from '../lib/useBus';
 import { useAttendance, useLibrary, useNow } from '../lib/useLive';
 import Svg, { Circle } from 'react-native-svg';
 import { HeroBackground, type HeroMode } from './HeroBackground';
 import { Icon } from './Icon';
+import { journeyDetail } from './Journey';
 import { t, type TranslationKey } from '../lib/i18n';
 
 const TICK_MS = 15_000;
@@ -516,7 +519,7 @@ const BUS_TITLES = {
   home: 'now.busHome',
 } as const satisfies Record<BusPlan['kind'], TranslationKey>;
 
-function BusCard({
+export function BusCard({
   plan,
   timetable,
   error,
@@ -547,16 +550,42 @@ function BusCard({
   );
 
   const [d, ...later] = deps ?? [];
-  const lineColor = d ? (timetable!.lineColors[d.line]?.bg ?? colors.accent) : colors.accent;
+  // No direct bus: the next journey with a change (planned once a minute). A stop missing from the timetable is a
+  // ZOU! coach stop whose timetable isn't on the device yet: get it.
+  const zou = useZouTimetable(!!timetable && !timetable.stopCoords[plan.from], true);
+  const minute = Math.floor(now / 60_000) * 60_000;
+  const direct = !deps || !!d;
+  const journey = useMemo(
+    () =>
+      timetable && !direct
+        ? planJourneys(timetable, rt, { kind: 'stop', name: plan.from }, { kind: 'stop', name: plan.to }, minute, 1).find(
+            (j) => j.rides > 0,
+          )
+        : undefined,
+    [timetable, rt, direct, plan.from, plan.to, minute],
+  );
+  const ride = journey?.legs.find((l): l is RideLeg => l.kind === 'ride');
+  const line = d ?? ride;
+  const badgeColor = line ? (lineColor(timetable!, line)?.bg ?? colors.accent) : colors.accent;
 
   // Two lines: route + next departure, then the arrival note (or the trip kind) + later departures.
   let note: string = t(BUS_TITLES[plan.kind]);
   if (!deps && error) note = t('bus.unavailable', { error });
-  else if (deps && !d) note = t('now.noBus24h');
-  else if (d && plan.arriveBy && plan.context) note = arrivalNote(d, plan.arriveBy, plan.context);
+  else if (zou.loading) note = t('itinerary.zouLoading');
+  else if (zou.error) note = t('bus.unavailable', { error: zou.error });
+  // The planner looks less far ahead than 24 h: don't say more than what is known.
+  else if (deps && !d && !journey) note = t('now.noBus');
+  else if (plan.arriveBy && plan.context && (d ?? journey)) note = arrivalNote((d ?? journey)!, plan.arriveBy, plan.context);
+  else if (journey) note = journeyDetail(journey);
 
+  // Tap: the journeys between the two stops, step by step (transfers, ZOU! coaches…).
   return (
-    <View style={styles.bus}>
+    <Pressable
+      onPress={() => router.push({ pathname: '/itinerary', params: { from: plan.from, to: plan.to } })}
+      accessibilityRole="button"
+      accessibilityHint={t('now.busItineraryA11y')}
+      style={({ pressed }) => [styles.bus, pressed && { opacity: 0.75 }]}
+    >
       <View style={styles.row}>
         <Icon name="bus-line" size={16} color={colors.onAccent} />
         <Text style={styles.route} numberOfLines={1} accessibilityLabel={`${plan.from} → ${plan.to}`}>
@@ -567,15 +596,26 @@ function BusCard({
             {/* Stretched together: the limited-stop tag is exactly as tall as the line badge. */}
             <View style={styles.badges}>
               <View style={[styles.lineBadge, { backgroundColor: colors.onAccent }]}>
-                <Text style={[styles.lineText, { color: lineColor }]}>{d.line}</Text>
+                <Text style={[styles.lineText, { color: badgeColor }]}>{d.line}</Text>
               </View>
               {d.limited && <LimitedTag />}
             </View>
             <Text style={styles.busEta}>{eta(d, now)}</Text>
             <LiveIcon live={d.realtime} size={14} />
           </View>
+        ) : ride ? (
+          <View style={styles.busNext}>
+            <View style={styles.badges}>
+              <View style={[styles.lineBadge, { backgroundColor: colors.onAccent }]}>
+                <Text style={[styles.lineText, { color: badgeColor }]}>{ride.line}</Text>
+              </View>
+              {journey!.rides > 1 && <Text style={styles.laterText}>+{journey!.rides - 1}</Text>}
+            </View>
+            <Text style={styles.busEta}>{eta({ expected: ride.departure }, now)}</Text>
+            <LiveIcon live={ride.realtime} size={14} />
+          </View>
         ) : (
-          !deps && !error && <ActivityIndicator color={colors.onAccent} style={styles.busNext} />
+          ((!deps && !error) || zou.loading) && <ActivityIndicator color={colors.onAccent} style={styles.busNext} />
         )}
       </View>
       <View style={styles.row}>
@@ -588,12 +628,12 @@ function BusCard({
           </Text>
         )}
       </View>
-    </View>
+    </Pressable>
   );
 }
 
 /** Wait before a departure: "6 min" (or the time when ≥ 1 h, "Now" when due). */
-function eta(d: Departure, now: number) {
+function eta(d: { expected: number }, now: number) {
   const mins = Math.round((d.expected - now) / 60_000);
   if (mins <= 0) return t('bus.now');
   if (mins >= 60) return hhmm(d.expected);
@@ -621,7 +661,7 @@ function LiveIcon({ live, size }: { live: boolean; size: number }) {
 }
 
 /** "Arrives 12 min before Algorithmique" / "Arrives 5 min after Algorithmique starts". */
-function arrivalNote(d: Departure, classStart: number, subject: string) {
+function arrivalNote(d: { arrival: number }, classStart: number, subject: string) {
   const margin = Math.round((classStart - d.arrival) / 60_000);
   return margin >= 0 ? t('now.arriveBefore', { min: margin, subject }) : t('now.arriveAfter', { min: -margin, subject });
 }

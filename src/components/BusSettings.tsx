@@ -1,4 +1,4 @@
-// Settings: home bus stop (any stop of the kept lines), Centre-ville stop (St Lazare / Université)
+// Settings: home bus stop (any stop of the kept lines, ZOU! coaches included), Centre-ville stop (St Lazare / Université)
 // and Agroparc stop (Grand Avignon / Montaigne / Agrosciences).
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -16,8 +16,8 @@ export function BusSettings({ titled = true }: { titled?: boolean }) {
   const { colors } = useAppTheme();
   const { homeStop, centreStop, campusStop } = useBusPrefs();
   const [open, setOpen] = useState(false);
-  // Only needed for the stop list: load it when the picker opens.
-  const { timetable, error } = useTimetable(open);
+  // Only needed for the stop list: load it when the picker opens (with the ZOU! stops, see zou.ts).
+  const { timetable, error, zouError, zouLoading } = useTimetable(open, null, { zou: true, retryZou: true });
 
   return (
     <View style={styles.wrap}>
@@ -51,6 +51,8 @@ export function BusSettings({ titled = true }: { titled?: boolean }) {
         value={homeStop}
         timetable={timetable}
         error={error}
+        zouLoading={zouLoading}
+        zouError={zouError}
         allowNone
         onSelect={(name) => {
           setHomeStop(name);

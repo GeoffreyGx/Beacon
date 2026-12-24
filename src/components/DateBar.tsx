@@ -103,7 +103,7 @@ export function DateBar({
 }
 
 /** Bright red and inert while live; faded red (clickable) once the cursor or day has moved. */
-function LiveButton({ live, onPress }: { live: boolean; onPress: () => void }) {
+export function LiveButton({ live, onPress }: { live: boolean; onPress: () => void }) {
   const styles = useStyles();
   return (
     <Pressable

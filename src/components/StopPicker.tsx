@@ -18,6 +18,9 @@ type Props = {
   timetable: Timetable | null;
   /** Timetable loading error, shown instead of the list. */
   error?: string | null;
+  /** The ZOU! coach stops are still downloading / couldn't be downloaded: said above the list, which lacks them. */
+  zouLoading?: boolean;
+  zouError?: string | null;
   /** Adds a "None" entry (onSelect(null)). */
   allowNone?: boolean;
   /** Stops listed first (and not again below), with an icon and a spoken label. */
@@ -28,28 +31,28 @@ type Props = {
 
 export type PinnedStop = { name: string; icon: IconName; a11y: string };
 
-export function StopPicker({ visible, title, value, timetable, error, allowNone, pinned, onSelect, onClose }: Props) {
+export function StopPicker({ visible, onClose, ...list }: Props) {
   return (
     <Sheet visible={visible} onClose={onClose} avoidKeyboard>
       {/* Remount on open: the search starts empty each time. */}
-      {visible && (
-        <StopList
-          title={title}
-          value={value}
-          timetable={timetable}
-          error={error}
-          allowNone={allowNone}
-          pinned={pinned}
-          onSelect={onSelect}
-        />
-      )}
+      {visible && <StopList {...list} />}
     </Sheet>
   );
 }
 
 type Row = { name: string | null; lines: string[]; pin?: PinnedStop };
 
-function StopList({ title, value, timetable, error, allowNone, pinned, onSelect }: Omit<Props, 'visible' | 'onClose'>) {
+function StopList({
+  title,
+  value,
+  timetable,
+  error,
+  zouLoading,
+  zouError,
+  allowNone,
+  pinned,
+  onSelect,
+}: Omit<Props, 'visible' | 'onClose'>) {
   const styles = useStyles();
   const { colors, scheme } = useAppTheme();
   const [query, setQuery] = useState('');
@@ -85,6 +88,13 @@ function StopList({ title, value, timetable, error, allowNone, pinned, onSelect 
           clearButtonMode="while-editing"
         />
       </View>
+      {timetable && zouLoading && (
+        <View style={styles.note}>
+          <ActivityIndicator size="small" color={colors.textMuted} />
+          <Text style={styles.noteText}>{t('itinerary.zouLoading')}</Text>
+        </View>
+      )}
+      {timetable && zouError && <Text style={styles.noteText}>{t('itinerary.zouUnavailable', { error: zouError })}</Text>}
       {!timetable ? (
         error ? (
           <Text style={styles.empty}>{t('bus.unavailable', { error })}</Text>
@@ -98,7 +108,8 @@ function StopList({ title, value, timetable, error, allowNone, pinned, onSelect 
           keyExtractor={(r) => r.name ?? '__none__'}
           keyboardShouldPersistTaps="handled"
           initialNumToRender={20}
-          ListEmptyComponent={<Text style={styles.empty}>{t('bus.noStop')}</Text>}
+          // Not "no stop found" while some are still coming.
+          ListEmptyComponent={zouLoading ? undefined : <Text style={styles.empty}>{t('bus.noStop')}</Text>}
           renderItem={({ item }) => {
             const selected = item.name === value;
             return (
@@ -150,5 +161,7 @@ const useStyles = makeStyles((c) => ({
   label: { flex: 1, fontSize: 15, color: c.text },
   selectedLabel: { fontWeight: '700', color: c.primary },
   detail: { fontSize: 13, color: c.textMuted, maxWidth: '45%' },
+  note: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  noteText: { flexShrink: 1, fontSize: 12, color: c.textMuted },
   empty: { fontSize: 14, color: c.textMuted, textAlign: 'center', paddingVertical: 24 },
 }));

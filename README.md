@@ -4,7 +4,9 @@ A student app for **Université d'Avignon**, for iOS and Android.
 
 - **Timetable**: today's classes at a glance, day view in portrait and week view in landscape.
 - **Rooms**: see which rooms are free right now or later.
-- **Buses**: real-time Grand Avignon (ORIZO) departures.
+- **Buses**: real-time Grand Avignon (ORIZO) departures and journeys to the university (walking, waits,
+  transfers) combining ORIZO buses and Région Sud ZOU! coaches; the next one to each campus is shown in the home
+  bus widget.
 - **Student card**: digital card with barcode, works offline.
 - **Izly**: balance, history and QR code payment.
 - Customisable home widgets, Crous restaurant attendance, 18 languages, light and dark themes. The timetable and

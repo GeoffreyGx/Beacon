@@ -13,7 +13,9 @@ import {
   nearestStop,
   nearestStopServing,
   nextDepartures,
+  parseFeed,
   parseGtfs,
+  readFeed,
   samePlace,
   stopDepartures,
   type Timetable,
@@ -282,6 +284,16 @@ describe('nextDepartures', () => {
     expect(dep.expected).toBe(dep.scheduled);
   });
 
+  it('applies a cancellation to that day’s bus, not to the next day’s', () => {
+    const [WED, THU] = ['2026-12-02', '2026-12-03'];
+    const canceled = { canceled: true, stops: new Map() };
+    const rt: RealtimeFeed = { timestamp: at(WED, '07:50'), trips: new Map([['c3-morning', canceled]]) };
+    const morning = (day: string) =>
+      nextDepartures(tt, rt, 'St Lazare', 'Grand Avignon', at(day, '07:50'), 10).find((d) => d.tripId === 'c3-morning');
+    expect(morning(WED)).toMatchObject({ canceled: true });
+    expect(morning(THU)).toMatchObject({ canceled: false });
+  });
+
   it('drops buses that have left, keeps a delayed one', () => {
     expect(nextDepartures(tt, null, 'St Lazare', 'Grand Avignon', at(MON, '08:01'))[0].tripId).toBe('c3-direct');
     const rt: RealtimeFeed = {
@@ -303,6 +315,42 @@ test('stopDepartures lists every departure from a stop, not arrivals at the end 
   const [d] = stopDepartures(tt, null, 'Agrosciences', at(MON, '07:00'));
   expect(d).toMatchObject({ tripId: '04-a', line: '04', headsign: "Porte de l'Oulle" });
   expect(hhmm(d.arrival)).toBe('10:15'); // terminus
+});
+
+describe('pickup and drop-off rules', () => {
+  const MON = '2026-11-30';
+  // 04-a lets riders off only at Grand Avignon and on only at St Lazare (like a coach crossing a town it doesn't
+  // serve); c3-morning has the usual rules at its ends only.
+  const ruled = parseGtfs(
+    feedZip({
+      'stop_times.txt': csv([
+        ['trip_id', 'arrival_time', 'departure_time', 'stop_id', 'stop_sequence', 'pickup_type', 'drop_off_type'],
+        ['c3-morning', '08:00:00', '08:00:00', 'SL1', '1', '0', '1'],
+        ['c3-morning', '08:05:00', '08:06:00', 'UNI', '2', '0', '0'],
+        ['c3-morning', '08:20:00', '08:20:00', 'GA', '3', '1', '0'],
+        ['04-a', '10:00:00', '10:00:00', 'AG', '1', '0', '1'],
+        ['04-a', '10:05:00', '10:05:00', 'GA', '2', '1', '0'],
+        ['04-a', '10:10:00', '10:10:00', 'SL1', '3', '0', '1'],
+        ['04-a', '10:15:00', '10:15:00', 'PO', '4', '1', '2'], // 2: on request, allowed
+      ]),
+    }),
+  );
+  const ids = (from: string, to: string) => nextDepartures(ruled, null, from, to, at(MON, '07:00')).map((d) => d.tripId);
+
+  it('keeps the stops where riders can’t get on / off, except at the ends', () => {
+    const byId = Object.fromEntries(ruled.trips.map((t) => [t.id, t]));
+    expect(byId['04-a']).toMatchObject({ noPickup: [1], noDropOff: [2] });
+    expect(byId['c3-morning'].noPickup).toBeUndefined();
+    expect(byId['c3-morning'].noDropOff).toBeUndefined();
+  });
+
+  it('only lists trips riders can take from one stop to the other', () => {
+    expect(ids('Agrosciences', 'Grand Avignon')).toEqual(['04-a']);
+    expect(ids('Agrosciences', 'St Lazare')).toEqual([]); // no getting off
+    expect(ids('Grand Avignon', "Porte de l'Oulle, centre")).toEqual([]); // no getting on
+    expect(ids('St Lazare', "Porte de l'Oulle, centre")).toEqual(['04-a']);
+    expect(stopDepartures(ruled, null, 'Grand Avignon', at(MON, '07:00')).map((d) => d.tripId)).not.toContain('04-a');
+  });
 });
 
 describe('realtimeMismatch', () => {
@@ -338,7 +386,7 @@ describe('loadTimetable', () => {
 describe('loadTimetable (fresh module)', () => {
   // The module keeps the timetable in memory: load a fresh copy for each scenario.
   const fresh = () => freshModule(() => require('../bus') as typeof import('../bus'));
-  const writeCache = async (fetchedAt: number, version = 6) =>
+  const writeCache = async (fetchedAt: number, version = 7) =>
     new File(Paths.document, 'bus-timetable.json').write(JSON.stringify({ ...parseGtfs(feedZip()), fetchedAt, version }));
 
   it('keeps using a stale cache when the download fails, and waits before retrying', async () => {
@@ -346,7 +394,7 @@ describe('loadTimetable (fresh module)', () => {
     await writeCache(Date.now() - 5 * 24 * 3600_000); // older than 3 days
     const { loadTimetable: load } = fresh();
     const fetch = mockFetch(() => new Response('', { status: 502 }));
-    await expect(load()).resolves.toMatchObject({ version: 6 });
+    await expect(load()).resolves.toMatchObject({ version: 7 });
     await load();
     expect(fetch).toHaveBeenCalledTimes(1); // not retried right away
     jest.setSystemTime(Date.now() + 11 * 60_000);
@@ -381,4 +429,33 @@ describe('loadTimetable (fresh module)', () => {
     mockFetch(() => new Response('', { status: 500 }));
     await expect(load()).rejects.toThrow('500');
   });
+});
+
+test('readFeed: the same timetable as parseFeed, read in several slices, without blocking', async () => {
+  // ≈1 MB of stop times (several slices), with accents, quotes and CRLF.
+  const trips = Array.from({ length: 4000 }, (_, i) => `trip-é${i}`);
+  const file = (rows: string[]) => strToU8(rows.join('\r\n'));
+  const zip = zipSync({
+    'routes.txt': file(['route_id,route_short_name', 'R,C3']),
+    'stops.txt': file(['stop_id,stop_name,stop_lat,stop_lon', 'A,"Porte, Évêché",43.95,4.81', 'B,Université,43.94,4.82']),
+    'trips.txt': file(['route_id,service_id,trip_id,trip_headsign', ...trips.map((id) => `R,S,${id},UNIVERSITÉ`)]),
+    'stop_times.txt': file([
+      'trip_id,arrival_time,departure_time,stop_id,stop_sequence',
+      ...trips.flatMap((id) => [`${id},08:00:00,08:00:00,A,1`, `"${id}",08:10:00,08:10:00,B,2`]),
+    ]),
+    'calendar.txt': file(['service_id,monday,start_date,end_date', 'S,1,20261101,20261231']),
+    'shapes.txt': file(['not,read']),
+  });
+  const options = { line: (get: (col: string) => string) => get('route_short_name') };
+  const whole = parseFeed(zip, options);
+  expect(whole.trips).toHaveLength(4000);
+  expect(whole.trips[3999]).toMatchObject({
+    id: 'trip-é3999',
+    stops: [
+      ['A', 28_800],
+      ['B', 29_400],
+    ],
+  });
+  expect(whole.stopNames).toEqual({ A: 'Porte, Évêché', B: 'Université' });
+  expect({ ...(await readFeed(zip, options)), fetchedAt: 0 }).toEqual({ ...whole, fetchedAt: 0 });
 });

@@ -73,6 +73,15 @@ describe('StopPicker', () => {
     expect(screen.getByText(t('bus.noStop'))).toBeOnTheScreen();
   });
 
+  it('says that the ZOU! stops are still coming, or missing', async () => {
+    await pick({ zouLoading: true });
+    expect(screen.getByText(t('itinerary.zouLoading'))).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByPlaceholderText(t('bus.searchStop')), 'Carpentras');
+    expect(screen.queryByText(t('bus.noStop'))).toBeNull();
+    await pick({ zouError: 'HTTP 503' });
+    expect(screen.getByText(t('itinerary.zouUnavailable', { error: 'HTTP 503' }))).toBeOnTheScreen();
+  });
+
   it('offers "none" when allowed, and reports the choice', async () => {
     const onSelect = jest.fn();
     await pick({ allowNone: true, onSelect, value: 'Gare Centre' });
